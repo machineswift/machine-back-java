@@ -27,7 +27,7 @@ import com.machine.service.data.external.dao.mapper.entity.DataExternalFieldData
 import com.machine.service.data.shop.dao.IDataShopDao;
 import com.machine.service.data.shop.dao.mapper.DataShopMapper;
 import com.machine.service.data.shop.dao.mapper.entity.DataShopEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -65,7 +65,7 @@ public class DataShopDaoImpl implements IDataShopDao {
 
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataShopMapper shopMapper;
@@ -76,7 +76,7 @@ public class DataShopDaoImpl implements IDataShopDao {
     @Override
     public String insert(DataShopEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_CREATE, new IdDto(entity.getId()));
 
         shopMapper.insert(entity);
         return entity.getId();
@@ -85,7 +85,7 @@ public class DataShopDaoImpl implements IDataShopDao {
     @Override
     public int update(DataShopEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE, new IdDto(entity.getId()));
 
         return shopMapper.updateById(entity);
     }
@@ -97,7 +97,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         entity.setBusinessStatus(businessStatus);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_BUSINESS_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_BUSINESS_STATUS,
                 new DataShopDto(entity.getId(), businessStatus));
 
         return shopMapper.updateById(entity);
@@ -110,7 +110,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         entity.setOperationStatus(operationStatus);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_OPERATION_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_OPERATION_STATUS,
                 new DataShopDto(entity.getId(), operationStatus));
 
         return shopMapper.updateById(entity);
@@ -123,7 +123,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         entity.setPhysicalStatus(physicalStatus);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_PHYSICAL_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_PHYSICAL_STATUS,
                 new DataShopDto(entity.getId(), physicalStatus));
 
         return shopMapper.updateById(entity);
@@ -168,7 +168,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_SHOP_BUSINESS_LICENSE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_SHOP_BUSINESS_LICENSE, new IdDto(id));
         return 1;
     }
 
@@ -211,7 +211,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_FOOD_BUSINESS_LICENSE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_FOOD_BUSINESS_LICENSE, new IdDto(id));
         return 1;
     }
 
@@ -254,7 +254,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_DISINFECTING_CONTRACT, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_DISINFECTING_CONTRACT, new IdDto(id));
         return 1;
     }
 
@@ -297,7 +297,7 @@ public class DataShopDaoImpl implements IDataShopDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_SHOP_FRONT_PHOTO, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_SHOP_FRONT_PHOTO, new IdDto(id));
         return 1;
     }
 

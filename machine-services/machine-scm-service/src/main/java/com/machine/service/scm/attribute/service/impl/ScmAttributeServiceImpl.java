@@ -39,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -289,7 +290,17 @@ public class ScmAttributeServiceImpl implements IScmAttributeService {
 
     @Override
     public PageResponse<ScmAttributeListOutputDto> selectPage(ScmAttributeQueryPageInputDto inputDto) {
-        Page<ScmAttributeEntity> page = attributeDao.selectPage(inputDto);
+        Set<String> backCategoryIdIn = null;
+        if (CollectionUtil.isNotEmpty(inputDto.getBackCategoryIdSet())) {
+            backCategoryIdIn = new HashSet<>();
+            for (String backCategoryId : inputDto.getBackCategoryIdSet()) {
+                backCategoryIdIn.addAll(cacheScmBackCategory.recursionSubId(backCategoryId));
+            }
+            if (backCategoryIdIn.isEmpty()) {
+                return new PageResponse<>(inputDto.getCurrent(), inputDto.getSize(), 0L);
+            }
+        }
+        Page<ScmAttributeEntity> page = attributeDao.selectPage(inputDto, backCategoryIdIn);
         if (page.getRecords() == null || page.getRecords().isEmpty()) {
             return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal());
         }

@@ -8,7 +8,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.iam.biam.organization.dao.IBIamOrganizationDao;
 import com.machine.service.iam.biam.organization.dao.mapper.BIamOrganizationMapper;
 import com.machine.service.iam.biam.organization.dao.mapper.entity.BIamOrganizationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -26,7 +26,7 @@ public class BIamOrganizationDaoImpl implements IBIamOrganizationDao {
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamOrganizationMapper organizationMapper;
@@ -41,7 +41,7 @@ public class BIamOrganizationDaoImpl implements IBIamOrganizationDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ORGANIZATION_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ORGANIZATION_CREATE, new IdDto(entity.getId()));
         return entity.getId();
     }
 
@@ -58,7 +58,7 @@ public class BIamOrganizationDaoImpl implements IBIamOrganizationDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ORGANIZATION_DELETE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ORGANIZATION_DELETE, new IdDto(id));
 
         return organizationMapper.deleteById(id);
     }
@@ -76,7 +76,7 @@ public class BIamOrganizationDaoImpl implements IBIamOrganizationDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ORGANIZATION_UPDATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ORGANIZATION_UPDATE, new IdDto(entity.getId()));
 
         return organizationMapper.updateById(entity);
     }
@@ -95,7 +95,7 @@ public class BIamOrganizationDaoImpl implements IBIamOrganizationDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ORGANIZATION_UPDATE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ORGANIZATION_UPDATE, new IdDto(id));
 
         BIamOrganizationEntity entity = new BIamOrganizationEntity();
         entity.setId(id);

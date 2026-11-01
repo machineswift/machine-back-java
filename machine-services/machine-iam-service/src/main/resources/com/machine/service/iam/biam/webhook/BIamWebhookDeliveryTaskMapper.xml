@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookDeliveryTaskMapper">
+
+    <select id="selectPage" resultType="com.machine.service.iam.biam.webhook.dao.mapper.entity.BIamWebhookDeliveryTaskEntity">
+        SELECT bt.id,
+        bt.event_record_id,
+        bt.webhook_endpoint_id,
+        bt.event_code,
+        er.event_key,
+        bt.status,
+        bt.attempt_count,
+        bt.last_attempt_time,
+        bt.success_time,
+        bt.next_retry_time,
+        bt.create_by,
+        bt.create_time,
+        bt.update_by,
+        bt.update_time
+        FROM t_biam_webhook_delivery_task bt
+        LEFT JOIN t_biam_webhook_event_record er ON er.id = bt.event_record_id
+        <where>
+            <if test="inputDto.webhookEndpointId != null and inputDto.webhookEndpointId != '' ">
+                AND bt.webhook_endpoint_id = #{inputDto.webhookEndpointId}
+            </if>
+            <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+                AND bt.event_code = #{inputDto.eventCode}
+            </if>
+            <if test="inputDto.eventKey != null and inputDto.eventKey != '' ">
+                AND er.event_key = #{inputDto.eventKey}
+            </if>
+            <if test="inputDto.status != null ">
+                AND bt.status = #{inputDto.status}
+            </if>
+            <if test="inputDto.createStartTime != null ">
+                AND bt.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null ">
+                AND bt.create_time <![CDATA[ <= ]]> #{inputDto.createEndTime}
+            </if>
+        </where>
+        ORDER BY bt.create_time DESC
+    </select>
+
+    <select id="countGroupByStatus" resultType="java.util.Map">
+        SELECT bt.status,
+        count(*) AS cnt
+        FROM t_biam_webhook_delivery_task bt
+        WHERE bt.create_time &gt;= #{inputDto.startTime}
+        AND bt.create_time <![CDATA[ <= ]]> #{inputDto.endTime}
+        <if test="inputDto.webhookEndpointId != null and inputDto.webhookEndpointId != '' ">
+            AND bt.webhook_endpoint_id = #{inputDto.webhookEndpointId}
+        </if>
+        <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+            AND bt.event_code = #{inputDto.eventCode}
+        </if>
+        GROUP BY bt.status
+    </select>
+
+    <select id="selectPendingSummary" resultType="java.util.Map">
+        SELECT count(*) AS cnt,
+        min(bt.create_time) AS oldest_time
+        FROM t_biam_webhook_delivery_task bt
+        WHERE bt.status = 'PENDING'
+    </select>
+
+
+    <resultMap id="TaskTrendMap" type="com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryTaskTrendOutputDto">
+        <result column="bucket_time" property="bucketTime"/>
+        <result column="created_count" property="createdTaskCount"/>
+        <result column="success_count" property="successTaskCount"/>
+    </resultMap>
+
+    <select id="trend" resultMap="TaskTrendMap">
+        SELECT (bt.create_time / CAST(#{inputDto.bucketMillis} AS BIGINT)) * CAST(#{inputDto.bucketMillis} AS BIGINT) AS bucket_time,
+        count(*) AS created_count,
+        sum(CASE WHEN bt.status = 'SUCCESS' THEN 1 ELSE 0 END) AS success_count
+        FROM t_biam_webhook_delivery_task bt
+        WHERE bt.create_time &gt;= #{inputDto.startTime}
+        AND bt.create_time <![CDATA[ <= ]]> #{inputDto.endTime}
+        <if test="inputDto.webhookEndpointId != null and inputDto.webhookEndpointId != '' ">
+            AND bt.webhook_endpoint_id = #{inputDto.webhookEndpointId}
+        </if>
+        <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+            AND bt.event_code = #{inputDto.eventCode}
+        </if>
+        GROUP BY bucket_time
+        ORDER BY bucket_time
+    </select>
+</mapper>

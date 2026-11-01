@@ -21,5 +21,5 @@ public interface IScmAttributeGroupDao {
 
     List<ScmAttributeGroupEntity> listByIdSet(Set<String> idSet);
 
-    Page<ScmAttributeGroupEntity> selectPage(ScmAttributeGroupQueryPageInputDto inputDto, Set<String> groupIdIn);
+    Page<ScmAttributeGroupEntity> selectPage(ScmAttributeGroupQueryPageInputDto inputDto, Set<String> backCategoryIdIn);
 }

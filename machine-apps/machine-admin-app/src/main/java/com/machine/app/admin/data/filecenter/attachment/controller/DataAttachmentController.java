@@ -3,15 +3,20 @@ package com.machine.app.admin.data.filecenter.attachment.controller;
 import com.machine.app.admin.data.filecenter.attachment.business.IDataAttachmentBusiness;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentUrlResponseVo;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentUrlsResponseVo;
+import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentVersionResponseVo;
+import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.IdResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Tag(name = "【DATA】附件模块")
@@ -43,6 +48,12 @@ public class DataAttachmentController {
         return new DataAttachmentUrlsResponseVo(urlList);
     }
 
+    @Operation(summary = "缩略图(按附件ID集合批量获取)")
+    @PostMapping("map_thumbnail")
+    public Map<String, String> mapThumbnail(@RequestBody @Validated IdSetRequest request) {
+        return attachmentBusiness.mapThumbnail(request.getIdSet());
+    }
+
     @Operation(summary = "预览")
     @GetMapping("preview")
     public DataAttachmentUrlResponseVo preview(@RequestParam("attachmentId") String attachmentId)  {
@@ -69,6 +80,12 @@ public class DataAttachmentController {
     public DataAttachmentUrlsResponseVo batchDownload(@RequestParam("attachmentId") String attachmentId) {
         List<String> urlList = attachmentBusiness.batchDownload(attachmentId);
         return new DataAttachmentUrlsResponseVo(urlList);
+    }
+
+    @Operation(summary = "版本列表")
+    @PostMapping("version_list")
+    public List<DataAttachmentVersionResponseVo> versionList(@RequestBody @Validated IdRequest request) {
+        return attachmentBusiness.listVersion(request.getId());
     }
 }
 

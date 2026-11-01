@@ -14,7 +14,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.iam.biam.role.dao.IBIamRoleDao;
 import com.machine.service.iam.biam.role.dao.mapper.BIamRoleMapper;
 import com.machine.service.iam.biam.role.dao.mapper.entity.BIamRoleEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -34,7 +34,7 @@ public class BIamRoleDaoImpl implements IBIamRoleDao {
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamRoleMapper roleMapper;
@@ -44,7 +44,7 @@ public class BIamRoleDaoImpl implements IBIamRoleDao {
         roleMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ROLE_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ROLE_CREATE, new IdDto(entity.getId()));
 
         return entity.getId();
     }
@@ -52,7 +52,7 @@ public class BIamRoleDaoImpl implements IBIamRoleDao {
     @Override
     public int delete(String id) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ROLE_DELETE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ROLE_DELETE, new IdDto(id));
 
         return roleMapper.deleteById(id);
     }
@@ -71,7 +71,7 @@ public class BIamRoleDaoImpl implements IBIamRoleDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ROLE_UPDATE_STATUS, new IdStatusDto(roleId, status));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ROLE_UPDATE_STATUS, new IdStatusDto(roleId, status));
 
         return roleMapper.updateById(updateEntity);
     }
@@ -84,7 +84,7 @@ public class BIamRoleDaoImpl implements IBIamRoleDao {
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_ROLE_UPDATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_ROLE_UPDATE, new IdDto(entity.getId()));
 
         return roleMapper.updateById(entity);
     }

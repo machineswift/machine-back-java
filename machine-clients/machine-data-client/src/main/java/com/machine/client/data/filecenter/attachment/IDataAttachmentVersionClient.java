@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
 import java.util.Map;
 
 @FeignClient(name = "machine-data-service",
@@ -26,6 +27,9 @@ public interface IDataAttachmentVersionClient {
 
     @PostMapping("get_by_id")
     DataAttachmentVersionDetailOutputDto getById(@RequestBody @Validated IdRequest request);
+
+    @PostMapping("list_by_attachmentId")
+    List<DataAttachmentVersionDetailOutputDto> listByAttachmentId(@RequestBody @Validated IdRequest request);
 
     @PostMapping("map_by_idSet")
     Map<String, DataAttachmentVersionDetailOutputDto> mapByIdSet(@RequestBody @Validated IdSetRequest request);

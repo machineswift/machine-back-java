@@ -268,8 +268,9 @@ CREATE TABLE t_data_material
 
 CREATE INDEX idx_t_data_material_01 ON t_data_material (attachment_id);
 CREATE INDEX idx_t_data_material_02 ON t_data_material (create_by);
-CREATE INDEX idx_t_data_material_03 ON t_data_material (update_by);
-CREATE INDEX idx_t_data_material_04 ON t_data_material (update_time);
+CREATE INDEX idx_t_data_material_03 ON t_data_material (create_time);
+CREATE INDEX idx_t_data_material_04 ON t_data_material (update_by);
+CREATE INDEX idx_t_data_material_05 ON t_data_material (update_time);
 
 COMMENT ON TABLE t_data_material IS '素材表';
 COMMENT ON COLUMN t_data_material.id IS 'ID';

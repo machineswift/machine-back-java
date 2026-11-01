@@ -11,7 +11,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.shop.dao.IDataShopOrganizationRelationDao;
 import com.machine.service.data.shop.dao.mapper.DataShopOrganizationRelationMapper;
 import com.machine.service.data.shop.dao.mapper.entity.DataShopOrganizationRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -29,7 +29,7 @@ public class DataShopOrganizationRelationDaoImpl implements IDataShopOrganizatio
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataShopOrganizationRelationMapper shopOrganizationRelationMapper;
@@ -41,7 +41,7 @@ public class DataShopOrganizationRelationDaoImpl implements IDataShopOrganizatio
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(
+        webhookEventPublisher.sendWebhookEvent(
                 EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_ORGANIZATION, new IdDto(entity.getShopId()));
 
         return shopOrganizationRelationMapper.insert(entity);
@@ -59,7 +59,7 @@ public class DataShopOrganizationRelationDaoImpl implements IDataShopOrganizatio
             customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
             //事件
-            customerStreamBridge.sendWebHookEvent(
+            webhookEventPublisher.sendWebhookEvent(
                     EventTypeEnum.DATA_SHOP_UPDATE_UNBIND_SHOP_ORGANIZATION, new DataShopUnBindOrganizationDto(shopId, entity.getOrganizationId()));
             return shopOrganizationRelationMapper.deleteById(entity.getId());
         }
@@ -72,7 +72,7 @@ public class DataShopOrganizationRelationDaoImpl implements IDataShopOrganizatio
         customerRedisCommands.del(BIAM_USER_MANAGE_DATA_PERMISSION_KEY);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(
+        webhookEventPublisher.sendWebhookEvent(
                 EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_ORGANIZATION, new IdDto(entity.getShopId()));
 
         return shopOrganizationRelationMapper.updateById(entity);

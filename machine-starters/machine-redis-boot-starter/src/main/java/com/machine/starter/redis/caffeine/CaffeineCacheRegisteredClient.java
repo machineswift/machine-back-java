@@ -1,6 +1,5 @@
 package com.machine.starter.redis.caffeine;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -14,8 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 import static com.machine.starter.redis.constant.RedisLockPrefixConstant.Iam.LOCK_IAM_IDENTITY_AUTH2_REGISTERED_CLIENT;
@@ -24,8 +21,6 @@ import static com.machine.starter.redis.constant.RedisPrefix4BIamConstant.Auth2R
 
 @Component
 public class CaffeineCacheRegisteredClient {
-
-    private static final String ALL_CACHE_KEY = "ALL";
 
     private static final long CLIENT_VERSION_EXPIRE_SECONDS = 24 * 60 * 60 - 2 * 60;
 
@@ -39,9 +34,6 @@ public class CaffeineCacheRegisteredClient {
 
     @Resource(name = "oauth2RegisteredClientVersionCaffeine")
     private Cache<String, Long> registeredClientVersionCache;
-
-    @Resource(name = "registeredClientIdsCaffeine")
-    private Cache<String, List<String>> registeredClientIdsCache;
 
     @Resource(name = "oauth2RegisteredClientDataCaffeine")
     private Cache<String, BIamOAuth2RegisteredClientDto> registeredClientDataCache;
@@ -145,21 +137,6 @@ public class CaffeineCacheRegisteredClient {
         registeredClientDataCache.put(clientId, clientDto);
         registeredClientVersionCache.put(clientId, updateTime);
         return clientDto;
-    }
-
-    public List<String> allRegisteredClientIds(IBIamOauth2RegisteredClientClient oauth2RegisteredClientClient) {
-        List<String> allRegisteredClients = registeredClientIdsCache.getIfPresent(ALL_CACHE_KEY);
-        if (null != allRegisteredClients) {
-            return allRegisteredClients;
-        }
-
-        List<String> outputDtoList = oauth2RegisteredClientClient.allEnableClientId();
-        // 空列表也短暂缓存，避免无效请求持续打库
-        List<String> cached = CollectionUtil.isEmpty(outputDtoList)
-                ? List.of()
-                : Collections.unmodifiableList(outputDtoList);
-        registeredClientIdsCache.put(ALL_CACHE_KEY, cached);
-        return cached;
     }
 
 }

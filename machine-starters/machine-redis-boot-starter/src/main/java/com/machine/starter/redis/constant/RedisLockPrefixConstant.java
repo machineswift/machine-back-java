@@ -62,6 +62,21 @@ public class RedisLockPrefixConstant {
          */
         public static final String LOCK_IAM_IDENTITY_AUTH2_REGISTERED_CLIENT = "lock:iam:identity:auth2RegisteredClient:";
 
+        /**
+         * Webhook事件分类树
+         */
+        public static final String LOCK_IAM_WEBHOOK_EVENT_CATEGORY_TREE = "lock:iam:webhookEventCategory:tree";
+
+        /**
+         * Webhook接收端
+         */
+        public static final String LOCK_IAM_WEBHOOK_ENDPOINT = "lock:iam:webhookEndpoint:";
+
+        /**
+         * Webhook接收端缓存 全局版本号
+         */
+        public static final String LOCK_IAM_WEBHOOK_ENDPOINT_GLOBAL_VERSION = "lock:iam:webhookEndpoint:globalVersionKey";
+
     }
 
     public static class Data {

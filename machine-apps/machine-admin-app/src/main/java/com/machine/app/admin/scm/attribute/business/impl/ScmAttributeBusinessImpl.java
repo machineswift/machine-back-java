@@ -129,7 +129,6 @@ public class ScmAttributeBusinessImpl implements IScmAttributeBusiness {
         responseVo.setAttributeGroupItemList(listAttributeGroupItem(request));
         // 关联的后台分类列表
         responseVo.setBackCategoryList(listBackCategoryItem(request));
-
         // 填充用户信息
         fillUserName(responseVo);
         return responseVo;
@@ -218,6 +217,10 @@ public class ScmAttributeBusinessImpl implements IScmAttributeBusiness {
                 TreeUtil.getParentNodeListMap(tree, backCategoryIdSet);
         for (ScmAttributeDetailResponseVo.BackCategoryItem item : itemList) {
             List<ScmBackCategoryTreeSimpleOutputDto> nodeList = nodeListMap.get(item.getBackCategoryId());
+            if (CollectionUtil.isNotEmpty(nodeList)) {
+                nodeList = nodeList.subList(1, nodeList.size());
+            }
+
             item.setBackCategoryFullName(joinBackCategoryName(nodeList));
             item.setBackCategoryCode(CollectionUtil.isEmpty(nodeList) ? null : nodeList.getLast().getCode());
         }

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @Schema
 @NoArgsConstructor
-public class WebHookEventRequestBody<T> {
+public class WebhookEventRequestBody<T> {
 
     private String clientId;
 
@@ -34,7 +34,7 @@ public class WebHookEventRequestBody<T> {
     @Schema(description = "数据")
     private T data;
 
-    public WebHookEventRequestBody(EventTypeEnum eventType,
+    public WebhookEventRequestBody(EventTypeEnum eventType,
                                    String messageId,
                                    T data) {
         this.eventType = eventType;

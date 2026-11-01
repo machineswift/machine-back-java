@@ -11,7 +11,7 @@ import com.machine.service.iam.biam.organization.dao.mapper.BIamOrganizationMapp
 import com.machine.service.iam.biam.user.dao.IBIamUserOrganizationRelationDao;
 import com.machine.service.iam.biam.user.dao.mapper.BIamUserOrganizationRelationMapper;
 import com.machine.service.iam.biam.user.dao.mapper.entity.BIamUserOrganizationRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -36,7 +36,7 @@ public class BIamUserOrganizationRelationDaoImpl implements IBIamUserOrganizatio
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamOrganizationMapper organizationMapper;
@@ -57,7 +57,7 @@ public class BIamUserOrganizationRelationDaoImpl implements IBIamUserOrganizatio
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ORGANIZATION, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ORGANIZATION, new IdDto(userId));
 
         for (String organizationId : organizationIdSet) {
             BIamUserOrganizationRelationEntity entity = new BIamUserOrganizationRelationEntity();
@@ -86,7 +86,7 @@ public class BIamUserOrganizationRelationDaoImpl implements IBIamUserOrganizatio
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ORGANIZATION, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ORGANIZATION, new IdDto(userId));
 
         Wrapper<BIamUserOrganizationRelationEntity> wrapper = new LambdaQueryWrapper<BIamUserOrganizationRelationEntity>()
                 .eq(BIamUserOrganizationRelationEntity::getUserId, userId)

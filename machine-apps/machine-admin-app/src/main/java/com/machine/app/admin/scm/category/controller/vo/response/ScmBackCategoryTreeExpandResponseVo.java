@@ -24,6 +24,9 @@ public class ScmBackCategoryTreeExpandResponseVo extends TreeNode<ScmBackCategor
     @Schema(description = "关联的属性数量")
     private Integer attributeCount;
 
+    @Schema(description = "关联的品牌数量")
+    private Integer brandNumber;
+
     @Schema(description = "创建人姓名")
     private String createName;
 

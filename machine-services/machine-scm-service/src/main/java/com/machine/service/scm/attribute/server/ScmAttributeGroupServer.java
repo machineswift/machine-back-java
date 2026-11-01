@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.attribute.IScmAttributeGroupClient;
 import com.machine.client.scm.attribute.dto.ScmAttributeGroupBackCategoryItemDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupCreateInputDto;
-import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryListInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateAttributeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateBackCategoryInputDto;
@@ -138,10 +137,9 @@ public class ScmAttributeGroupServer implements IScmAttributeGroupClient {
     }
 
     @Override
-    @PostMapping("list_simple")
-    public List<ScmAttributeGroupSimpleListOutputDto> listSimple(
-            @RequestBody @Validated ScmAttributeGroupQueryListInputDto inputDto) {
-        return attributeGroupService.listSimple(inputDto);
+    @PostMapping("list_by_backCategoryId")
+    public List<ScmAttributeGroupSimpleListOutputDto> listByBackCategoryId(@RequestBody @Validated IdRequest request) {
+        return attributeGroupService.listByBackCategoryId(request);
     }
 
     @Override

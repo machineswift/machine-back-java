@@ -3,7 +3,6 @@ package com.machine.app.admin.scm.attribute.controller;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.scm.attribute.business.IScmAttributeGroupBusiness;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupCreateRequestVo;
-import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupQueryListRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupQueryPageRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupUpdateAttributeRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupUpdateBackCategoryRequestVo;
@@ -12,7 +11,6 @@ import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGro
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeGroupUpdateStatusRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupDetailResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupListResponseVo;
-import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupRelationListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupSimpleListResponseVo;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.response.IdResponse;
@@ -34,8 +32,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @Slf4j
 @Tag(name = "【SCM】属性分组")
@@ -165,14 +161,6 @@ public class ScmAttributeGroupController {
             operateName = "查询属性分组详情")
     public ScmAttributeGroupDetailResponseVo getById(@RequestBody @Valid IdRequest request) {
         return attributeGroupBusiness.getById(request);
-    }
-
-    @Operation(summary = "查询属性分组列表(应用于组件弹窗, 含分组在当前后台分类下的关联配置)")
-    @PostMapping("list_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_GROUP:LIST_SIMPLE')")
-    public List<ScmAttributeGroupRelationListResponseVo> listSimple(
-            @RequestBody @Validated ScmAttributeGroupQueryListRequestVo request) {
-        return attributeGroupBusiness.listSimple(request);
     }
 
     @Operation(summary = "分页查询属性分组（应用于组件弹窗）")

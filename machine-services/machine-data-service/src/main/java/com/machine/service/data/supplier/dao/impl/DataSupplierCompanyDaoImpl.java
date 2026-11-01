@@ -15,7 +15,7 @@ import com.machine.service.data.supplier.dao.IDataSupplierCompanyDao;
 import com.machine.service.data.supplier.dao.mapper.DataSupplierCompanyMapper;
 import com.machine.service.data.supplier.dao.mapper.entity.DataSupplierCompanyEntity;
 import com.machine.service.data.supplier.dao.po.DataSupplierCompanySimpleListPo;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -26,7 +26,7 @@ import java.util.List;
 public class DataSupplierCompanyDaoImpl implements IDataSupplierCompanyDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataSupplierCompanyMapper dataSupplierCompanyMapper;
@@ -36,7 +36,7 @@ public class DataSupplierCompanyDaoImpl implements IDataSupplierCompanyDao {
         dataSupplierCompanyMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_CREATE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_CREATE,
                 new IdDto(entity.getId()));
         return entity.getId();
     }
@@ -49,7 +49,7 @@ public class DataSupplierCompanyDaoImpl implements IDataSupplierCompanyDao {
         updateEntity.setStatus(status);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_UPDATE_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_UPDATE_STATUS,
                 new IdStatusDto(id,status));
 
         return dataSupplierCompanyMapper.updateById(updateEntity);
@@ -58,7 +58,7 @@ public class DataSupplierCompanyDaoImpl implements IDataSupplierCompanyDao {
     @Override
     public int update(DataSupplierCompanyEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_UPDATE_BASE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SUPPLIER_COMPANY_UPDATE_BASE,
                 new IdDto(entity.getId()));
 
         return dataSupplierCompanyMapper.updateById(entity);

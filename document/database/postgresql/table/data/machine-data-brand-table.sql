@@ -3,7 +3,7 @@ CREATE TABLE t_data_brand
 (
     id                  VARCHAR(32)   NOT NULL,
     parent_id           VARCHAR(32)   NOT NULL,
-    code                VARCHAR(16)   NOT NULL,
+    code                VARCHAR(32)   NOT NULL,
     name                VARCHAR(64)   NOT NULL DEFAULT '',
     name_pinyin_full    VARCHAR(64)   NOT NULL DEFAULT '',
     name_pinyin_initial VARCHAR(64)   NOT NULL DEFAULT '',

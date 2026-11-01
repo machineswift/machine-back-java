@@ -1,10 +1,12 @@
 package com.machine.app.admin.data.filecenter.material.business.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.data.filecenter.material.business.IDataMaterialBusiness;
 import com.machine.app.admin.data.filecenter.material.controller.vo.response.DataMaterialDetailResponseVo;
 import com.machine.app.admin.data.filecenter.material.controller.vo.response.DataMaterialExpandListResponseVo;
+import com.machine.app.admin.data.filecenter.material.controller.vo.response.DataMaterialReferenceResponseVo;
 import com.machine.app.admin.data.filecenter.material.controller.vo.resquest.DataMaterialCreateRequestVo;
 import com.machine.app.admin.data.filecenter.material.controller.vo.resquest.DataMaterialQueryPageRequestVo;
 import com.machine.app.admin.data.filecenter.material.controller.vo.resquest.DataMaterialUpdateCategoryRequestVo;
@@ -14,13 +16,16 @@ import com.machine.client.data.filecenter.attachment.IDataAttachmentVersionClien
 import com.machine.client.data.filecenter.attachment.IDataFileTempClient;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentCreateInputDto;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentVersionUpdateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentWithCurrentFileInfoOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataFileTempDetailOutputDto;
 import com.machine.client.data.filecenter.material.IDataMaterialCategoryRelationClient;
 import com.machine.client.data.filecenter.material.IDataMaterialClient;
+import com.machine.client.data.filecenter.material.IDataMaterialReferenceClient;
 import com.machine.client.data.filecenter.material.dto.input.*;
 import com.machine.client.data.filecenter.material.dto.output.DataMaterialCategoryRelationOutputDto;
 import com.machine.client.data.filecenter.material.dto.output.DataMaterialDetailOutputDto;
 import com.machine.client.data.filecenter.material.dto.output.DataMaterialListOutputDto;
+import com.machine.client.data.filecenter.material.dto.output.DataMaterialReferenceDetailOutputDto;
 import com.machine.client.iam.biam.user.IBIamUserClient;
 import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
 import com.machine.sdk.base.envm.base.ModuleEntityEnum;
@@ -70,6 +75,9 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
 
     @Autowired
     private IDataMaterialCategoryRelationClient materialCategoryRelationClient;
+
+    @Autowired
+    private IDataMaterialReferenceClient materialReferenceClient;
 
 
     @Override
@@ -130,7 +138,7 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
             versionUpdateInputDto.setEntity(ModuleEntityEnum.DATA_MATERIAL);
             versionUpdateInputDto.setEntityId(request.getId());
             versionUpdateInputDto.setAttachmentGroup(ATTACHMENT_DEFAULT_GROUP);
-            versionUpdateInputDto.setChangeDesc("修改素材");
+            versionUpdateInputDto.setChangeDesc(StrUtil.blankToDefault(request.getChangeDesc(), "修改素材"));
             versionUpdateInputDto.setFileTempList(List.of(request.getFileTemp()));
             dataAttachmentVersionClient.update(versionUpdateInputDto);
 
@@ -156,6 +164,8 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
         DataMaterialDetailResponseVo responseVo = JSONUtil.toBean(JSONUtil.toJsonStr(outputDto), DataMaterialDetailResponseVo.class);
         fillDetailCategoryRelations(responseVo);
         fillDetailUserNames(outputDto, responseVo);
+        fillDetailAttachmentInfo(responseVo);
+        fillDetailReferences(responseVo);
         return responseVo;
     }
 
@@ -178,6 +188,7 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
                 JSONUtil.toList(JSONUtil.toJsonStr(pageOutput.getRecords()), DataMaterialExpandListResponseVo.class));
         fillPageCategoryRelations(pageResponse.getRecords());
         fillPageUserNames(pageResponse.getRecords());
+        fillPageAttachmentInfo(pageResponse.getRecords());
         return pageResponse;
     }
 
@@ -201,11 +212,68 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
     private void fillDetailUserNames(DataMaterialDetailOutputDto outputDto,
                                      DataMaterialDetailResponseVo responseVo) {
         Set<String> userIdSet = new HashSet<>();
-        userIdSet.add(outputDto.getCreateBy());
-        userIdSet.add(outputDto.getUpdateBy());
+        if (StrUtil.isNotBlank(outputDto.getCreateBy())) {
+            userIdSet.add(outputDto.getCreateBy());
+        }
+        if (StrUtil.isNotBlank(outputDto.getUpdateBy())) {
+            userIdSet.add(outputDto.getUpdateBy());
+        }
+        if (CollectionUtil.isEmpty(userIdSet)) {
+            return;
+        }
+
         Map<String, BIamUserDetailOutputDto> userMap = userClient.mapByIdSet(new IdSetRequest(userIdSet));
-        responseVo.setCreateName(userMap.get(responseVo.getCreateBy()).getName());
-        responseVo.setUpdateName(userMap.get(responseVo.getUpdateBy()).getName());
+        BIamUserDetailOutputDto createUser = userMap.get(responseVo.getCreateBy());
+        if (null != createUser) {
+            responseVo.setCreateName(createUser.getName());
+        }
+        BIamUserDetailOutputDto updateUser = userMap.get(responseVo.getUpdateBy());
+        if (null != updateUser) {
+            responseVo.setUpdateName(updateUser.getName());
+        }
+    }
+
+    /**
+     * 填充详情页的附件元数据（文件名、大小、版本号）
+     */
+    private void fillDetailAttachmentInfo(DataMaterialDetailResponseVo responseVo) {
+        if (StrUtil.isBlank(responseVo.getAttachmentId())) {
+            return;
+        }
+
+        DataAttachmentWithCurrentFileInfoOutputDto attachment =
+                dataAttachmentClient.getCurrentByAttachmentId(new IdRequest(responseVo.getAttachmentId()));
+        if (null == attachment || CollectionUtil.isEmpty(attachment.getFileInfoList())) {
+            return;
+        }
+
+        DataAttachmentWithCurrentFileInfoOutputDto.DataFileInfo fileInfo = attachment.getFileInfoList().getFirst();
+        responseVo.setOriginalName(fileInfo.getOriginalName());
+        responseVo.setSize(fileInfo.getSize());
+        responseVo.setVersionNo(attachment.getMaxVersionNo());
+    }
+
+    /**
+     * 填充详情页的素材引用信息
+     */
+    private void fillDetailReferences(DataMaterialDetailResponseVo responseVo) {
+        try {
+            List<DataMaterialReferenceDetailOutputDto> referenceList =
+                    materialReferenceClient.listByMaterialId(new IdRequest(responseVo.getId()));
+            if (CollectionUtil.isEmpty(referenceList)) {
+                responseVo.setReferenceCount(0L);
+                responseVo.setReferenceList(List.of());
+                return;
+            }
+
+            responseVo.setReferenceCount((long) referenceList.size());
+            responseVo.setReferenceList(
+                    JSONUtil.toList(JSONUtil.toJsonStr(referenceList), DataMaterialReferenceResponseVo.class));
+        } catch (Exception e) {
+            log.warn("查询素材引用失败，materialId={}", responseVo.getId(), e);
+            responseVo.setReferenceCount(0L);
+            responseVo.setReferenceList(List.of());
+        }
     }
 
     /**
@@ -229,13 +297,53 @@ public class DataMaterialBusinessImpl implements IDataMaterialBusiness {
     private void fillPageUserNames(List<DataMaterialExpandListResponseVo> records) {
         Set<String> userIdSet = new HashSet<>();
         for (DataMaterialExpandListResponseVo vo : records) {
-            if (vo.getCreateBy() != null) userIdSet.add(vo.getCreateBy());
-            if (vo.getUpdateBy() != null) userIdSet.add(vo.getUpdateBy());
+            if (StrUtil.isNotBlank(vo.getCreateBy())) userIdSet.add(vo.getCreateBy());
+            if (StrUtil.isNotBlank(vo.getUpdateBy())) userIdSet.add(vo.getUpdateBy());
         }
+        if (CollectionUtil.isEmpty(userIdSet)) {
+            return;
+        }
+
         Map<String, BIamUserDetailOutputDto> userMap = userClient.mapByIdSet(new IdSetRequest(userIdSet));
         for (DataMaterialExpandListResponseVo vo : records) {
-            vo.setCreateName(userMap.get(vo.getCreateBy()).getName());
-            vo.setUpdateName(userMap.get(vo.getUpdateBy()).getName());
+            BIamUserDetailOutputDto createUser = userMap.get(vo.getCreateBy());
+            if (null != createUser) {
+                vo.setCreateName(createUser.getName());
+            }
+            BIamUserDetailOutputDto updateUser = userMap.get(vo.getUpdateBy());
+            if (null != updateUser) {
+                vo.setUpdateName(updateUser.getName());
+            }
+        }
+    }
+
+    /**
+     * 填充分页列表的附件元数据（文件名、大小、版本号）
+     */
+    private void fillPageAttachmentInfo(List<DataMaterialExpandListResponseVo> records) {
+        Set<String> attachmentIdSet = records.stream()
+                .map(DataMaterialExpandListResponseVo::getAttachmentId)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toSet());
+        if (CollectionUtil.isEmpty(attachmentIdSet)) {
+            return;
+        }
+
+        Map<String, DataAttachmentWithCurrentFileInfoOutputDto> attachmentMap =
+                dataAttachmentClient.mapCurrentByAttachmentIdSet(new IdSetRequest(attachmentIdSet));
+        if (CollectionUtil.isEmpty(attachmentMap)) {
+            return;
+        }
+
+        for (DataMaterialExpandListResponseVo vo : records) {
+            DataAttachmentWithCurrentFileInfoOutputDto attachment = attachmentMap.get(vo.getAttachmentId());
+            if (null == attachment || CollectionUtil.isEmpty(attachment.getFileInfoList())) {
+                continue;
+            }
+            DataAttachmentWithCurrentFileInfoOutputDto.DataFileInfo fileInfo = attachment.getFileInfoList().getFirst();
+            vo.setOriginalName(fileInfo.getOriginalName());
+            vo.setSize(fileInfo.getSize());
+            vo.setVersionNo(attachment.getMaxVersionNo());
         }
     }
 

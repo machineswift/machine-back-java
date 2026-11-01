@@ -1,29 +1,50 @@
-## jenkins
+## 网络
 
-### docker部署
-```text
+```bash
+docker network create machine
+```
+
+## 离线安装
+
+```bash
+docker save -o jenkins_2.588-jdk25.tar jenkins/jenkins:2.588-jdk25
+
+docker load -i jenkins_2.588-jdk25.tar
+```
+
+## 创建数据目录
+
+```bash
 sudo mkdir -p /srv/data/jenkins
-sudo chmod -R 777 /srv/data/jenkins
 
+
+sudo chown -R 1000:1000 /srv/data/jenkins
+sudo chmod 750 /srv/data/jenkins
+```
+
+## docker部署
+```text
 docker run -d \
   --name jenkins \
-  -p 18080:8080 \
-  -p 50000:50000 \
+  --hostname jenkins \
+  --network machine \
+  -p 18080:8080 -p 50000:50000 \
   -v /srv/data/jenkins:/var/jenkins_home \
   -v /var/run/docker.sock:/var/run/docker.sock \
+  -e TZ=Asia/Shanghai \
   --cpus=4 \
   --memory=8g \
-  --memory-swap=8g \
   --restart unless-stopped \
-jenkins/jenkins:2.563-jdk21
+jenkins/jenkins:2.588-jdk25
 ```
-### 查看 admin 密码
+
+## 查看 admin 密码
 ```text
 docker logs jenkins | grep "Please use the following password"
 # 或
 cat /srv/data/jenkins/secrets/initialAdminPassword
 
-machine/machine
+root/root
 ```
 
 

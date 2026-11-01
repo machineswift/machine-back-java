@@ -3,28 +3,32 @@
 <mapper namespace="com.machine.service.scm.attribute.dao.mapper.ScmAttributeGroupMapper">
 
     <select id="selectPage" resultType="com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeGroupEntity">
-        SELECT * FROM t_scm_attribute_group
+        SELECT g.* FROM t_scm_attribute_group g
         <where>
-            <if test="groupIdIn != null and groupIdIn.size > 0">
-                AND id IN
-                <foreach item="item" collection="groupIdIn" open="(" separator="," close=")">
+            <if test="backCategoryIdIn != null and backCategoryIdIn.size > 0">
+                AND EXISTS (
+                SELECT 1 FROM t_scm_back_category_attribute_group_relation r
+                WHERE r.group_id = g.id
+                AND r.back_category_id IN
+                <foreach item="item" collection="backCategoryIdIn" open="(" separator="," close=")">
                     #{item}
                 </foreach>
+                )
             </if>
             <if test="inputDto.code != null and inputDto.code != ''">
-                AND LOWER(code) LIKE LOWER(CONCAT('%', #{inputDto.code}, '%'))
+                AND LOWER(g.code) LIKE LOWER(CONCAT('%', #{inputDto.code}, '%'))
             </if>
             <if test="inputDto.name != null and inputDto.name != ''">
-                AND LOWER(name) LIKE LOWER(CONCAT('%', #{inputDto.name}, '%'))
+                AND LOWER(g.name) LIKE LOWER(CONCAT('%', #{inputDto.name}, '%'))
             </if>
             <if test="inputDto.groupType != null">
-                AND group_type = #{inputDto.groupType}
+                AND g.group_type = #{inputDto.groupType}
             </if>
             <if test="inputDto.status != null">
-                AND status = #{inputDto.status}
+                AND g.status = #{inputDto.status}
             </if>
         </where>
-        ORDER BY create_time DESC
+        ORDER BY g.create_time DESC
     </select>
 
 </mapper>

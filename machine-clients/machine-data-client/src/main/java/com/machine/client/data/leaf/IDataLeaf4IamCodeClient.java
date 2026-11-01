@@ -25,6 +25,18 @@ public interface IDataLeaf4IamCodeClient {
      */
     @GetMapping("user_code")
     String userCode();
+
+    /**
+     * Webhook事件分类编码
+     */
+    @GetMapping("webhook_event_category_code")
+    String webhookEventCategoryCode();
+
+    /**
+     * Webhook接收端编码
+     */
+    @GetMapping("webhook_endpoint_code")
+    String webhookEndpointCode();
 }
 
 

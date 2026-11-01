@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookEndpointMapper">
+
+    <select id="countGroupByStatusAndPauseFlag" resultType="java.util.Map">
+        SELECT be.status,
+        be.pause_flag,
+        count(*) AS cnt
+        FROM t_biam_webhook_endpoint be
+        GROUP BY be.status, be.pause_flag
+    </select>
+
+    <select id="listDeliveryEndpointId" resultType="java.lang.String">
+        SELECT be.id
+        FROM t_biam_webhook_endpoint be
+        WHERE be.status = 'ENABLE'
+        AND be.pause_flag = FALSE
+    </select>
+
+    <select id="selectPage" resultType="com.machine.service.iam.biam.webhook.dao.mapper.entity.BIamWebhookEndpointEntity">
+        SELECT be.id,
+        be.code,
+        be.name,
+        be.status,
+        be.pause_flag,
+        be.client_id,
+        be.endpoint_url,
+        be.create_by,
+        be.create_time,
+        be.update_by,
+        be.update_time
+        FROM t_biam_webhook_endpoint be
+        <where>
+            <if test="inputDto.code != null and inputDto.code != '' ">
+                AND be.code = #{inputDto.code}
+            </if>
+            <if test="inputDto.name != null and inputDto.name != '' ">
+                AND LOWER(be.name) LIKE LOWER(CONCAT('%', #{inputDto.name}, '%'))
+            </if>
+            <if test="inputDto.status != null ">
+                AND be.status = #{inputDto.status}
+            </if>
+            <if test="inputDto.pauseFlag != null ">
+                AND be.pause_flag = #{inputDto.pauseFlag}
+            </if>
+            <if test="inputDto.clientId != null and inputDto.clientId != '' ">
+                AND be.client_id = #{inputDto.clientId}
+            </if>
+            <if test="inputDto.createStartTime != null ">
+                AND be.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null ">
+                AND be.create_time <![CDATA[ <= ]]> #{inputDto.createEndTime}
+            </if>
+        </where>
+        ORDER BY be.create_time DESC
+    </select>
+
+    <select id="selectMonitorPage"
+            resultType="com.machine.client.iam.biam.webhook.dto.output.BIamWebhookMonitorEndpointOutputDto">
+        SELECT be.id AS webhook_endpoint_id,
+        be.code AS webhook_endpoint_code,
+        be.name AS webhook_endpoint_name,
+        be.status AS endpoint_status,
+        be.pause_flag,
+        COALESCE(bcb.circuit_state, 'CLOSED') AS circuit_state,
+        COALESCE(bcb.consecutive_failures, 0) AS consecutive_failures,
+        bcb.last_success_time,
+        bcb.last_failure_time,
+        bcb.last_failure_reason,
+        bcb.opened_at,
+        COALESCE(bcb.failure_window_seconds, 60) AS failure_window_seconds,
+        COALESCE(bcb.open_duration_seconds, 60) AS circuit_open_duration_seconds,
+        COALESCE(bpt.pending_task_count, 0) AS pending_task_count,
+        bpt.oldest_pending_time
+        FROM t_biam_webhook_endpoint be
+        LEFT JOIN t_biam_webhook_circuit_breaker bcb ON bcb.webhook_endpoint_id = be.id
+        LEFT JOIN (
+        SELECT bt.webhook_endpoint_id,
+        count(*) AS pending_task_count,
+        min(bt.create_time) AS oldest_pending_time
+        FROM t_biam_webhook_delivery_task bt
+        WHERE bt.status = 'PENDING'
+        GROUP BY bt.webhook_endpoint_id
+        ) bpt ON bpt.webhook_endpoint_id = be.id
+        <where>
+            <if test="inputDto.webhookEndpointCode != null and inputDto.webhookEndpointCode != '' ">
+                AND LOWER(be.code) LIKE LOWER(CONCAT('%', #{inputDto.webhookEndpointCode}, '%'))
+            </if>
+            <if test="inputDto.endpointStatus != null ">
+                AND be.status = #{inputDto.endpointStatus}
+            </if>
+            <if test="inputDto.pauseFlag != null ">
+                AND be.pause_flag = #{inputDto.pauseFlag}
+            </if>
+            <if test="inputDto.circuitState != null ">
+                AND COALESCE(bcb.circuit_state, 'CLOSED') = #{inputDto.circuitState}
+            </if>
+            <if test="inputDto.hasPendingTask != null ">
+                <choose>
+                    <when test="inputDto.hasPendingTask">
+                        AND COALESCE(bpt.pending_task_count, 0) &gt; 0
+                    </when>
+                    <otherwise>
+                        AND COALESCE(bpt.pending_task_count, 0) = 0
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY be.create_time DESC
+    </select>
+</mapper>

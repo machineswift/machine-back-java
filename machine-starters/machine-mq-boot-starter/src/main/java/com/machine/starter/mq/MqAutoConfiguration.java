@@ -1,25 +1,38 @@
 package com.machine.starter.mq;
 
-import com.machine.client.iam.biam.identity.IBIamOauth2RegisteredClientClient;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
+import com.machine.starter.mq.producer.CustomerRocketMqPublisher;
+import com.machine.starter.mq.support.MqTransactionChecker;
 import com.machine.starter.redis.caffeine.CaffeineCacheRegisteredClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cloud.stream.function.StreamBridge;
+import org.apache.rocketmq.client.apis.producer.TransactionChecker;
+import org.apache.rocketmq.client.autoconfigure.RocketMQAutoConfiguration;
+import org.apache.rocketmq.client.core.RocketMQClientTemplate;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
+@AutoConfigureAfter(RocketMQAutoConfiguration.class)
 public class MqAutoConfiguration {
 
-    @Autowired
-    private StreamBridge streamBridge;
+    @Bean(name = "customerRocketMqPublisher")
+    public CustomerRocketMqPublisher customerRocketMqPublisher(RocketMQClientTemplate rocketMQClientTemplate) {
+        return new CustomerRocketMqPublisher(rocketMQClientTemplate);
+    }
 
-    @Autowired
-    private IBIamOauth2RegisteredClientClient oauth2RegisteredClientClient;
+    @Bean(name = "biamWebhookEventPublisher")
+    public BiamWebhookEventPublisher biamWebhookEventPublisher(CustomerRocketMqPublisher customerRocketMqPublisher,
+                                                               CaffeineCacheRegisteredClient caffeineCacheRegisteredClient) {
+        return new BiamWebhookEventPublisher(customerRocketMqPublisher, caffeineCacheRegisteredClient);
+    }
 
-    @Bean(name = "customerStreamBridge")
-    public CustomerStreamBridge customerStreamBridge(CaffeineCacheRegisteredClient caffeineCacheRegisteredClient) {
-        return new CustomerStreamBridge(streamBridge, caffeineCacheRegisteredClient, oauth2RegisteredClientClient);
+    @Bean
+    @ConditionalOnBean(name = RocketMQAutoConfiguration.ROCKETMQ_TEMPLATE_DEFAULT_GLOBAL_NAME)
+    @ConditionalOnMissingBean(TransactionChecker.class)
+    public MqTransactionChecker customerMqTransactionChecker() {
+        return new MqTransactionChecker();
     }
 
 }

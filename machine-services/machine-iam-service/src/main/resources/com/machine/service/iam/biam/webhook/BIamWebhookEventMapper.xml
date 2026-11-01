@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookEventMapper">
+
+    <select id="countDeliveryTaskByEventCode" resultType="long">
+        SELECT count(1) FROM t_biam_webhook_delivery_task WHERE event_code = #{eventCode}
+    </select>
+
+    <select id="selectPage" resultType="com.machine.service.iam.biam.webhook.dao.mapper.entity.BIamWebhookEventEntity">
+        SELECT be.id,
+        be.category_id,
+        be.code,
+        be.name,
+        be.status,
+        be.sort,
+        be.description,
+        be.create_by,
+        be.create_time,
+        be.update_by,
+        be.update_time
+        FROM t_biam_webhook_event be
+        <where>
+            <if test="inputDto.categoryIdSet != null and inputDto.categoryIdSet.size > 0">
+                AND be.category_id IN
+                <foreach item="item" collection="inputDto.categoryIdSet" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="inputDto.code != null and inputDto.code != '' ">
+                AND LOWER(be.code) LIKE LOWER(CONCAT('%', #{inputDto.code}, '%'))
+            </if>
+            <if test="inputDto.name != null and inputDto.name != '' ">
+                AND LOWER(be.name) LIKE LOWER(CONCAT('%', #{inputDto.name}, '%'))
+            </if>
+            <if test="inputDto.status != null ">
+                AND be.status = #{inputDto.status}
+            </if>
+            <if test="inputDto.createStartTime != null ">
+                AND be.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null ">
+                AND be.create_time <![CDATA[ <= ]]> #{inputDto.createEndTime}
+            </if>
+        </where>
+        ORDER BY be.sort DESC, be.create_time DESC
+    </select>
+</mapper>

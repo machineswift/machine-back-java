@@ -8,7 +8,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.franchisee.dao.IDataFranchiseeShopRelationDao;
 import com.machine.service.data.franchisee.dao.mapper.FranchiseeShopRelationMapper;
 import com.machine.service.data.franchisee.dao.mapper.entity.DataFranchiseeShopRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +18,7 @@ import java.util.List;
 public class DataFranchiseeShopRelationDaoImpl implements IDataFranchiseeShopRelationDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private FranchiseeShopRelationMapper franchiseeShopRelationMapper;
@@ -27,7 +27,7 @@ public class DataFranchiseeShopRelationDaoImpl implements IDataFranchiseeShopRel
     public int insert( String shopCode,
                        DataFranchiseeShopRelationEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_BIND_SHOP,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_BIND_SHOP,
                 new DataFranchiseeBindShopDto(entity.getFranchiseeId(), shopCode));
 
         return franchiseeShopRelationMapper.insert(entity);
@@ -41,7 +41,7 @@ public class DataFranchiseeShopRelationDaoImpl implements IDataFranchiseeShopRel
                 .eq(DataFranchiseeShopRelationEntity::getFranchiseeId, franchiseeId)
                 .eq(DataFranchiseeShopRelationEntity::getShopId, shopId);
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_UNBIND_SHOP,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_UNBIND_SHOP,
                 new DataFranchiseeUnbindShopDto(franchiseeId, shopCode));
 
         franchiseeShopRelationMapper.delete(deleteWrapper);

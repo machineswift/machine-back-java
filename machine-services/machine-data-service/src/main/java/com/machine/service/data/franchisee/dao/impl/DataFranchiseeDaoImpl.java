@@ -18,7 +18,7 @@ import com.machine.service.data.external.dao.mapper.entity.DataExternalFieldData
 import com.machine.service.data.franchisee.dao.IDataFranchiseeDao;
 import com.machine.service.data.franchisee.dao.mapper.DataFranchiseeMapper;
 import com.machine.service.data.franchisee.dao.mapper.entity.DataFranchiseeEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -42,7 +42,7 @@ public class DataFranchiseeDaoImpl implements IDataFranchiseeDao {
     private static final String HEALTH_CERTIFICATE_PERMANENT_COLUMN = "health_certificate_permanent";
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataFranchiseeMapper dataFranchiseeMapper;
@@ -55,7 +55,7 @@ public class DataFranchiseeDaoImpl implements IDataFranchiseeDao {
         dataFranchiseeMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_CREATE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_CREATE,
                 new IdDto(entity.getId()));
 
         return entity.getId();
@@ -65,7 +65,7 @@ public class DataFranchiseeDaoImpl implements IDataFranchiseeDao {
     public int update(DataFranchiseeEntity entity) {
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_BASE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_BASE,
                 new IdDto(entity.getId()));
 
         return dataFranchiseeMapper.updateById(entity);
@@ -107,7 +107,7 @@ public class DataFranchiseeDaoImpl implements IDataFranchiseeDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_IDENTITY_CARD,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_IDENTITY_CARD,
                 new IdDto(franchiseeId));
         return 1;
     }
@@ -148,7 +148,7 @@ public class DataFranchiseeDaoImpl implements IDataFranchiseeDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_HEALTH_CERTIFICATE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_FRANCHISEE_UPDATE_HEALTH_CERTIFICATE,
                 new IdDto(franchiseeId));
         return 1;
     }

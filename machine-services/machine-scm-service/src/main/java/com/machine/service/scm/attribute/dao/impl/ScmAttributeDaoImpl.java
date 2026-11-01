@@ -90,27 +90,9 @@ public class ScmAttributeDaoImpl implements IScmAttributeDao {
     }
 
     @Override
-    public Page<ScmAttributeEntity> selectPage(ScmAttributeQueryPageInputDto inputDto) {
-        long current = inputDto.getCurrent() == null ? 1L : inputDto.getCurrent();
-        long size = inputDto.getSize() == null ? 20L : inputDto.getSize();
-        Page<ScmAttributeEntity> page = new Page<>(current, size);
-        LambdaQueryWrapper<ScmAttributeEntity> wrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotBlank(inputDto.getCode())) {
-            wrapper.like(ScmAttributeEntity::getCode, inputDto.getCode());
-        }
-        if (StrUtil.isNotBlank(inputDto.getName())) {
-            wrapper.like(ScmAttributeEntity::getName, inputDto.getName());
-        }
-        if (inputDto.getAttributeType() != null) {
-            wrapper.eq(ScmAttributeEntity::getAttributeType, inputDto.getAttributeType());
-        }
-        if (inputDto.getInputType() != null) {
-            wrapper.eq(ScmAttributeEntity::getInputType, inputDto.getInputType());
-        }
-        if (inputDto.getSearchableFlag() != null) {
-            wrapper.eq(ScmAttributeEntity::getSearchableFlag, inputDto.getSearchableFlag());
-        }
-        wrapper.orderByDesc(ScmAttributeEntity::getUpdateTime);
-        return attributeMapper.selectPage(page, wrapper);
+    public Page<ScmAttributeEntity> selectPage(ScmAttributeQueryPageInputDto inputDto,
+                                               Set<String> backCategoryIdIn) {
+        Page<ScmAttributeEntity> page = new Page<>(inputDto.getCurrent(), inputDto.getSize());
+        return attributeMapper.selectPage(inputDto, backCategoryIdIn, page);
     }
 }

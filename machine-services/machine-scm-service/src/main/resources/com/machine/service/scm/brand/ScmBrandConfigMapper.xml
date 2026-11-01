@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.brand.dao.mapper.ScmBrandConfigMapper">
+
+    <select id="selectPage" resultType="com.machine.service.scm.brand.dao.entity.ScmBrandConfigEntity">
+        SELECT c.* FROM t_scm_brand_config c
+        <where>
+            <if test="backCategoryIdIn != null and backCategoryIdIn.size > 0">
+                AND EXISTS (
+                SELECT 1 FROM t_scm_back_category_brand_relation r
+                WHERE r.brand_id = c.brand_id
+                AND r.back_category_id IN
+                <foreach item="item" collection="backCategoryIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="inputDto.brandId != null and inputDto.brandId != ''">
+                AND c.brand_id = #{inputDto.brandId}
+            </if>
+            <if test="inputDto.status != null">
+                AND c.status = #{inputDto.status}
+            </if>
+            <if test="inputDto.createStartTime != null">
+                AND c.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null">
+                AND c.create_time &lt;= #{inputDto.createEndTime}
+            </if>
+            <if test="inputDto.updateStartTime != null">
+                AND c.update_time &gt;= #{inputDto.updateStartTime}
+            </if>
+            <if test="inputDto.updateEndTime != null">
+                AND c.update_time &lt;= #{inputDto.updateEndTime}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC
+    </select>
+
+</mapper>

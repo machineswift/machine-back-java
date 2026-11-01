@@ -49,7 +49,14 @@ public class DataAttachmentVersionServer implements IDataAttachmentVersionClient
     }
 
     @Override
-    public Map<String, DataAttachmentVersionDetailOutputDto> mapByIdSet(IdSetRequest request) {
+    @PostMapping("list_by_attachmentId")
+    public List<DataAttachmentVersionDetailOutputDto> listByAttachmentId(@RequestBody @Validated IdRequest request) {
+        return attachmentVersionService.listByAttachmentId(request.getId());
+    }
+
+    @Override
+    @PostMapping("map_by_idSet")
+    public Map<String, DataAttachmentVersionDetailOutputDto> mapByIdSet(@RequestBody @Validated IdSetRequest request) {
         List<DataAttachmentVersionDetailOutputDto> outputDtoList = attachmentVersionService.listByIdSet(request);
         return outputDtoList.stream()
                 .collect(Collectors.toMap(DataAttachmentVersionDetailOutputDto::getId, p -> p));

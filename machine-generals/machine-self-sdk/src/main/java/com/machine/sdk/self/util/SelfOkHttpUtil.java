@@ -26,15 +26,21 @@ public class SelfOkHttpUtil {
 
     private static String getString(OkHttpClient okHttpClient,
                                     Request request) {
-        try {
-            Response response = okHttpClient.newCall(request).execute();
+        try (Response response = okHttpClient.newCall(request).execute()) {
             if (response.code() == HttpStatus.OK.value()) {
-                return response.body().string();
-            } else {
-                log.error("Webhook http请求状态异常，API-{}-{},url={} responseBody={}",
-                        request.method(), response.code(), request.url(), response.body());
-                throw new SelfSdkException("sdk.self.http.wrongHttpStatus", "Webhook http请求状态异常");
+                return null == response.body() ? "" : response.body().string();
             }
+
+            String responseBody = null;
+            try {
+                responseBody = null == response.body() ? null : response.body().string();
+            } catch (IOException ignored) {
+                // 读取异常体失败不影响主流程
+            }
+            log.error("Webhook http请求状态异常，API-{}-{},url={} responseBody={}",
+                    request.method(), response.code(), request.url(), responseBody);
+            throw new SelfSdkException("sdk.self.http.wrongHttpStatus",
+                    "Webhook http请求状态异常，status=" + response.code(), response.code());
         } catch (IOException e) {
             throw new SelfSdkException("sdk.self.http.iOException", "Webhook http请求IO异常", e);
         }

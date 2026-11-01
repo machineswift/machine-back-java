@@ -80,6 +80,6 @@
             <include refid="selectPageCommonConditions"/>
         </if>
         ) t
-        ORDER BY t.update_time DESC
+        ORDER BY t.create_time DESC
     </select>
 </mapper>

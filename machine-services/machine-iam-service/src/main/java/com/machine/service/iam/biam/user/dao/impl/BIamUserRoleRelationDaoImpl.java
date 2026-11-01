@@ -10,7 +10,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.iam.biam.user.dao.IBIamUserRoleRelationDao;
 import com.machine.service.iam.biam.user.dao.mapper.BIamUserRoleRelationMapper;
 import com.machine.service.iam.biam.user.dao.mapper.entity.BIamUserRoleRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -35,7 +35,7 @@ public class BIamUserRoleRelationDaoImpl implements IBIamUserRoleRelationDao {
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamUserRoleRelationMapper userRoleRelationMapper;
@@ -54,7 +54,7 @@ public class BIamUserRoleRelationDaoImpl implements IBIamUserRoleRelationDao {
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         return entity.getId();
     }
@@ -72,7 +72,7 @@ public class BIamUserRoleRelationDaoImpl implements IBIamUserRoleRelationDao {
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         userRoleRelationMapper.insert(entityList);
     }
@@ -86,7 +86,7 @@ public class BIamUserRoleRelationDaoImpl implements IBIamUserRoleRelationDao {
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         Wrapper<BIamUserRoleRelationEntity> wrapper = new LambdaQueryWrapper<BIamUserRoleRelationEntity>()
                 .eq(BIamUserRoleRelationEntity::getUserId, userId);

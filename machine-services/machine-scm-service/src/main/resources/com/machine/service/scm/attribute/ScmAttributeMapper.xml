@@ -2,4 +2,36 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.machine.service.scm.attribute.dao.mapper.ScmAttributeMapper">
 
+    <select id="selectPage" resultType="com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeEntity">
+        SELECT a.* FROM t_scm_attribute a
+        <where>
+            <if test="backCategoryIdIn != null and backCategoryIdIn.size > 0">
+                AND EXISTS (
+                SELECT 1 FROM t_scm_back_category_attribute_relation r
+                WHERE r.attribute_id = a.id
+                AND r.back_category_id IN
+                <foreach item="item" collection="backCategoryIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="inputDto.code != null and inputDto.code != ''">
+                AND a.code LIKE CONCAT('%', #{inputDto.code}, '%')
+            </if>
+            <if test="inputDto.name != null and inputDto.name != ''">
+                AND a.name LIKE CONCAT('%', #{inputDto.name}, '%')
+            </if>
+            <if test="inputDto.attributeType != null">
+                AND a.attribute_type = #{inputDto.attributeType}
+            </if>
+            <if test="inputDto.inputType != null">
+                AND a.input_type = #{inputDto.inputType}
+            </if>
+            <if test="inputDto.searchableFlag != null">
+                AND a.searchable_flag = #{inputDto.searchableFlag}
+            </if>
+        </where>
+        ORDER BY a.update_time DESC
+    </select>
+
 </mapper>

@@ -8,7 +8,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.iam.biam.permission.dao.IBIamPermissionDao;
 import com.machine.service.iam.biam.permission.dao.mapper.BIamPermissionMapper;
 import com.machine.service.iam.biam.permission.dao.mapper.entity.BIamPermissionEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -26,7 +26,7 @@ public class BIamPermissionDaoImpl implements IBIamPermissionDao {
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamPermissionMapper permissionMapper;
@@ -40,7 +40,7 @@ public class BIamPermissionDaoImpl implements IBIamPermissionDao {
         customerRedisCommands.del(BIAM_USER_FUNCTION_PERMISSION_KEY);
 
         // 事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_PERMISSION_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_PERMISSION_CREATE, new IdDto(entity.getId()));
 
         return entity.getId();
     }
@@ -52,7 +52,7 @@ public class BIamPermissionDaoImpl implements IBIamPermissionDao {
         customerRedisCommands.del(BIAM_USER_FUNCTION_PERMISSION_KEY);
 
         // 事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_PERMISSION_DELETE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_PERMISSION_DELETE, new IdDto(id));
 
         return permissionMapper.deleteById(id);
     }
@@ -69,7 +69,7 @@ public class BIamPermissionDaoImpl implements IBIamPermissionDao {
         customerRedisCommands.del(BIAM_USER_FUNCTION_PERMISSION_KEY);
 
         // 事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_PERMISSION_UPDATE, new IdDto(id));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_PERMISSION_UPDATE, new IdDto(id));
 
         return permissionMapper.updateById(entity);
     }
@@ -81,7 +81,7 @@ public class BIamPermissionDaoImpl implements IBIamPermissionDao {
         customerRedisCommands.del(BIAM_USER_FUNCTION_PERMISSION_KEY);
 
         // 事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_PERMISSION_UPDATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_PERMISSION_UPDATE, new IdDto(entity.getId()));
         return permissionMapper.updateById(entity);
     }
 

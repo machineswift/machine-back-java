@@ -27,5 +27,5 @@ public interface IScmAttributeDao {
 
     List<ScmAttributeEntity> listAll();
 
-    Page<ScmAttributeEntity> selectPage(ScmAttributeQueryPageInputDto inputDto);
+    Page<ScmAttributeEntity> selectPage(ScmAttributeQueryPageInputDto inputDto, Set<String> backCategoryIdIn);
 }

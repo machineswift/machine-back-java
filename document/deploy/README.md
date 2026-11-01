@@ -1,164 +1,76 @@
-# 基础设施配置文档
+# 部署与配置
 
-本文档描述 Machine 微服务架构的完整基础设施配置，包括 Docker 部署、Nacos 配置管理、JVM 参数配置等。
+本文档索引仓库实际提供的部署示例，涵盖 Docker 中间件启动、Nacos 配置模板、应用镜像构建与 JVM 启动参数。镜像版本、端口、账号和连接地址均为示例值，部署前需按目标环境调整。
 
-📌 [返回项目首页](../../README.md)
+[返回项目首页](../../README.md) · [数据库设计](../database/README.md)
 
----
+## 目录结构
 
-## 📑 目录概览
+```text
+document/deploy/
+├── docker/
+│   ├── base/          # 基础中间件（MySQL、PostgreSQL、Redis、Nacos、MinIO 等）
+│   ├── alm/           # ALM 工具链（Harbor、Nexus、Jenkins、Confluence）
+│   └── machine/       # 应用基础镜像构建脚本
+└── nacos/
+    └── yml/           # Nacos 配置模板
+document/vm_options/   # JVM 启动参数（local / test）
+```
 
--  [JVM 参数配置](#-jvm-参数配置) · [Dockerfile 配置](#-dockerfile-配置) · [使用说明](#-使用说明)
+## 基础中间件（Docker）
 
----
+仓库提供按组件拆分的 `docker run` 示例，均默认加入 `machine` 网络（`docker network create machine`），并包含离线导出 / 导入命令。
 
-## ⚙️ Nacos 配置管理
+| 组件 | 文件 | 说明 |
+| --- | --- | --- |
+| MySQL | [docker_mysql.md](docker/base/docker_mysql.md) | 基础设施库（Nacos、XXL-Job） |
+| PostgreSQL | [docker_postgresql.md](docker/base/docker_postgresql.md) | 业务与工作流库 |
+| Redis | [docker_redis.md](docker/base/docker_redis.md) | 缓存 / 分布式锁 |
+| Nacos | [docker_nacos.md](docker/base/docker_nacos.md) | 注册中心 + 配置中心 |
+| XXL-Job | [docker_xxljob.md](docker/base/docker_xxljob.md) | 分布式任务调度中心 |
+| MinIO | [docker_minio.md](docker/base/docker_minio.md) | 对象存储 |
+| SkyWalking | [docker_skywalking.md](docker/base/docker_skywalking.md) | APM（OAP + UI） |
+| RabbitMQ | [docker_rabbitmq.md](docker/base/docker_rabbitmq.md) | 消息中间件 |
+| RocketMQ | [docker_rocketmq.md](docker/base/docker_rocketmq.md) | 消息中间件 |
+| Elasticsearch | [docker_elasticsearch.md](docker/base/docker_elasticsearch.md) | 搜索 / 日志 |
+| Doris | [docker_doris.md](docker/base/docker_doris.md) | OLAP |
+| Milvus | [docker_milvus.md](docker/base/docker_milvus.md) | 向量数据库 |
+| ScyllaDB | [docker_scylladb.md](docker/base/docker_scylladb.md) | 宽列数据库 |
+| GitLab | [docker_gitlab.md](docker/base/docker_gitlab.md) | 代码托管 |
+| 其他（ActiveMQ、MongoDB 等） | [docker_zzz_other.md](docker/base/docker_zzz_other.md) | 按需启用的其他组件 |
 
-基于 Nacos 的配置中心管理，支持服务注册发现和动态配置管理。配置目录与工程模块对应：Servers / Apps / Services 与 `machine-servers`、`machine-apps`、`machine-services` 一致。
+> 具体中间件版本和启动拓扑以实际部署方案为准，仓库示例不表示所有服务都依赖相应组件。
 
-### 🏗️ 主配置（已提供）
-- [machine.yaml](nacos/yml/machine.yaml) - 全局配置，公共配置项
+## ALM 工具链（Docker）
 
-### 📱 应用配置 (Apps) — 仓库内已提供示例
-- [machine-iam-app.yaml](nacos/yml/apps/machine-iam-app.yaml) - 身份认证应用
-- [machine-admin-app.yaml](nacos/yml/apps/machine-admin-app.yaml) - 管理端应用
-- [machine-partner-app.yaml](nacos/yml/apps/machine-partner-app.yaml) - 超级管理端应用
+| 组件 | 文件 |
+| --- | --- |
+| Harbor | [docker_harbor.md](docker/alm/docker_harbor.md) |
+| Nexus | [docker_nexus.md](docker/alm/docker_nexus.md) |
+| Jenkins | [docker_jekins.md](docker/alm/docker_jekins.md) |
+| Confluence | [docker_confluence.md](docker/alm/docker_confluence.md) |
 
-其余应用（openapi、mq、xxljob）可在 Nacos 控制台按相同 Data ID 规范新建：`nacos/yml/apps/machine-{module}-app.yaml`。
+## 应用镜像构建
 
-### ⚙️ 服务配置 (Services) — 仓库内已提供示例
-- [machine-plugin-service.yaml](nacos/yml/services/machine-plugin-service.yaml) - 插件服务
+应用镜像以基础镜像（如 `machine_erp_base`）为底座构建；各模块目录（Apps / Services / Servers / Tests）均提供独立 `Dockerfile`，可分别构建。基础镜像的构建与离线安装命令见 [docker_build.md](docker/machine/docker_build.md)。
 
-其余服务（iam、data、ai、hrm、crm、scm、tpp、doc）可在 Nacos 控制台按 `nacos/yml/services/machine-{module}-service.yaml` 新建。
+## Nacos 配置中心
 
-### 🖥️ 服务器配置 (Servers)、🧪 测试配置 (Tests)
-- Servers：`nacos/yml/servers/machine-gateway-server.yaml`、`machine-camunda-server.yaml` 需在 Nacos 中按需新建。
-- Tests：`nacos/yml/test/machine-temp-test.yaml`、`machine-flink-test.yaml` 按需新建。
+将 `nacos/yml` 下的 YAML 按粒度导入 Nacos：
 
----
+| 配置 | 文件 | 说明 |
+| --- | --- | --- |
+| 共享配置 | [machine.yaml](nacos/yml/machine.yaml) | `machine.*` 公共配置（jwt / datasource / redis / rabbitmq / rocketmq / obs / ai 等） |
+| 应用层 | [apps/](nacos/yml/apps/) | Apps 各应用入口配置 |
+| 服务层 | [services/](nacos/yml/services/) | Services 各服务实现配置 |
+| 基础设施层 | [servers/](nacos/yml/servers/) | 网关、工作流引擎配置 |
+| 测试 | [test/](nacos/yml/test/) | 临时 / 测试配置 |
 
-## 🔧 JVM 参数配置
+> 模板中的连接地址、账号密码与密钥为占位示例（如 `XXX`、`root`），导入前需按运行环境补齐。
 
-JVM 启动参数配置，针对不同环境和组件进行性能优化和内存调优。
+## JVM 参数
 
-### 🏠 本地环境 (Local)
-
-#### 🖥️ 服务器 JVM 配置
-基础设施服务器的JVM参数优化：
-- [machine-gateway-server.properties](../vm_options/local/servers/machine-gateway-server.properties) - 网关服务器JVM参数
-- [machine-camunda-server.properties](../vm_options/local/servers/machine-camunda-server.properties) - 工作流服务器JVM参数
-
-#### 📱 应用 JVM 配置
-业务应用模块的JVM参数配置：
-- [machine-iam-app.properties](../vm_options/local/apps/machine-iam-app.properties) - 身份认证应用JVM参数
-- [machine-admin-app.properties](../vm_options/local/apps/machine-admin-app.properties) - 管理应用JVM参数
-- [machine-partner-app.properties](../vm_options/local/apps/machine-partner-app.properties) - 超级管理员应用JVM参数
-- [machine-openapi-app.properties](../vm_options/local/apps/machine-openapi-app.properties) - 开放API应用JVM参数
-- [machine-mq-app.properties](../vm_options/local/apps/machine-mq-app.properties) - 消息队列应用JVM参数
-- [machine-xxljob-app.properties](../vm_options/local/apps/machine-xxljob-app.properties) - 定时任务应用JVM参数
-
-#### ⚙️ 服务 JVM 配置
-微服务业务组件的JVM参数配置：
-- [machine-iam-service.properties](../vm_options/local/services/machine-iam-service.properties) - 身份认证服务JVM参数
-- [machine-data-service.properties](../vm_options/local/services/machine-data-service.properties) - 数据服务JVM参数
-- [machine-ai-service.properties](../vm_options/local/services/machine-ai-service.properties) - AI服务JVM参数
-- [machine-hrm-service.properties](../vm_options/local/services/machine-hrm-service.properties) - 人力资源服务JVM参数
-- [machine-crm-service.properties](../vm_options/local/services/machine-crm-service.properties) - 客户关系管理服务JVM参数
-- [machine-scm-service.properties](../vm_options/local/services/machine-scm-service.properties) - 供应链管理服务JVM参数
-- [machine-tpp-service.properties](../vm_options/local/services/machine-tpp-service.properties) - 第三方平台服务JVM参数
-- [machine-doc-service.properties](../vm_options/local/services/machine-doc-service.properties) - 文档服务JVM参数
-- [machine-plugin-service.properties](../vm_options/local/services/machine-plugin-service.properties) - 插件服务JVM参数
-
-#### 🧪 测试 JVM 配置
-- [machine-temp-test.properties](../vm_options/local/tests/machine-temp-test.properties) - 临时测试 JVM 参数
-- [machine-flink-test.properties](../vm_options/local/tests/machine-flink-test.properties) - Flink 测试 JVM 参数（按需新建）
-
-### 🧪 测试环境 (Test)
-
-#### 🖥️ 服务器 JVM 配置
-测试环境基础设施服务器的JVM参数：
-- [machine-gateway-server.properties](../vm_options/test/servers/machine-gateway-server.properties) - 网关服务器JVM参数
-- [machine-camunda-server.properties](../vm_options/test/servers/machine-camunda-server.properties) - 工作流服务器JVM参数
-
-#### 📱 应用 JVM 配置
-测试环境业务应用模块的JVM参数：
-- [machine-iam-app.properties](../vm_options/test/apps/machine-iam-app.properties) - 身份认证应用JVM参数
-- [machine-admin-app.properties](../vm_options/test/apps/machine-admin-app.properties) - 管理应用JVM参数
-- [machine-partner-app.properties](../vm_options/test/apps/machine-partner-app.properties) - 超级管理员应用JVM参数
-- [machine-openapi-app.properties](../vm_options/test/apps/machine-openapi-app.properties) - 开放API应用JVM参数
-- [machine-mq-app.properties](../vm_options/test/apps/machine-mq-app.properties) - 消息队列应用JVM参数
-- [machine-xxljob-app.properties](../vm_options/test/apps/machine-xxljob-app.properties) - 定时任务应用JVM参数
-
-#### ⚙️ 服务 JVM 配置
-测试环境微服务业务组件的JVM参数：
-- [machine-iam-service.properties](../vm_options/test/services/machine-iam-service.properties) - 身份认证服务JVM参数
-- [machine-data-service.properties](../vm_options/test/services/machine-data-service.properties) - 数据服务JVM参数
-- [machine-ai-service.properties](../vm_options/test/services/machine-ai-service.properties) - AI服务JVM参数
-- [machine-hrm-service.properties](../vm_options/test/services/machine-hrm-service.properties) - 人力资源服务JVM参数
-- [machine-crm-service.properties](../vm_options/test/services/machine-crm-service.properties) - 客户关系管理服务JVM参数
-- [machine-scm-service.properties](../vm_options/test/services/machine-scm-service.properties) - 供应链管理服务JVM参数
-- [machine-tpp-service.properties](../vm_options/test/services/machine-tpp-service.properties) - 第三方平台服务JVM参数
-- [machine-doc-service.properties](../vm_options/test/services/machine-doc-service.properties) - 文档服务JVM参数
-- [machine-plugin-service.properties](../vm_options/test/services/machine-plugin-service.properties) - 插件服务JVM参数
-
-#### 🧪 测试 JVM 配置
-- [machine-temp-test.properties](../vm_options/test/tests/machine-temp-test.properties) - 临时测试 JVM 参数
-- [machine-flink-test.properties](../vm_options/test/tests/machine-flink-test.properties) - Flink 测试 JVM 参数（按需新建）
-
----
-
-## 📦 Dockerfile 配置
-
-各服务的 Docker 镜像构建配置文件，支持多阶段构建和优化。
-
-### 🖥️ 服务器 Dockerfile
-基础设施服务器的镜像构建配置：
-- [machine-gateway-server.Dockerfile](../../machine-servers/machine-gateway-server/Dockerfile) - 网关服务器镜像构建
-- [machine-camunda-server.Dockerfile](../../machine-servers/machine-camunda-server/Dockerfile) - 工作流服务器镜像构建
-
-### 📱 应用 Dockerfile
-业务应用模块的镜像构建配置：
-- [machine-iam-app.Dockerfile](../../machine-apps/machine-iam-app/Dockerfile) - 身份认证应用镜像构建
-- [machine-admin-app.Dockerfile](../../machine-apps/machine-admin-app/Dockerfile) - 管理应用镜像构建
-- [machine-partner-app.Dockerfile](../../machine-apps/machine-partner-app/Dockerfile) - 超级管理员应用镜像构建
-- [machine-openapi-app.Dockerfile](../../machine-apps/machine-openapi-app/Dockerfile) - 开放API应用镜像构建
-- [machine-mq-app.Dockerfile](../../machine-apps/machine-mq-app/Dockerfile) - 消息队列应用镜像构建
-- [machine-xxljob-app.Dockerfile](../../machine-apps/machine-xxljob-app/Dockerfile) - 定时任务应用镜像构建
-
-### ⚙️ 服务 Dockerfile
-微服务业务组件的镜像构建配置：
-- [machine-iam-service.Dockerfile](../../machine-services/machine-iam-service/Dockerfile) - 身份认证服务镜像构建
-- [machine-data-service.Dockerfile](../../machine-services/machine-data-service/Dockerfile) - 数据服务镜像构建
-- [machine-ai-service.Dockerfile](../../machine-services/machine-ai-service/Dockerfile) - AI服务镜像构建
-- [machine-hrm-service.Dockerfile](../../machine-services/machine-hrm-service/Dockerfile) - 人力资源服务镜像构建
-- [machine-crm-service.Dockerfile](../../machine-services/machine-crm-service/Dockerfile) - 客户关系管理服务镜像构建
-- [machine-scm-service.Dockerfile](../../machine-services/machine-scm-service/Dockerfile) - 供应链管理服务镜像构建
-- [machine-tpp-service.Dockerfile](../../machine-services/machine-tpp-service/Dockerfile) - 第三方平台服务镜像构建
-- [machine-doc-service.Dockerfile](../../machine-services/machine-doc-service/Dockerfile) - 文档服务镜像构建
-- [machine-plugin-service.Dockerfile](../../machine-services/machine-plugin-service/Dockerfile) - 插件服务镜像构建
-
-### 🧪 测试 Dockerfile
-- [machine-temp-test/Dockerfile](../../machine-tests/machine-temp-test/Dockerfile) - 临时测试镜像构建
-- [machine-flink-test/Dockerfile](../../machine-tests/machine-flink-test/Dockerfile) - Flink 测试镜像构建
-
----
-
-## 📝 使用说明
-
-### 🚀 快速开始
-
-1. **环境准备**：确保已安装 [Docker](https://www.docker.com/) 和 Docker Compose
-2. **配置检查**：根据部署环境选择对应配置（本地 / 测试）
-3. **服务启动**：按部署文档顺序启动依赖（如 Nacos、数据库）再启动应用
-
-### 🔧 配置管理
-
-| 环节            | 说明                                                                  |
-|---------------|---------------------------------------------------------------------|
-| **Docker 部署** | 按环境选择上述部署文档，完成容器化部署                                                 |
-| **Nacos 配置**  | 使用 Nacos 控制台管理各服务配置，支持动态更新                                          |
-| **JVM 调优**    | 按服务与环境选用 `vm_options/local/` 或 `vm_options/test/` 下对应 `.properties` |
-| **镜像构建**      | 使用各模块目录下的 Dockerfile 构建镜像                                           |
-
----
-📌 [返回项目首页](../../README.md)
+| 环境 | 目录 | 说明 |
+| --- | --- | --- |
+| 本地 | [vm_options/local/](../vm_options/local/) | 按 Apps / Servers / Services / Tests 划分的本地启动参数 |
+| 测试 | [vm_options/test/](../vm_options/test/) | 测试环境启动参数 |

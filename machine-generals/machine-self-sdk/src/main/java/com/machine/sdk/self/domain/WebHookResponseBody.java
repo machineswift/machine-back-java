@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class WebHookResponseBody {
+public class WebhookResponseBody {
 
     @Schema(description = "状态码 (HttpStatus)")
     private Integer status;

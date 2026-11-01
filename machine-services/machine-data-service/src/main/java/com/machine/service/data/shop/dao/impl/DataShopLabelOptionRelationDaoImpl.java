@@ -9,7 +9,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.shop.dao.IDataShopLabelOptionRelationDao;
 import com.machine.service.data.shop.dao.mapper.DataShopLabelOptionRelationMapper;
 import com.machine.service.data.shop.dao.mapper.entity.DataShopLabelOptionRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -20,7 +20,7 @@ import java.util.Set;
 public class DataShopLabelOptionRelationDaoImpl implements IDataShopLabelOptionRelationDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataShopLabelOptionRelationMapper shopLabelOptionRelationMapper;
@@ -36,7 +36,7 @@ public class DataShopLabelOptionRelationDaoImpl implements IDataShopLabelOptionR
         }
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
     }
 
     @Override
@@ -45,7 +45,7 @@ public class DataShopLabelOptionRelationDaoImpl implements IDataShopLabelOptionR
                 .eq(DataShopLabelOptionRelationEntity::getShopId, shopId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
 
         return shopLabelOptionRelationMapper.delete(deleteWrapper);
     }
@@ -59,7 +59,7 @@ public class DataShopLabelOptionRelationDaoImpl implements IDataShopLabelOptionR
             entity.setLabelOptionId(labelOptionIdId);
             shopLabelOptionRelationMapper.insert(entity);
             //事件
-            customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
+            webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL, new IdDto(shopId));
         }
         return shopIdSet.size();
     }

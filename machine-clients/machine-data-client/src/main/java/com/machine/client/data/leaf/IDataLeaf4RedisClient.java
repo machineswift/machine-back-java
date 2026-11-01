@@ -62,6 +62,18 @@ public interface IDataLeaf4RedisClient {
     String dataOrganizationTree(@RequestParam("type") BIamOrganizationTypeEnum type);
 
     /**
+     * Webhook事件分类树数据的redis动态key
+     */
+    @GetMapping("iam_webhook_event_category_tree")
+    String iamWebhookEventCategoryTree();
+
+    /**
+     * Webhook接收端缓存全局版本号的redis动态key
+     */
+    @GetMapping("iam_webhook_endpoint")
+    String iamWebhookEndpoint();
+
+    /**
      * 智能标签分类树数据的redis动态key
      */
     @GetMapping("data_tag_category_tree")

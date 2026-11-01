@@ -36,8 +36,23 @@ public class DataMaterialDetailResponseVo {
     @Schema(description = "素材标题")
     private String title;
 
+    @Schema(description = "原始文件名")
+    private String originalName;
+
+    @Schema(description = "文件大小（字节）")
+    private Long size;
+
+    @Schema(description = "当前版本号")
+    private Integer versionNo;
+
     @Schema(description = "素材分类集合")
     private Set<String> categoryIdSet;
+
+    @Schema(description = "引用数量")
+    private Long referenceCount;
+
+    @Schema(description = "引用明细")
+    private java.util.List<DataMaterialReferenceResponseVo> referenceList;
 
     @Schema(description = "创建人姓名")
     private String createName;

@@ -1,17 +1,17 @@
 # 🏗️ 架构规范文档
 
-本文档描述 Machine 微服务后端工程的架构与分层规范，**技术栈版本以根 [pom.xml](../../pom.xml)（当前 2026.08.02-RELEASE）为准**。
+本文档描述 Machine 微服务后端工程的架构与分层规范，依赖版本以根 [pom.xml](../../pom.xml) 为准。
 
 ## 📋 架构概览
 
-Machine 微服务平台采用分层微服务架构设计，基于 Spring Cloud Alibaba 生态构建，支持高并发、高可用、可扩展的企业级应用场景。
+Machine 微服务平台采用基于 Spring Cloud Alibaba 的分层微服务架构。服务可按模块独立构建和部署；可用性、容量和扩展能力取决于部署拓扑及运行环境。
 
 ### 架构设计原则
 
 - **🔧 微服务治理**: Nacos 服务注册发现与配置中心 + Spring Cloud Gateway 统一网关 + OpenFeign 服务调用 + 链路追踪
 - **🏗️ 分层架构**: **Generals**（SDK） + **Starters**（启动器） + **Servers**（网关/工作流） + **Apps**（应用入口） + **Clients**（Feign 客户端） + **Services**（业务服务） + **Tests**（测试/示例），职责清晰，易于维护
-- **⚡ 高性能数据架构**: MyBatis-Plus + 多数据源动态切换（dynamic-datasource-spring-boot4），支持事务管理和读写分离
-- **📊 多数据源架构**: MySQL（Nacos/XXL-JOB） + PostgreSQL（业务与工作流数据） + Redis（缓存/会话/分布式锁） + ClickHouse/Elasticsearch 等
+- **⚡ 数据访问**: MyBatis-Plus 与 dynamic-datasource；实际数据源由模块和运行配置决定，不默认承诺读写分离。
+- **📊 数据与缓存**: MySQL 用于 Nacos/XXL-JOB 等基础设施，PostgreSQL 用于业务及工作流数据，Redis 用于缓存等场景。其他中间件按实际模块和部署配置选用。
 
 ---
 
@@ -32,7 +32,7 @@ Machine 微服务平台采用分层微服务架构设计，基于 Spring Cloud A
 对应工程目录：`machine-apps/`（machine-iam-app、machine-admin-app、machine-partner-app、machine-openapi-app、machine-mq-app、machine-xxljob-app）。
 
 #### 技术栈
-- **Spring Boot**: 4.0（与根 pom 一致）
+- **Spring Boot**: 4.0.7（与根 pom 一致）
 - **Spring MVC**: Web 框架
 - **Spring Security**: 认证授权
 
@@ -74,7 +74,7 @@ machine-apps/machine-{module}-app/
 
 #### 代码示例
 
-参考现有实现（如 `machine-iam-app` 中 `IamUserController`、`IamSupplierUserController`，`machine-partner-app` 中 `SuperOrganizationController`，`machine-openapi-app` 中 `OpenApiShopController` 等）：
+参考现有实现（如 `machine-iam-app` 中 `BIamUserController`、`IamSupplierUserController`，`machine-partner-app` 中 `SuperOrganizationController`，`machine-openapi-app` 中 `OpenApiShopController` 等）：
 
 - 使用 `@RestController`、`@RequestMapping`
 - 使用 `@PreAuthorize` 进行权限控制
@@ -86,8 +86,8 @@ machine-apps/machine-{module}-app/
 | 模块名称                | 说明                                             |
 |-------------------------|--------------------------------------------------|
 | **machine-iam-app**     | 身份认证与授权应用，基于Spring Security + OAuth2 |
-| **machine-admin-app**   | 管理后台应用，提供统一的管理界面                 |
-| **machine-partner-app** | 督导、店长、店员、加盟商老板 手机APP端           |
+| **machine-admin-app**   | 管理端 API                                      |
+| **machine-partner-app** | 超级管理端 API（`Super*` 系列接口）              |
 | **machine-openapi-app** | 开放API应用，提供第三方系统集成接口              |
 | **machine-mq-app**      | 消息队列应用，处理异步消息和事件                 |
 | **machine-xxljob-app**  | 定时任务应用，集成XXL-JOB分布式调度              |
@@ -161,9 +161,9 @@ machine-clients/machine-{module}-client/
 对应工程目录：`machine-services/`（machine-iam-service、machine-data-service、machine-ai-service、machine-hrm-service、machine-crm-service、machine-scm-service、machine-tpp-service、machine-doc-service、machine-plugin-service）。
 
 #### 技术栈
-- **Spring Boot**: 4.0
-- **MyBatis-Plus**: 3.5.16（根 pom 统一管理）
-- **多数据源**: dynamic-datasource-spring-boot4，支持事务与读写分离
+- **Spring Boot**: 4.0.7
+- **MyBatis-Plus**: 版本由根 pom 统一管理（当前 3.5.17）
+- **多数据源**: 使用 dynamic-datasource-spring-boot4；具体数据源由模块配置决定
 
 #### 职责说明
 核心业务逻辑实现，包含服务接口、数据访问层、事务管理
@@ -239,13 +239,13 @@ machine-services/machine-{module}-service/
 
 #### 数据库选型
 
-| 数据库            | 版本（参考）   | 用途说明                                                     |
-|-------------------|----------------|--------------------------------------------------------------|
-| **MySQL**         | 以运行环境为准 | 配置中心(Nacos)、任务调度(XXL-JOB)                           |
-| **PostgreSQL**    | 以运行环境为准 | 业务数据与工作流引擎(Cibseven BPM)数据，支持 JSON 与复杂查询 |
-| **Redis**         | 以运行环境为准 | 分布式缓存、会话存储、分布式锁(Redisson)                     |
-| **ClickHouse**    | -              | 分析型数据库、OLAP 查询（可选）                              |
-| **Elasticsearch** | -              | 全文搜索、日志分析（可选）                                   |
+| 数据库/中间件 | 用途 |
+| --- | --- |
+| **MySQL** | 基础设施数据库，例如 Nacos、XXL-JOB；部分模块可按配置使用其他数据源 |
+| **PostgreSQL** | 业务数据与工作流引擎数据；具体库名以[数据库文档](../database/README.md)及运行配置为准 |
+| **Redis** | 缓存及其他由模块启用的 Redis 能力 |
+
+数据库及外部中间件版本由部署环境决定。仓库中的部署文件或测试模块不必然表示所有服务都依赖相应组件。
 
 ---
 
@@ -265,31 +265,18 @@ machine-services/machine-{module}-service/
 | **🔧 服务治理**   | Nacos                | 随 Spring Cloud Alibaba | 服务注册与配置中心                         |
 |                   | Spring Cloud Gateway | 随 Spring Cloud         | API 网关                                   |
 |                   | OpenFeign            | 随 Spring Cloud         | 服务间调用                                 |
-| **🔐 安全认证**   | Spring Security      | 随 Spring Boot 4.0      | 认证授权（OAuth2、JWT）                    |
-| **⏰ 任务调度**   | XXL-JOB              | 3.4.0（xxl-job-core）   | 分布式任务调度                             |
-| **💾 数据访问**   | MyBatis-Plus         | 3.5.16                  | ORM（mybatis-plus-spring-boot4-starter）   |
+| **🔐 安全认证**   | Spring Security      | 随 Spring Boot          | 认证授权（OAuth2、JWT）                    |
+| **⏰ 任务调度**   | XXL-JOB              | 3.4.2（xxl-job-core）   | 分布式任务调度                             |
+| **💾 数据访问**   | MyBatis-Plus         | 3.5.17                  | ORM（mybatis-plus-spring-boot4-starter）   |
 | **⚙️ 工作流引擎** | Cibseven BPM         | 2.2.0                   | 业务流程管理（cibseven-bom，Camunda 分支） |
 | **🔍 链路追踪**   | SkyWalking           | 9.7.0（apm-toolkit）    | 分布式链路追踪                             |
-| **📚 API 文档**   | springdoc-openapi    | 3.0.2                   | OpenAPI 文档；swagger-annotations 2.2.46   |
+| **📚 API 文档**   | springdoc-openapi    | 3.1.0                   | OpenAPI 文档；swagger-annotations 2.2.52   |
 
 ---
 
-### 🏗️ 基础设施
+### 🏗️ 基础设施与可选集成
 
-| 分类                | 技术组件             | 版本                         | 状态      | 用途说明                              |
-|---------------------|----------------------|------------------------------|-----------|---------------------------------------|
-| **🗄️ 关系型数据库** | MySQL                | 9.7.2                        | ✅ 已集成 | 基础设施库（Nacos、XXL-Job）          |
-|                     | PostgreSQL           | 以运行环境为准               | ✅ 已集成 | 业务与工作流数据库                    |
-| **⚡ 缓存**         | Redis                | 8.8                          | ✅ 已集成 | 分布式缓存                            |
-| **📨 消息队列**     | RabbitMQ             | 4.3.4                        | ✅ 已集成 | 消息中间件（Spring Cloud Stream）     |
-| **📊 列式数据库**   | ClickHouse           | 26.3.3.20                    | ✅ 已集成 | 分析型数据库                          |
-|                     | Apache Doris         | 以运行环境为准               | ✅ 已集成 | 实时分析数据库（部署见 docker/doris） |
-| **🌊 流处理**       | Apache Flink         | 2.1.0                        | ✅ 已集成 | 实时流处理                            |
-|                     | Apache Spark         | -                            | 🔄 待集成 | 大数据批处理                          |
-| **🔍 搜索引擎**     | Elasticsearch        | 8.19.19                      | ✅ 已集成 | 全文搜索引擎                          |
-|                     | Kibana               | 8.19.19                      | ✅ 已集成 | 日志分析可视化                        |
-| **📦 对象存储**     | MinIO                | RELEASE.2025-09-07T16-13-09Z | ✅ 已集成 | 对象存储服务                          |
-| **📈 监控可视化**   | Grafana + Prometheus | -                            | 🔄 待集成 | 监控告警系统                          |
+Nacos、数据库、Redis、消息队列、对象存储、AI 服务及 XXL-JOB 等外部依赖按所部署模块配置。仓库提供相应的模块、Starter 或部署示例，不代表每种中间件都由本工程统一管理，也不意味着所有部署都必须启用。外部组件版本和拓扑以实际部署方案为准。
 
 ---
 
@@ -297,7 +284,7 @@ machine-services/machine-{module}-service/
 
 | 分类            | 技术组件 | 版本   | 状态      | 用途说明                     |
 |-----------------|----------|--------|-----------|------------------------------|
-| **💬 即时通讯** | 微信生态 | 4.8.3  | ✅ 已集成 | 微信小程序、公众号、企业微信 |
+| **💬 即时通讯** | 微信生态 | 4.8.6.B | ✅ 已集成 | 微信小程序、公众号、企业微信 |
 | **☁️ 云服务**   | 华为云   | 3.2.4  | ✅ 已集成 | 华为云API网关                |
 | **📋 办公协作** | 飞书     | 2.0.2  | ✅ 已集成 | 飞书开放平台                 |
 | **🏢 企业服务** | 北森     | -      | ✅ 已集成 | 北森HR系统集成               |
@@ -357,7 +344,7 @@ machine-services/machine-{module}-service/
 ### 🌐 上下文管理
 
 #### 用户上下文
-- **获取方式**: 通过 `AppContext.getContext().getUserId()` 获取当前用户 ID（`AppContext` 来自 `machine-self-sdk` 的 `com.machine.sdk.common.context.AppContext`，在 security-boot-starter 中注入）
+- **获取方式**: 通过 `AppContextHolder.getContext().getUserId()` 获取当前用户 ID；该类位于 `machine-base-sdk` 的 `com.machine.sdk.base.context` 包。
 
 #### 请求追踪
 - **链路追踪**: 使用 `traceId` 进行请求链路追踪
@@ -377,16 +364,16 @@ machine-services/machine-{module}-service/
 - [⚠️ 异常规范文档](EXCEPTION.md) - HTTP 状态码使用规范和异常处理机制
 - [🌿 Git 规范文档](GIT_STANDARD.md) - 分支管理和提交规范
 - [🔗 Webhook 对接规范](WEBHOOK_EVENT.md) - 事件推送接口规范
-- [🔐 OAuth2 认证规范](OPENAPI_AUTH.md) - 开放平台认证流程
+- [🔐 OAuth2 认证规范](auth2/REGISTERED_CLIENT.md) - 开放平台认证流程
 
 ### 🚀 部署指南
 
-- [🏗️ 基础设施部署指南](../deploy/README.md) - **完整的基础设施部署说明，包含所有配置详情**
+- [🏗️ 部署与配置](../deploy/README.md) - Nacos 配置模板、JVM 参数和 Docker 镜像构建说明
 
-> 💡 **提示**：所有详细的部署配置、Docker 部署、Nacos 配置管理、JVM 参数配置等详细信息，请参考 [基础设施部署指南](../deploy/README.md)
+> 💡 **提示**：Nacos 配置文件中有空白模板和示例值，部署前需按运行环境补齐。
 
 ### 🗄️ 数据库设计
 
-- [📊 完整数据库设计文档](../database/README.md) - **完整的数据库设计说明，包含所有表结构和数据详情**
+- [📊 数据库脚本清单](../database/README.md) - 仓库当前提供的建库、部分表结构及初始化脚本
 
-> 💡 **提示**：所有详细的数据库设计、表结构定义、初始化数据等详细信息，请参考 [数据库设计文档](../database/README.md)
+> 💡 **提示**：该文档按仓库现有文件列出 SQL 脚本；并非所有模块的完整数据模型或生产迁移方案。

@@ -23,6 +23,8 @@ public interface IDataAttachmentVersionDao {
     DataAttachmentVersionEntity getTargetVersionNo(String attachmentId,
                                                    Integer targetVersionNo);
 
+    List<DataAttachmentVersionEntity> listByAttachmentId(String attachmentId);
+
     List<DataAttachmentVersionEntity> selectByIds(Collection<String> ids);
 
 }

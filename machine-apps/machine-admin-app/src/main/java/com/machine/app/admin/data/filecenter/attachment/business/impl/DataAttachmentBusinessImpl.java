@@ -4,7 +4,10 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.data.filecenter.attachment.business.IDataAttachmentBusiness;
+import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentVersionResponseVo;
 import com.machine.client.data.filecenter.attachment.IDataAttachmentClient;
+import com.machine.client.data.filecenter.attachment.IDataAttachmentVersionClient;
+import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentVersionDetailOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentWithCurrentFileInfoOutputDto;
 import com.machine.client.data.filecenter.attachment.IDataFileTempClient;
 import com.machine.client.data.filecenter.attachment.dto.input.DataFileTempCreateInputDto;
@@ -14,6 +17,7 @@ import com.machine.sdk.base.envm.data.filecenter.DataFileTypeEnum;
 import com.machine.sdk.base.envm.data.filecenter.attachment.DataAttachmentOperationTypeEnum;
 import com.machine.sdk.base.exception.data.DataBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.tool.UUIDv7;
 import com.machine.starter.obs.operateLog.AttachmentOperationLogPublisher;
 import com.machine.starter.obs.service.ObsFileService;
@@ -25,7 +29,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -39,6 +46,9 @@ public class DataAttachmentBusinessImpl implements IDataAttachmentBusiness {
 
     @Autowired
     private IDataAttachmentClient dataAttachmentClient;
+
+    @Autowired
+    private IDataAttachmentVersionClient dataAttachmentVersionClient;
 
     @Autowired
     private IDataFileTempClient dataFileTempClient;
@@ -90,6 +100,35 @@ public class DataAttachmentBusinessImpl implements IDataAttachmentBusiness {
             urlList.add(obsFileService.generateThPresignedUrl(dataFileInfo.getFileInfo()));
         }
         return urlList;
+    }
+
+    @Override
+    public Map<String, String> mapThumbnail(Set<String> attachmentIdSet) {
+        if (CollectionUtil.isEmpty(attachmentIdSet)) {
+            return Map.of();
+        }
+
+        Map<String, DataAttachmentWithCurrentFileInfoOutputDto> attachmentMap =
+                dataAttachmentClient.mapCurrentByAttachmentIdSet(new IdSetRequest(attachmentIdSet));
+        if (CollectionUtil.isEmpty(attachmentMap)) {
+            return Map.of();
+        }
+
+        Map<String, String> urlMap = new HashMap<>(attachmentMap.size());
+        long now = System.currentTimeMillis();
+        attachmentMap.forEach((attachmentId, attachment) -> {
+            if (null == attachment
+                    || null == attachment.getExpireTime()
+                    || now + 5 * 1000 > attachment.getExpireTime()
+                    || CollectionUtil.isEmpty(attachment.getFileInfoList())) {
+                return;
+            }
+            String url = obsFileService.generateThPresignedUrl(attachment.getFileInfoList().getFirst().getFileInfo());
+            if (StrUtil.isNotBlank(url)) {
+                urlMap.put(attachmentId, url);
+            }
+        });
+        return urlMap;
     }
 
     @Override
@@ -152,6 +191,25 @@ public class DataAttachmentBusinessImpl implements IDataAttachmentBusiness {
         attachmentOperationLogPublisher.publish(attachmentId, DataAttachmentOperationTypeEnum.DOWNLOAD,
                 OperateSourceEnum.ADMIN_APP, ModuleEnum.DATA);
         return urlList;
+    }
+
+    @Override
+    public List<DataAttachmentVersionResponseVo> listVersion(String attachmentId) {
+        if (StrUtil.isBlank(attachmentId)) {
+            return List.of();
+        }
+
+        List<DataAttachmentVersionDetailOutputDto> versionList =
+                dataAttachmentVersionClient.listByAttachmentId(new IdRequest(attachmentId));
+        if (CollectionUtil.isEmpty(versionList)) {
+            return List.of();
+        }
+
+        List<DataAttachmentVersionResponseVo> responseList = new ArrayList<>(versionList.size());
+        for (DataAttachmentVersionDetailOutputDto version : versionList) {
+            responseList.add(JSONUtil.toBean(JSONUtil.toJsonStr(version), DataAttachmentVersionResponseVo.class));
+        }
+        return responseList;
     }
 
     private DataAttachmentWithCurrentFileInfoOutputDto.DataFileInfo getFirstFileInfo(String attachmentId) {

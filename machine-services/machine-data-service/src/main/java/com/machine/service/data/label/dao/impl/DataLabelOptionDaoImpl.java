@@ -9,7 +9,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.label.dao.IDataLabelOptionDao;
 import com.machine.service.data.label.dao.mapper.DataLabelOptionMapper;
 import com.machine.service.data.label.dao.mapper.entity.DataLabelOptionEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -22,7 +22,7 @@ import static com.machine.sdk.base.constant.CommonDataConstant.Shop.SHOP_LABEL_I
 public class DataLabelOptionDaoImpl implements IDataLabelOptionDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataLabelOptionMapper labelOptionMapper;
@@ -33,7 +33,7 @@ public class DataLabelOptionDaoImpl implements IDataLabelOptionDao {
 
         if (SHOP_LABEL_ID.equals(entity.getLabelId())) {
             //事件
-            customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_LABEL_CREATE, new IdDto(entity.getId()));
+            webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_LABEL_CREATE, new IdDto(entity.getId()));
         }
 
         return entity.getId();
@@ -45,7 +45,7 @@ public class DataLabelOptionDaoImpl implements IDataLabelOptionDao {
 
         if (SHOP_LABEL_ID.equals(labelId)) {
             //事件
-            customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_LABEL_DELETE, new IdDto(id));
+            webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_LABEL_DELETE, new IdDto(id));
         }
 
         return labelOptionMapper.deleteById(id);
@@ -61,7 +61,7 @@ public class DataLabelOptionDaoImpl implements IDataLabelOptionDao {
 
         if (SHOP_LABEL_ID.equals(labelId)) {
             //事件
-            customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_LABEL_UPDATE_STATUS, new IdStatusDto(id, status));
+            webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_LABEL_UPDATE_STATUS, new IdStatusDto(id, status));
         }
 
         return labelOptionMapper.deleteById(id);
@@ -73,7 +73,7 @@ public class DataLabelOptionDaoImpl implements IDataLabelOptionDao {
 
         if (SHOP_LABEL_ID.equals(labelId)) {
             //事件
-            customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_LABEL_UPDATE_BASE, new IdDto(entity.getId()));
+            webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_LABEL_UPDATE_BASE, new IdDto(entity.getId()));
         }
         return labelOptionMapper.updateById(entity);
     }

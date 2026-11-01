@@ -46,11 +46,11 @@ docker run -d \
     -e HORIZON_OAP_QUERY_URL=http://skywalking-server:12800 \
     -e HORIZON_OAP_ADMIN_URL=http://skywalking-server:17128 \
     -e 'HORIZON_AUTH_LOCAL_USERS=[{"username":"admin","passwordHash":"$argon2id$v=19$m=65536,t=3,p=4$eemqy1r72oSXR58y8VpRqw$Bn/dULrmJTHEi3263KfgWDEwQmUsqNLi3xwyv/DekHM","roles":["admin"]}]' \
-    -p 8081:8081 \
+    -p 18081:8081 \
     --cpus=1 \
     --memory=2g \
     --restart unless-stopped \
-    apache/skywalking-ui:horizon-1.0.0
+    apache/skywalking-ui:horizon-1.0.1
 ```
 
 ## 账号/密码

@@ -9,7 +9,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.supplier.dao.IDataSupplierUserDao;
 import com.machine.service.data.supplier.dao.mapper.DataSupplierUserMapper;
 import com.machine.service.data.supplier.dao.mapper.entity.DataSupplierUserEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -20,7 +20,7 @@ import java.util.Set;
 public class DataSupplierUserDaoImpl implements IDataSupplierUserDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataSupplierUserMapper dataSupplierUserMapper;
@@ -30,7 +30,7 @@ public class DataSupplierUserDaoImpl implements IDataSupplierUserDao {
         dataSupplierUserMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SUPPLIER_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SUPPLIER_CREATE, new IdDto(entity.getId()));
 
         return entity.getId();
     }

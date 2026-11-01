@@ -62,7 +62,7 @@ public class DataMaterialController {
             operateType = ActionTypeEnum.UPDATE,
             operateName = "修改素材",
             moduleEntityId = "#request.id",
-            content = "'修改素材：' + #request.title")
+            content = "'修改素材：' + #request.title + (#request.changeDesc != null && !#request.changeDesc.isEmpty() ? '，变更说明：' + #request.changeDesc : '')")
     public void update(@RequestBody @Validated DataMaterialUpdateRequestVo request,
                        HttpServletRequest servletRequest) {
         log.info("修改素材，request={}", JSONUtil.toJsonStr(request));

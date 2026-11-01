@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SelfSdkHttpConfig {
 
-    @Bean(name = "selfWebHookSdkHttpClient")
+    @Bean(name = "selfWebhookSdkHttpClient")
     public OkHttpClient listenerContainer() {
         return OkHttp3Util.getOkHttpClientBuilder()
                 .build();

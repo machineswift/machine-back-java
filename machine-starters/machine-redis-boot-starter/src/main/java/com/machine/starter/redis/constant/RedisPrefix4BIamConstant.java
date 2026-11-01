@@ -65,6 +65,37 @@ public class RedisPrefix4BIamConstant {
         public static final String BIAM_PERMISSION_TREE_DATA = "biam:permission:tree:data:";
     }
 
+    public static class WebhookEventCategory {
+
+        /**
+         * Webhook事件分类树 key
+         */
+        public static final String BIAM_WEBHOOK_EVENT_CATEGORY_TREE_KEY = "biam:webhookEventCategory:tree:key";
+
+        /**
+         * Webhook事件分类树 数据
+         */
+        public static final String BIAM_WEBHOOK_EVENT_CATEGORY_TREE_DATA = "biam:webhookEventCategory:tree:data:";
+    }
+
+    public static class WebhookEndpoint {
+
+        /**
+         * Webhook接收端缓存 全局版本号
+         */
+        public static final String BIAM_WEBHOOK_ENDPOINT_GLOBAL_VERSION_KEY = "biam:webhookEndpoint:globalVersion";
+
+        /**
+         * Webhook接收端数据，完整key：前缀 + 全局版本号 + ":" + endpointId
+         */
+        public static final String BIAM_WEBHOOK_ENDPOINT_DATA = "biam:webhookEndpoint:data:";
+
+        /**
+         * Webhook可投递接收端ID列表，完整key：前缀 + 全局版本号
+         */
+        public static final String BIAM_WEBHOOK_ENDPOINT_ID_LIST = "biam:webhookEndpoint:idList:";
+    }
+
 
     public static class User {
 

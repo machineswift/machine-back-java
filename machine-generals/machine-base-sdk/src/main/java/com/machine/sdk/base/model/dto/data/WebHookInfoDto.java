@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class WebHookInfoDto {
+public class WebhookInfoDto {
 
     /**
      * 密钥

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookDeliveryAttemptMapper">
+
+    <select id="countFinishedByEndpointId" resultType="long">
+        SELECT count(*)
+        FROM t_biam_webhook_delivery_attempt ba
+        WHERE ba.webhook_endpoint_id = #{webhookEndpointId}
+        AND ba.request_time &gt;= #{startTime}
+        AND ba.request_time <![CDATA[ <= ]]> #{endTime}
+        AND ba.result IN ('SUCCESS', 'FAILED', 'TIMEOUT')
+        <!-- 与熔断上报口径保持一致：400/409/422 这类与单条载荷相关的 4xx 不计入接收端健康样本 -->
+        AND (ba.result = 'SUCCESS'
+            OR ba.response_status IS NULL
+            OR ba.response_status >= 500
+            OR ba.response_status IN (401, 403, 404, 408, 429))
+    </select>
+
+    <select id="countByEndpointIdAndResult" resultType="long">
+        SELECT count(*)
+        FROM t_biam_webhook_delivery_attempt ba
+        WHERE ba.webhook_endpoint_id = #{webhookEndpointId}
+        AND ba.request_time &gt;= #{startTime}
+        AND ba.request_time <![CDATA[ <= ]]> #{endTime}
+        AND ba.result = #{result}
+    </select>
+
+
+    <select id="statisticsByEndpointIdSet"
+            resultType="com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryAttemptEndpointStatisticsOutputDto">
+        SELECT ba.webhook_endpoint_id,
+        count(*) AS request_count,
+        sum(CASE WHEN ba.result = 'SUCCESS' THEN 1 ELSE 0 END) AS success_count,
+        sum(CASE WHEN ba.result IN ('FAILED', 'TIMEOUT') THEN 1 ELSE 0 END) AS failure_count
+        FROM t_biam_webhook_delivery_attempt ba
+        WHERE ba.request_time &gt;= #{startTime}
+        AND ba.request_time <![CDATA[ <= ]]> #{endTime}
+        AND ba.result IN ('SUCCESS', 'FAILED', 'TIMEOUT')
+        AND ba.webhook_endpoint_id IN
+        <foreach item="item" collection="endpointIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY ba.webhook_endpoint_id
+    </select>
+
+
+    <resultMap id="AttemptTrendMap" type="com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryAttemptTrendOutputDto">
+        <result column="bucket_time" property="bucketTime"/>
+        <result column="attempt_count" property="attemptCount"/>
+        <result column="failure_count" property="failureCount"/>
+        <result column="timeout_count" property="timeoutCount"/>
+    </resultMap>
+
+    <select id="trend" resultMap="AttemptTrendMap">
+        SELECT (ba.request_time / CAST(#{inputDto.bucketMillis} AS BIGINT)) * CAST(#{inputDto.bucketMillis} AS BIGINT) AS bucket_time,
+        count(*) AS attempt_count,
+        sum(CASE WHEN ba.result = 'FAILED' THEN 1 ELSE 0 END) AS failure_count,
+        sum(CASE WHEN ba.result = 'TIMEOUT' THEN 1 ELSE 0 END) AS timeout_count
+        FROM t_biam_webhook_delivery_attempt ba
+        <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+            INNER JOIN t_biam_webhook_delivery_task bt ON bt.id = ba.delivery_task_id
+        </if>
+        WHERE ba.request_time &gt;= #{inputDto.startTime}
+        AND ba.request_time <![CDATA[ <= ]]> #{inputDto.endTime}
+        <if test="inputDto.webhookEndpointId != null and inputDto.webhookEndpointId != '' ">
+            AND ba.webhook_endpoint_id = #{inputDto.webhookEndpointId}
+        </if>
+        <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+            AND bt.event_code = #{inputDto.eventCode}
+        </if>
+        GROUP BY bucket_time
+        ORDER BY bucket_time
+    </select>
+</mapper>

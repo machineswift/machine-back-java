@@ -46,22 +46,22 @@
 ### 📦 异常类层次结构
 
 ```
-BusinessException (基础业务异常)
-├── IamBusinessException (IAM业务异常)
-│   ├── IamPermissionBusinessException (权限业务异常)
-│   └── AuthException (认证异常)
-│       ├── AuthTokenParsingException (Token解析错误)
-│       ├── AuthTokenUseException (Token使用错误)
-│       ├── AuthInterceptorUserIdException (拦截器用户ID异常)
-│       ├── AuthFeignUserIdException (Feign用户ID异常)
-│       ├── JwtTokenBlackException (JWT黑名单)
-│       ├── RefreshTokenUseException (刷新Token异常)
-│       └── UserStatusDisableException (用户状态禁用)
+BusinessException (基础业务异常，继承 RuntimeException)
+├── AiBusinessException (AI 业务异常)
+├── BIamBusinessException (IAM 业务异常)
+├── BIamIdentityBusinessException (IAM 身份中心业务异常)
+├── BIamPermissionBusinessException (IAM 权限业务异常)
+├── CrmBusinessException (CRM 业务异常)
 ├── DataBusinessException (数据业务异常)
-│   └── DataLeafBusinessException (数据叶子业务异常)
-├── CrmBusinessException (CRM业务异常)
+├── DataLeafBusinessException (数据叶子业务异常)
+├── DataObsBusinessException (对象存储业务异常)
 ├── DocBusinessException (文档业务异常)
-└── SdkBusinessException (SDK业务异常)
+├── ScmBusinessException (SCM 业务异常)
+├── SdkBusinessException (SDK 业务异常)
+│   └── HuaWeiSmsSdkException (华为短信 SDK 异常)
+├── BeiSenSdkException (北森 SDK 异常)
+├── SelfSdkException (自研 SDK 异常)
+└── WechatSdkException (微信 SDK 异常)
 ```
 
 ### 🔧 异常处理机制
@@ -217,7 +217,7 @@ public class AppResult<T> {
 1. **业务异常**: 使用具体的业务异常类
    ```java
    if (user == null) {
-       throw new IamBusinessException("iam.user.service.create.phoneAlreadyExists", "手机号已经存在");
+       throw new BIamBusinessException("biam.user.service.create.phoneAlreadyExists", "手机号已经存在");
    }
    ```
 
@@ -232,14 +232,11 @@ public class AppResult<T> {
 3. **权限异常**: 使用权限相关异常
    ```java
    if (!hasPermission(userId, permission)) {
-       throw new IamPermissionBusinessException("iam.permission.data.permissionCodeWrong", "权限编码错误");
+       throw new BIamPermissionBusinessException("iam.permission.data.permissionCodeWrong", "权限编码错误");
    }
    ```
 
-4. **认证异常**: 使用认证相关异常
-   ```java
-       throw new AuthTokenParsingException("Token认证失败");
-   ```
+4. **认证异常**: 认证失败由 Spring Security 抛出标准异常（如 `BadCredentialsException`、`AuthenticationCredentialsNotFoundException`），经安全组件的认证入口 / 失败处理器统一转换为 `iam.auth.*` 错误码返回，业务代码一般不直接抛出
 
 5. **服务调用异常**: 使用Feign异常
    ```java
@@ -284,8 +281,8 @@ public class AppResult<T> {
 #### 认证异常响应
 ```json
 {
-    "code": "iam.auth.authentication.authTokenExpire",
-    "message": "Token已过期",
+    "code": "iam.auth.authentication.badCredentials",
+    "message": "用户名或密码不正确",
     "timestamp": 1733216514506,
     "traceId": "0043e38f96734a44b6ii3cee0cccf5a5",
     "data": null
@@ -322,40 +319,41 @@ public class AppResult<T> {
 
 | 层级 | 说明 | 示例 |
 |------|------|------|
-| **模块** | 业务模块标识 | `iam`、`data`、`hrm`、`crm`、`scm` |
+| **模块** | 业务模块标识 | `iam`、`biam`、`data`、`hrm`、`crm`、`scm` |
 | **子模块** | 子业务模块 | `user`、`role`、`permission`、`organization` |
 | **功能** | 具体功能 | `create`、`update`、`delete`、`query` |
 | **错误类型** | 错误类型 | `notFound`、`alreadyExists`、`invalidParam` |
 
 ### 📝 错误码示例
 
-#### IAM模块错误码
+#### IAM 模块错误码
 ```java
 // 用户相关
-"iam.user.service.create.phoneAlreadyExists"     // 手机号已存在
-"iam.user.service.create.usernameAlreadyExists"  // 用户名已存在
-"iam.user.service.query.userNotFound"            // 用户不存在
-"iam.user.service.update.invalidStatus"          // 无效状态
+"biam.user.service.create.phoneAlreadyExists"       // 手机号已存在
+"biam.user.service.create.usernameAlreadyExists"    // 用户名已存在
+"biam.user.service.update.usernameAlreadyExists"    // 用户名已存在
+"biam.user.service.updatePhone.phoneAlreadyExists"  // 手机号已存在
+"biam.user.service.updateUserRole.roleIsEmpty"      // 角色为空
 
 // 角色相关
-"iam.role.service.create.roleNameAlreadyExists"  // 角色名已存在
-"iam.role.service.query.roleNotFound"            // 角色不存在
-"iam.role.service.delete.roleInUse"              // 角色正在使用中
+"biam.role.service.create.nameAlreadyExists"        // 角色名已存在
+"biam.role.service.delete.defaultRole"              // 默认角色不可删除
+"biam.role.service.delete.hasSubRole"               // 存在子角色
+"biam.role.service.delete.associationUser"          // 角色已关联用户
 
 // 权限相关
-"iam.permission.data.permissionCodeWrong"        // 权限编码错误
-"iam.permission.service.create.permissionExists" // 权限已存在
+"iam.permission.data.permissionCodeWrong"           // 权限编码错误
+"iam.permission.data.permissionNotExists"           // 权限不存在
+"iam.permission.data.nullPermissionCode"            // 权限编码为空
 
 // 认证相关
-"iam.auth.authentication.authTokenExpire"        // Token过期
-"iam.auth.authentication.authTokenParsingFailed" // Token解析失败
-"iam.auth.authentication.authTokenUseWrong"      // Token使用错误
-"iam.auth.authentication.refreshTokenUseWrong"   // 刷新Token错误
-"iam.auth.authentication.jwtTokenBlack"          // JWT黑名单
-"iam.auth.authentication.userStatusDisable"      // 用户状态禁用
-"iam.auth.accessDenied"                          // 权限不足
-"iam.auth.accessDenied.openApiResourceBlack"     // OpenAPI资源黑名单
-"iam.auth.accessDenied.wrongClientId"            // 错误的客户端ID
+"iam.auth.authentication.badCredentials"            // 用户名或密码不正确
+"iam.auth.authentication.usernameOrPasswordWrong"   // 用户名或密码不正确
+"iam.auth.authentication.exception"                 // 认证异常
+
+// 身份中心（OAuth2）
+"biam.identity.repository.findById.notSupportedFindById" // 不支持按 id 查询
+"iam.auth.identity.oauth2.clientAuthenticationFailed"    // 客户端认证失败
 ```
 
 #### 通用错误码
@@ -389,3 +387,7 @@ public class AppResult<T> {
 3. **不要暴露敏感信息**: 避免在异常信息中暴露系统内部信息
 4. **不要过度使用异常**: 异常应该用于异常情况，不是正常业务流程
 5. **不要使用通用异常**: 避免过度使用 `RuntimeException`
+
+---
+
+[返回项目首页](../../README.md) · [架构规范](ARCHITECTURE.md)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookCircuitBreakerMapper">
+
+    <select id="countGroupByState" resultType="java.util.Map">
+        SELECT bcb.circuit_state,
+        count(*) AS cnt
+        FROM t_biam_webhook_circuit_breaker bcb
+        GROUP BY bcb.circuit_state
+    </select>
+
+</mapper>

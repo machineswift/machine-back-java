@@ -43,4 +43,16 @@ public class CommonBIamConstant {
          */
         public static final String DATA_ORGANIZATION_VIRTUAL_NODE_NAME = "未分配";
     }
+
+    public static class WebhookEventCategory {
+        /**
+         * 根分类ID
+         */
+        public static final String BIAM_WEBHOOK_EVENT_CATEGORY_ROOT_ID = "webhook_event_category";
+
+        /**
+         * 根分类父ID
+         */
+        public static final String BIAM_WEBHOOK_EVENT_CATEGORY_ROOT_PARENT_ID = "root";
+    }
 }

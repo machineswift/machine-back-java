@@ -83,6 +83,24 @@ public class DataLeaf4RedisServer implements IDataLeaf4RedisClient {
     }
 
     @Override
+    @GetMapping("iam_webhook_event_category_tree")
+    public String iamWebhookEventCategoryTree() {
+        return generateTreeKey(REDIS_IAM_WEBHOOK_EVENT_CATEGORY, "Webhook事件分类树");
+    }
+
+    @Override
+    @GetMapping("iam_webhook_endpoint")
+    public String iamWebhookEndpoint() {
+        return leafService.getKqBatchNo(
+                REDIS_IAM_WEBHOOK_ENDPOINT,
+                "GLOBAL",
+                8,
+                200,
+                "Webhook接收端缓存全局版本号 redis key"
+        );
+    }
+
+    @Override
     @GetMapping("data_tag_category_tree")
     public String dataTagCategoryTree(@RequestParam("type") ProfileSubjectTypeEnum type) {
         return generateTreeKey(
@@ -145,6 +163,16 @@ public class DataLeaf4RedisServer implements IDataLeaf4RedisClient {
      * 组织
      */
     private static final String REDIS_IAM_ORGANIZATION = "REDIS_IAM_ORGANIZATION_";
+
+    /**
+     * Webhook事件分类
+     */
+    private static final String REDIS_IAM_WEBHOOK_EVENT_CATEGORY = "REDIS_IAM_WEBHOOK_EVENT_CATEGORY_";
+
+    /**
+     * Webhook接收端
+     */
+    private static final String REDIS_IAM_WEBHOOK_ENDPOINT = "REDIS_IAM_WEBHOOK_ENDPOINT_";
 
     /**
      * 区域

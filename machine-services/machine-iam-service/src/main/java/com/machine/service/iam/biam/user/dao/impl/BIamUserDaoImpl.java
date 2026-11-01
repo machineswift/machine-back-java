@@ -22,7 +22,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.iam.biam.user.dao.IBIamUserDao;
 import com.machine.service.iam.biam.user.dao.mapper.BIamUserMapper;
 import com.machine.service.iam.biam.user.dao.mapper.entity.BIamUserEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -50,7 +50,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamUserMapper userMapper;
@@ -61,7 +61,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
         String userId = entity.getId();
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_CREATE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_CREATE, new IdDto(userId));
         return userId;
     }
 
@@ -77,7 +77,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
         clearFunctionPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_STATUS, new IdStatusDto(userId, status));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_STATUS, new IdStatusDto(userId, status));
         return userMapper.updateById(updateEntity);
     }
 
@@ -93,7 +93,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
         clearFunctionPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_PHONE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_PHONE,
                 new IamUserUpdatePhoneDto(userId, phone));
 
         return userMapper.updateById(updateEntity);
@@ -111,7 +111,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
         clearFunctionPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_PASSWORD, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_PASSWORD, new IdDto(userId));
 
         return userMapper.updateById(updateEntity);
     }
@@ -125,7 +125,7 @@ public class BIamUserDaoImpl implements IBIamUserDao {
         clearFunctionPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_BASE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_BASE, new IdDto(userId));
 
         return userMapper.updateById(entity);
     }

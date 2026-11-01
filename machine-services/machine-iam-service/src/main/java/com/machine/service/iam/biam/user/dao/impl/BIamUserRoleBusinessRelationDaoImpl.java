@@ -12,7 +12,7 @@ import com.machine.service.iam.biam.user.dao.mapper.BIamUserRoleBusinessRelation
 import com.machine.service.iam.biam.user.dao.mapper.BIamUserRoleRelationMapper;
 import com.machine.service.iam.biam.user.dao.mapper.entity.BIamUserRoleBusinessRelationEntity;
 import com.machine.service.iam.biam.user.dao.mapper.entity.BIamUserRoleRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -35,7 +35,7 @@ public class BIamUserRoleBusinessRelationDaoImpl implements IBIamUserRoleBusines
     private CustomerRedisCommands customerRedisCommands;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private BIamUserRoleRelationMapper userRoleRelationMapper;
@@ -63,7 +63,7 @@ public class BIamUserRoleBusinessRelationDaoImpl implements IBIamUserRoleBusines
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         return entity.getId();
 
@@ -83,7 +83,7 @@ public class BIamUserRoleBusinessRelationDaoImpl implements IBIamUserRoleBusines
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         for (BIamUserRoleBusinessRelationEntity entity : entityList) {
             userRoleBusinessRelationMapper.insert(entity);
@@ -109,7 +109,7 @@ public class BIamUserRoleBusinessRelationDaoImpl implements IBIamUserRoleBusines
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         return userRoleBusinessRelationMapper.deleteById(entity.getId());
     }
@@ -127,7 +127,7 @@ public class BIamUserRoleBusinessRelationDaoImpl implements IBIamUserRoleBusines
         clearManageDataPermissionByUserId(userId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_UPDATE_ROLE, new IdDto(userId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_UPDATE_ROLE, new IdDto(userId));
 
         Wrapper<BIamUserRoleBusinessRelationEntity> wrapper = new LambdaQueryWrapper<BIamUserRoleBusinessRelationEntity>()
                 .in(BIamUserRoleBusinessRelationEntity::getUserRoleRelationId, userRoleRelationIdSet);

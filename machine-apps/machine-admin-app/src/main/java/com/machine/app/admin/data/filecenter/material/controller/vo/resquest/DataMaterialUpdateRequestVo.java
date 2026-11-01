@@ -3,6 +3,7 @@ package com.machine.app.admin.data.filecenter.material.controller.vo.resquest;
 import com.machine.client.data.filecenter.attachment.dto.DataFileTempCreateDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,5 +21,9 @@ public class DataMaterialUpdateRequestVo {
 
     @Schema(description = "临时文件")
     private DataFileTempCreateDto fileTemp;
+
+    @Size(max = 500, message = "变更说明不能超过500个字符")
+    @Schema(description = "变更说明（本次变更的原因）")
+    private String changeDesc;
 
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookEventRecordMapper">
+
+    <select id="selectPage" resultType="com.machine.service.iam.biam.webhook.dao.mapper.entity.BIamWebhookEventRecordEntity">
+        SELECT er.id,
+        er.event_code,
+        er.event_key,
+        er.message_id,
+        er.trace_id,
+        er.event_time,
+        er.create_by,
+        er.create_time,
+        er.update_by,
+        er.update_time
+        FROM t_biam_webhook_event_record er
+        <where>
+            <if test="inputDto.eventCode != null and inputDto.eventCode != '' ">
+                AND er.event_code = #{inputDto.eventCode}
+            </if>
+            <if test="inputDto.eventKey != null and inputDto.eventKey != '' ">
+                AND er.event_key = #{inputDto.eventKey}
+            </if>
+            <if test="inputDto.traceId != null and inputDto.traceId != '' ">
+                AND er.trace_id = #{inputDto.traceId}
+            </if>
+            <if test="inputDto.eventStartTime != null ">
+                AND er.event_time &gt;= #{inputDto.eventStartTime}
+            </if>
+            <if test="inputDto.eventEndTime != null ">
+                AND er.event_time <![CDATA[ <= ]]> #{inputDto.eventEndTime}
+            </if>
+        </where>
+        ORDER BY er.event_time DESC
+    </select>
+</mapper>

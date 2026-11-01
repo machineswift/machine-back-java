@@ -7,7 +7,6 @@ import com.machine.app.admin.scm.attribute.business.IScmAttributeGroupBusiness;
 import com.machine.app.admin.scm.attribute.controller.vo.request.*;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupDetailResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupListResponseVo;
-import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupRelationListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupSimpleListResponseVo;
 import com.machine.client.iam.biam.user.IBIamUserClient;
 import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
@@ -17,7 +16,6 @@ import com.machine.client.scm.attribute.IScmAttributeGroupClient;
 import com.machine.client.scm.attribute.IScmAttributeGroupAttributeRelationClient;
 import com.machine.client.scm.attribute.dto.ScmAttributeGroupBackCategoryItemDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupCreateInputDto;
-import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryListInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateAttributeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateBackCategoryInputDto;
@@ -26,9 +24,7 @@ import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateInputDt
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateStatusInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupDetailOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupListOutputDto;
-import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupItemOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupAttributeRelationDetailOutputDto;
-import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupSimpleListOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeListOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
@@ -54,6 +50,9 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
     private IBIamUserClient userClient;
 
     @Autowired
+    private IScmAttributeClient attributeClient;
+
+    @Autowired
     private RedisScmBackCategoryCache cacheScmBackCategory;
 
     @Autowired
@@ -62,8 +61,6 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
     @Autowired
     private IScmAttributeGroupAttributeRelationClient attributeGroupAttributeRelationClient;
 
-    @Autowired
-    private IScmAttributeClient attributeClient;
 
     @Override
     public String create(ScmAttributeGroupCreateRequestVo request) {
@@ -123,13 +120,13 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
         ScmAttributeGroupDetailResponseVo responseVo =
                 JSONUtil.toBean(JSONUtil.toJsonStr(outputDto), ScmAttributeGroupDetailResponseVo.class);
 
-        // 关联的后台分类列表（client 详情不再组装，由业务层拼）
+        // 关联的后台分类列表
         responseVo.setBackCategoryItemList(JSONUtil.toList(
                 JSONUtil.toJsonStr(attributeGroupClient.listBackCategoryByGroupId(request)),
                 ScmAttributeGroupDetailResponseVo.BackCategoryItem.class));
         fillBackCategoryItemFullName(responseVo.getBackCategoryItemList());
 
-        // 关联的属性列表（关联关系模型 + 属性模型，由业务层组装）
+        // 关联的属性列表
         responseVo.setAttributeItemList(listAttributeItem(responseVo.getId()));
 
         { // 填充用户信息
@@ -141,35 +138,6 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
             responseVo.setUpdateName(getUserName(userMap, responseVo.getUpdateBy()));
         }
         return responseVo;
-    }
-
-    @Override
-    public List<ScmAttributeGroupRelationListResponseVo> listSimple(ScmAttributeGroupQueryListRequestVo request) {
-        ScmAttributeGroupQueryListInputDto inputDto =
-                JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmAttributeGroupQueryListInputDto.class);
-        List<ScmAttributeGroupSimpleListOutputDto> outputDtoList = attributeGroupClient.listSimple(inputDto);
-        if (CollectionUtil.isEmpty(outputDtoList)) {
-            return List.of();
-        }
-
-        // 组装：分组基础信息 + 分组在当前后台分类下的关联配置
-        Map<String, ScmAttributeGroupItemOutputDto> relationMap = mapRelationByGroupId(request.getBackCategoryId());
-
-        List<ScmAttributeGroupRelationListResponseVo> responseList = new ArrayList<>(outputDtoList.size());
-        for (ScmAttributeGroupSimpleListOutputDto outputDto : outputDtoList) {
-            ScmAttributeGroupRelationListResponseVo responseVo =
-                    JSONUtil.toBean(JSONUtil.toJsonStr(outputDto), ScmAttributeGroupRelationListResponseVo.class);
-            ScmAttributeGroupItemOutputDto relation = relationMap.get(responseVo.getId());
-            if (null != relation) {
-                responseVo.setSort(relation.getSort());
-                responseVo.setRequiredFlag(relation.getRequiredFlag());
-                responseVo.setDisplayFlag(relation.getDisplayFlag());
-                responseVo.setSearchableFlag(relation.getSearchableFlag());
-                responseVo.setFeatures(relation.getFeatures());
-            }
-            responseList.add(responseVo);
-        }
-        return responseList;
     }
 
     @Override
@@ -242,7 +210,12 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
         Map<String, List<ScmBackCategoryTreeSimpleOutputDto>> nodeListMap =
                 TreeUtil.getParentNodeListMap(tree, backCategoryIdSet);
         for (ScmAttributeGroupDetailResponseVo.BackCategoryItem item : itemList) {
-            item.setBackCategoryFullName(joinBackCategoryName(nodeListMap.get(item.getBackCategoryId())));
+            List<ScmBackCategoryTreeSimpleOutputDto> nodeList = nodeListMap.get(item.getBackCategoryId());
+            if (CollectionUtil.isNotEmpty(nodeList)) {
+                nodeList = nodeList.subList(1, nodeList.size());
+            }
+
+            item.setBackCategoryFullName(joinBackCategoryName(nodeList));
         }
     }
 
@@ -282,19 +255,6 @@ public class ScmAttributeGroupBusinessImpl implements IScmAttributeGroupBusiness
             itemList.add(item);
         }
         return itemList;
-    }
-
-    private Map<String, ScmAttributeGroupItemOutputDto> mapRelationByGroupId(String backCategoryId) {
-        if (StrUtil.isBlank(backCategoryId)) {
-            return Map.of();
-        }
-        Map<String, List<ScmAttributeGroupItemOutputDto>> relationMap =
-                attributeGroupClient.mapAttributeGroupByBackCategoryIdSet(new IdSetRequest(Set.of(backCategoryId)));
-        if (null == relationMap) {
-            return Map.of();
-        }
-        return relationMap.getOrDefault(backCategoryId, List.of()).stream()
-                .collect(Collectors.toMap(ScmAttributeGroupItemOutputDto::getGroupId, item -> item, (a, b) -> a));
     }
 
     private String getUserName(Map<String, BIamUserDetailOutputDto> userMap, String userId) {

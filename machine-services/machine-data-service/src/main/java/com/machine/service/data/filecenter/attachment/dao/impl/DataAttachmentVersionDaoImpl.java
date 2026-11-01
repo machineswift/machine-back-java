@@ -78,6 +78,17 @@ public class DataAttachmentVersionDaoImpl implements IDataAttachmentVersionDao {
     }
 
     @Override
+    public List<DataAttachmentVersionEntity> listByAttachmentId(String attachmentId) {
+        if (StrUtil.isBlank(attachmentId)) {
+            return List.of();
+        }
+        Wrapper<DataAttachmentVersionEntity> wrapper = new LambdaQueryWrapper<DataAttachmentVersionEntity>()
+                .eq(DataAttachmentVersionEntity::getAttachmentId, attachmentId)
+                .orderByDesc(DataAttachmentVersionEntity::getVersionNo);
+        return attachmentVersionMapper.selectList(wrapper);
+    }
+
+    @Override
     public List<DataAttachmentVersionEntity> selectByIds(Collection<String> ids) {
         if (CollectionUtil.isEmpty(ids)) {
             return List.of();

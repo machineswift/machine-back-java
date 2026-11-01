@@ -160,7 +160,7 @@ public class DataMaterialCategoryServiceImpl implements IDataMaterialCategorySer
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateParent(DataMaterialCategoryUpdateParentInputDto inputDto) {
-        if (inputDto.getParentId().endsWith(DATA_MATERIAL_CATEGORY_VIRTUAL_NODE)) {
+        if (DATA_MATERIAL_CATEGORY_VIRTUAL_NODE.equals(inputDto.getParentId())) {
             throw new DataBusinessException("data.materialCategory.service.updateParent.virtualNode", "不能选择未分类节点");
         }
 
@@ -175,17 +175,24 @@ public class DataMaterialCategoryServiceImpl implements IDataMaterialCategorySer
                     "根分类不能修改");
         }
 
+        // 验证父节点是否存在
+        DataMaterialCategoryEntity parentEntity = materialCategoryDao.getById(inputDto.getParentId());
+        if (null == parentEntity) {
+            throw new DataBusinessException("data.materialCategory.service.updateParent.parentNotExists", "父分类不存在");
+        }
+
+        // 与新增子分类保持一致：目标分类已关联素材时不允许再创建子分类
+        Long parentMaterialCount = materialCategoryRelationDao.selectCountByCategoryId(inputDto.getParentId());
+        if (parentMaterialCount > 0) {
+            throw new DataBusinessException("data.materialCategory.service.updateParent.parentHasBindMaterial",
+                    "目标分类已关联素材，不能再创建子分类");
+        }
+
         // 验证名称在同一层级是否存在
         DataMaterialCategoryEntity entityByName = materialCategoryDao.getByParentIdAndName(inputDto.getParentId(),
                 entity.getName());
-        if (null != entityByName) {
+        if (null != entityByName && !entityByName.getId().equals(entity.getId())) {
             throw new DataBusinessException("data.materialCategory.service.updateParent.nameAlreadyExists", "分类名称已经存在");
-        }
-
-        // 验证父节点是否存在
-        DataMaterialCategoryEntity parentEntity = materialCategoryDao.getById(inputDto.getId());
-        if (null == parentEntity) {
-            throw new DataBusinessException("data.materialCategory.service.updateParent.parentNotExists", "父分类不存在");
         }
 
         // 验证父Id是否在当前节点下面

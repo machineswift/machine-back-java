@@ -23,13 +23,15 @@ import com.machine.client.scm.category.dto.input.ScmBackCategoryUpdateAttributeI
 import com.machine.client.scm.category.dto.output.ScmBackCategoryDetailOutputDto;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryListOutputDto;
 import com.machine.app.admin.scm.category.controller.vo.response.ScmBackCategoryTreeExpandResponseVo;
-import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeGroupRelationListResponseVo;
+import com.machine.client.data.brand.IDataBrandClient;
+import com.machine.client.data.brand.dto.output.DataBrandDetailOutputDto;
+import com.machine.client.scm.brand.IScmBackCategoryBrandRelationClient;
+import com.machine.client.scm.brand.dto.output.ScmBrandConfigBackCategoryRelationOutputDto;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutputDto;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryFrontRelationListOutputDto;
 import com.machine.client.scm.attribute.IScmAttributeClient;
 import com.machine.client.scm.attribute.IScmAttributeGroupClient;
 import com.machine.client.scm.attribute.IScmBackCategoryAttributeRelationClient;
-import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryListInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupItemOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupSimpleListOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeListOutputDto;
@@ -62,7 +64,13 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
     private IBIamUserClient userClient;
 
     @Autowired
+    private IDataBrandClient dataBrandClient;
+
+    @Autowired
     private IScmBackCategoryClient backCategoryClient;
+
+    @Autowired
+    private IScmBackCategoryBrandRelationClient backCategoryBrandRelationClient;
 
     @Autowired
     private IScmBackCategoryFrontRelationClient backCategoryFrontRelationClient;
@@ -141,9 +149,7 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
         }
 
         {  // 关联的属性分组数据（分组基础信息 + 分组在当前后台分类下的关联配置）
-            ScmAttributeGroupQueryListInputDto queryInputDto = new ScmAttributeGroupQueryListInputDto();
-            queryInputDto.setBackCategoryId(request.getId());
-            List<ScmAttributeGroupSimpleListOutputDto> attributeGroupList = attributeGroupClient.listSimple(queryInputDto);
+            List<ScmAttributeGroupSimpleListOutputDto> attributeGroupList = attributeGroupClient.listByBackCategoryId(request);
             if (CollectionUtil.isNotEmpty(attributeGroupList)) {
                 responseVo.setAttributeGroupList(assembleAttributeGroupRelation(request.getId(), attributeGroupList));
             }
@@ -153,6 +159,13 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
             List<ScmBackCategoryDetailResponseVo.AttributeItem> attributeList = listAttribute(request);
             if (CollectionUtil.isNotEmpty(attributeList)) {
                 responseVo.setAttributeList(attributeList);
+            }
+        }
+
+        {  // 关联的品牌数据
+            List<ScmBackCategoryDetailResponseVo.BrandItem> brandList = listBrand(request);
+            if (CollectionUtil.isNotEmpty(brandList)) {
+                responseVo.setBrandList(brandList);
             }
         }
 
@@ -224,6 +237,10 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
 
         {//计算关联的属性数量
             calculateAttributeCount(allNodes);
+        }
+
+        {//计算关联的品牌数量
+            calculateBrandCount(allNodes);
         }
 
         return treeExprandOutputDto;
@@ -310,9 +327,26 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
     }
 
     /**
+     * 计算关联的品牌数量
+     */
+    private void calculateBrandCount(List<ScmBackCategoryTreeExpandResponseVo> allNodes) {
+        Set<String> backCategoryIdSet = allNodes.stream()
+                .map(ScmBackCategoryTreeExpandResponseVo::getId)
+                .collect(Collectors.toSet());
+        Map<String, Integer> countMap =
+                backCategoryBrandRelationClient.mapBrandCountByBackCategoryIdSet(new IdSetRequest(backCategoryIdSet));
+        if (null == countMap) {
+            countMap = Map.of();
+        }
+        for (ScmBackCategoryTreeExpandResponseVo node : allNodes) {
+            node.setBrandNumber(countMap.getOrDefault(node.getId(), 0));
+        }
+    }
+
+    /**
      * 组装属性分组基础信息 + 分组在当前后台分类下的关联配置
      */
-    private List<ScmAttributeGroupRelationListResponseVo> assembleAttributeGroupRelation(
+    private List<ScmBackCategoryDetailResponseVo.AttributeGroupItem> assembleAttributeGroupRelation(
             String backCategoryId, List<ScmAttributeGroupSimpleListOutputDto> attributeGroupList) {
         Map<String, ScmAttributeGroupItemOutputDto> relationMap =
                 attributeGroupClient.mapAttributeGroupByBackCategoryIdSet(new IdSetRequest(Set.of(backCategoryId)))
@@ -320,9 +354,9 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
                         .stream()
                         .collect(Collectors.toMap(ScmAttributeGroupItemOutputDto::getGroupId, item -> item, (exist, replace) -> exist));
 
-        List<ScmAttributeGroupRelationListResponseVo> groupList =
-                JSONUtil.toList(JSONUtil.toJsonStr(attributeGroupList), ScmAttributeGroupRelationListResponseVo.class);
-        for (ScmAttributeGroupRelationListResponseVo group : groupList) {
+        List<ScmBackCategoryDetailResponseVo.AttributeGroupItem> groupList =
+                JSONUtil.toList(JSONUtil.toJsonStr(attributeGroupList), ScmBackCategoryDetailResponseVo.AttributeGroupItem.class);
+        for (ScmBackCategoryDetailResponseVo.AttributeGroupItem group : groupList) {
             ScmAttributeGroupItemOutputDto relation = relationMap.get(group.getId());
             if (null == relation) {
                 continue;
@@ -375,6 +409,46 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
         //sort值大的排序靠前
         itemList.sort(Comparator.comparing(ScmBackCategoryDetailResponseVo.AttributeItem::getSort,
                 Comparator.nullsLast(Comparator.reverseOrder())));
+        return itemList;
+    }
+
+    /**
+     * 查询后台分类关联的品牌
+     */
+    private List<ScmBackCategoryDetailResponseVo.BrandItem> listBrand(IdRequest request) {
+        List<ScmBrandConfigBackCategoryRelationOutputDto> relationList =
+                backCategoryBrandRelationClient.listByBackCategoryId(request);
+        if (CollectionUtil.isEmpty(relationList)) {
+            return List.of();
+        }
+
+        Set<String> brandIdSet = relationList.stream()
+                .map(ScmBrandConfigBackCategoryRelationOutputDto::getBrandId)
+                .collect(Collectors.toSet());
+        Map<String, DataBrandDetailOutputDto> brandMap = dataBrandClient.mapByIdSet(new IdSetRequest(brandIdSet));
+        if (null == brandMap) {
+            brandMap = Map.of();
+        }
+
+        List<ScmBackCategoryDetailResponseVo.BrandItem> itemList = new ArrayList<>();
+        for (ScmBrandConfigBackCategoryRelationOutputDto relation : relationList) {
+            ScmBackCategoryDetailResponseVo.BrandItem item = new ScmBackCategoryDetailResponseVo.BrandItem();
+            item.setBrandId(relation.getBrandId());
+            item.setStatus(relation.getStatus());
+            item.setRequiredFlag(relation.getRequiredFlag());
+            item.setDisplayFlag(relation.getDisplayFlag());
+            item.setSearchableFlag(relation.getSearchableFlag());
+            item.setRecommendFlag(relation.getRecommendFlag());
+            item.setSort(relation.getSort());
+            item.setFeatures(relation.getFeatures());
+
+            DataBrandDetailOutputDto brand = brandMap.get(relation.getBrandId());
+            if (null != brand) {
+                item.setCode(brand.getCode());
+                item.setName(brand.getName());
+            }
+            itemList.add(item);
+        }
         return itemList;
     }
 

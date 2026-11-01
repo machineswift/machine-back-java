@@ -8,11 +8,16 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
+
 @Data
 @Schema
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class ScmAttributeQueryPageInputDto extends PageRequest {
+
+    @Schema(description = "关联的后台分类ID集合")
+    private Set<String> backCategoryIdSet;
 
     @Schema(description = "编码（模糊）")
     private String code;

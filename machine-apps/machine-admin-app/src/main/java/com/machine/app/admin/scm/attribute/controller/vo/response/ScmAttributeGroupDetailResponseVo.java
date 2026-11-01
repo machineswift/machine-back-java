@@ -65,7 +65,7 @@ public class ScmAttributeGroupDetailResponseVo {
         @Schema(description = "后台分类ID")
         private String backCategoryId;
 
-        @Schema(description = "后台分类全称（响应填充）")
+        @Schema(description = "后台分类全称")
         private String backCategoryFullName;
 
         @Schema(description = "该组在此类目下是否必填")

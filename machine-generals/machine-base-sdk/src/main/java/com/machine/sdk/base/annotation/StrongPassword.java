@@ -10,7 +10,7 @@ import java.lang.annotation.*;
 @Constraint(validatedBy = StrongPasswordValidator.class)
 @Documented
 public @interface StrongPassword {
-    String message() default "密码长度必须大于等于64位，且至少包含4个特殊字符";
+    String message() default "密码长度必须大于等于64位";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

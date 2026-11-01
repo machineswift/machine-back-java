@@ -21,6 +21,8 @@ public interface IDataAttachmentVersionService {
 
     DataAttachmentVersionDetailOutputDto getById(String id);
 
+    List<DataAttachmentVersionDetailOutputDto> listByAttachmentId(String attachmentId);
+
     List<DataAttachmentVersionDetailOutputDto> listByIdSet(IdSetRequest request);
 
 }

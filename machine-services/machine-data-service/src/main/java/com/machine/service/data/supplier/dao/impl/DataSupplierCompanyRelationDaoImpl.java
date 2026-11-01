@@ -7,7 +7,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.supplier.dao.IDataSupplierCompanyRelationDao;
 import com.machine.service.data.supplier.dao.mapper.DataSupplierCompanyRelationMapper;
 import com.machine.service.data.supplier.dao.mapper.entity.DataSupplierCompanyRelationEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -17,7 +17,7 @@ import java.util.List;
 public class DataSupplierCompanyRelationDaoImpl implements IDataSupplierCompanyRelationDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataSupplierCompanyRelationMapper dataSupplierCompanyRelationMapper;
@@ -33,7 +33,7 @@ public class DataSupplierCompanyRelationDaoImpl implements IDataSupplierCompanyR
                 .eq(DataSupplierCompanyRelationEntity::getSupplierId, supplierId);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SUPPLIER_UPDATE_SUPPLIER_COMPANY, new IdDto(supplierId));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SUPPLIER_UPDATE_SUPPLIER_COMPANY, new IdDto(supplierId));
 
         return dataSupplierCompanyRelationMapper.delete(deleteWrapper);
     }

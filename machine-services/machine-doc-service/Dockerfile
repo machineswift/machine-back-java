@@ -31,7 +31,7 @@ RUN mkdir -p /opt/skywalking-agent /app
 COPY ./skywalking-agent /opt/skywalking-agent
 
 WORKDIR /app
-COPY ./target/machine-doc-service.jar .
+COPY ./target/machine-doc-service.jar ./machine-doc-service.jar
 
 EXPOSE 8080
 

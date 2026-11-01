@@ -1,6 +1,7 @@
 package com.machine.server.gateway.filter;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.skywalking.apm.toolkit.trace.ConsumerWrapper;
 import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -14,6 +15,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * 网关请求耗时过滤器
@@ -28,18 +30,28 @@ public class CostTimeGlobalFilter implements GlobalFilter, Ordered {
     public @NonNull Mono<Void> filter(@NonNull ServerWebExchange exchange,
                                       @NonNull GatewayFilterChain chain) {
         long startTime = System.nanoTime();
+        Consumer<Void> onSuccess = ConsumerWrapper.of(unused -> logRequest(
+                exchange,
+                elapsedMillis(startTime),
+                false
+        ));
+        Consumer<Throwable> onError = ConsumerWrapper.of(error -> logRequest(
+                exchange,
+                elapsedMillis(startTime),
+                true
+        ));
         return chain.filter(exchange)
-                .doFinally(signalType -> {
-                    long costMs = TimeUnit.NANOSECONDS.toMillis(
-                            System.nanoTime() - startTime
-                    );
-                    logRequest(exchange, costMs, signalType);
-                });
+                .doOnSuccess(onSuccess)
+                .doOnError(onError);
+    }
+
+    private long elapsedMillis(long startTime) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
     }
 
     private void logRequest(ServerWebExchange exchange,
                             long costMs,
-                            reactor.core.publisher.SignalType signalType) {
+                            boolean error) {
         ServerHttpRequest request = exchange.getRequest();
         String method = request.getMethod().name();
 
@@ -47,7 +59,7 @@ public class CostTimeGlobalFilter implements GlobalFilter, Ordered {
         String routeId = getRouteId(exchange);
         int status = getStatus(exchange);
 
-        if (signalType == reactor.core.publisher.SignalType.ON_ERROR) {
+        if (error) {
             log.error(
                     "[gateway] 请求异常 method={} path={} route={} status={} cost={}ms",
                     method,

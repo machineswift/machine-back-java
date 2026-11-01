@@ -65,14 +65,14 @@ docker run -d \
   --hostname rocketmq-proxy \
   --network machine \
   -p 18080:8080 \
-  -p 18081:8081 \
+  -p 8081:8081 \
   -v /srv/data/rocketmq/proxy/logs:/home/rocketmq/logs \
   -e "NAMESRV_ADDR=rocketmq-namesrv:9876" \
   --cpus=1 \
   --memory=2g \
   --restart unless-stopped \
   apache/rocketmq:5.5.0 \
-  sh mqproxy
+  sh mqproxy -pm cluster
 ```
 
 

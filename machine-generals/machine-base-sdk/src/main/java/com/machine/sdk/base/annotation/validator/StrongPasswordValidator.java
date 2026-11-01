@@ -9,9 +9,8 @@ import java.util.regex.Pattern;
 
 public class StrongPasswordValidator implements ConstraintValidator<StrongPassword, String> {
 
-    // 预编译正则：长度>=64 且 至少4个特殊字符
-    private static final java.util.regex.Pattern PATTERN =
-            Pattern.compile("^(?=(.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?]){4,}).{64,}$");
+    // 预编译正则：长度 >= 64
+    private static final java.util.regex.Pattern PATTERN = Pattern.compile("^.{64,}$");
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {

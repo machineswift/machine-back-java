@@ -14,6 +14,6 @@ import java.util.Set;
 public interface ScmAttributeGroupMapper extends BaseMapper<ScmAttributeGroupEntity> {
 
     Page<ScmAttributeGroupEntity> selectPage(@Param("inputDto") ScmAttributeGroupQueryPageInputDto inputDto,
-                                            @Param("groupIdIn") Set<String> groupIdIn,
+                                            @Param("backCategoryIdIn") Set<String> backCategoryIdIn,
                                             IPage<ScmAttributeGroupEntity> page);
 }

@@ -19,7 +19,7 @@ import com.machine.service.data.employee.dao.mapper.DataShopEmployeeMapper;
 import com.machine.service.data.employee.dao.mapper.entity.DataShopEmployeeEntity;
 import com.machine.service.data.external.dao.IDataExternalFieldDataDao;
 import com.machine.service.data.external.dao.mapper.entity.DataExternalFieldDataEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -43,7 +43,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
 
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataShopEmployeeMapper dataShopEmployeeMapper;
@@ -57,7 +57,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
         dataShopEmployeeMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_CREATE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_CREATE,
                 new IdDto(entity.getId()));
 
         return entity.getId();
@@ -71,7 +71,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
         entity.setEmployeeStatus(employeeStatus);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_STATUS,
                 new DataShopEmployeeDto(entity.getId(), employeeStatus));
 
         return dataShopEmployeeMapper.updateById(entity);
@@ -80,7 +80,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
     @Override
     public int update(DataShopEmployeeEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_BASE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_BASE,
                 new IdDto(entity.getId()));
 
         return dataShopEmployeeMapper.updateById(entity);
@@ -125,7 +125,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_IDENTITY_CARD,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_IDENTITY_CARD,
                 new IdDto(shopEmployeeId));
         return 1;
     }
@@ -169,7 +169,7 @@ public class DataShopEmployeeDaoImpl implements IDataShopEmployeeDao {
         externalFieldDataDao.insert(insertEntity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_HEALTH_CERTIFICATE,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_SHOP_EMPLOYEE_UPDATE_HEALTH_CERTIFICATE,
                 new IdDto(shopEmployeeId));
         return 1;
     }

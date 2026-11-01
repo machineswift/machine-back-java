@@ -36,6 +36,15 @@ public class DataMaterialExpandListResponseVo {
     @Schema(description = "素材标题")
     private String title;
 
+    @Schema(description = "原始文件名")
+    private String originalName;
+
+    @Schema(description = "文件大小（字节）")
+    private Long size;
+
+    @Schema(description = "当前版本号")
+    private Integer versionNo;
+
     @Schema(description = "素材分类集合")
     private Set<String> categoryIdSet;
 

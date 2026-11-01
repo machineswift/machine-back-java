@@ -11,7 +11,7 @@ import com.machine.sdk.self.envm.EventTypeEnum;
 import com.machine.service.data.employee.dao.IDataCompanyEmployeeDao;
 import com.machine.service.data.employee.dao.mapper.DataCompanyEmployeeMapper;
 import com.machine.service.data.employee.dao.mapper.entity.DataCompanyEmployeeEntity;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -22,7 +22,7 @@ import java.util.Set;
 public class DataCompanyEmployeeDaoImpl implements IDataCompanyEmployeeDao {
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @Autowired
     private DataCompanyEmployeeMapper dataCompanyEmployeeMapper;
@@ -32,7 +32,7 @@ public class DataCompanyEmployeeDaoImpl implements IDataCompanyEmployeeDao {
         dataCompanyEmployeeMapper.insert(entity);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_CREATE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_CREATE, new IdDto(entity.getId()));
 
         return entity.getId();
     }
@@ -40,7 +40,7 @@ public class DataCompanyEmployeeDaoImpl implements IDataCompanyEmployeeDao {
     @Override
     public int update(DataCompanyEmployeeEntity entity) {
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_UPDATE_BASE, new IdDto(entity.getId()));
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_UPDATE_BASE, new IdDto(entity.getId()));
 
         return dataCompanyEmployeeMapper.updateById(entity);
     }
@@ -53,7 +53,7 @@ public class DataCompanyEmployeeDaoImpl implements IDataCompanyEmployeeDao {
         entity.setEmployeeStatus(employeeStatus);
 
         //事件
-        customerStreamBridge.sendWebHookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_UPDATE_STATUS,
+        webhookEventPublisher.sendWebhookEvent(EventTypeEnum.DATA_COMPANY_EMPLOYEE_UPDATE_STATUS,
                 new DataCompanyEmployeeDto(entity.getId(),employeeStatus));
 
         return dataCompanyEmployeeMapper.updateById(entity);

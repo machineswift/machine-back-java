@@ -366,6 +366,16 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
     }
 
     @Override
+    public List<DataAttachmentVersionDetailOutputDto> listByAttachmentId(String attachmentId) {
+        List<DataAttachmentVersionEntity> versionEntityList = attachmentVersionDao.listByAttachmentId(attachmentId);
+        if (CollectionUtil.isEmpty(versionEntityList)) {
+            return List.of();
+        }
+
+        return JSONUtil.toList(JSONUtil.toJsonStr(versionEntityList), DataAttachmentVersionDetailOutputDto.class);
+    }
+
+    @Override
     public List<DataAttachmentVersionDetailOutputDto> listByIdSet(IdSetRequest request) {
         List<DataAttachmentVersionEntity> versionEntityList = attachmentVersionDao.selectByIds(request.getIdSet());
         if (CollectionUtil.isEmpty(versionEntityList)) {

@@ -58,11 +58,9 @@ public class ScmAttributeGroupDaoImpl implements IScmAttributeGroupDao {
     }
 
     @Override
-    public Page<ScmAttributeGroupEntity> selectPage(ScmAttributeGroupQueryPageInputDto inputDto, Set<String> groupIdIn) {
+    public Page<ScmAttributeGroupEntity> selectPage(ScmAttributeGroupQueryPageInputDto inputDto,
+                                                    Set<String> backCategoryIdIn) {
         Page<ScmAttributeGroupEntity> page = new Page<>(inputDto.getCurrent(), inputDto.getSize());
-        if (null != groupIdIn && groupIdIn.isEmpty()) {
-            return page;
-        }
-        return attributeGroupMapper.selectPage(inputDto, groupIdIn, page);
+        return attributeGroupMapper.selectPage(inputDto, backCategoryIdIn, page);
     }
 }

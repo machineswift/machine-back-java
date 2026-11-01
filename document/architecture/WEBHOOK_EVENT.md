@@ -74,40 +74,41 @@ POST
 @Slf4j
 @RestController
 @RequestMapping("machine/web_hook")
-public class WebHookController {
+public class WebhookController {
 
-    private static final String SECRET = "enyAALFiSrgSH1odCXMS/XTJjbl2lRC1BWLSxFDYF0U=";
+    @Value("${webhook.aes-key}")
+    private String secret;
 
     @PostMapping("call_back")
-    public WebHookResponseBody callBack(@RequestBody String encryptBody) {
+    public WebhookResponseBody callBack(@RequestBody String encryptBody) {
         Long timestamp = System.currentTimeMillis();
-        log.info("接收到WebHook回调数据, encryptBody={}", JSONUtil.toJsonStr(encryptBody));
+        log.info("接收到Webhook回调数据, encryptBody={}", JSONUtil.toJsonStr(encryptBody));
 
         try {
             // 解密请求体
-            String decrypt = AESUtil.decrypt(encryptBody, AESUtil.reconstructSecretKey(SECRET));
-            WebHookEventRequestBody requestBody = JSONUtil.toBean(decrypt, WebHookEventRequestBody.class);
+            String decrypt = AESUtil.decrypt(encryptBody, AESUtil.reconstructSecretKey(secret));
+            WebhookEventRequestBody requestBody = JSONUtil.toBean(decrypt, WebhookEventRequestBody.class);
 
             // 处理业务逻辑
-            processWebHookEvent(requestBody);
+            processWebhookEvent(requestBody);
 
             // 构建响应
-        WebHookResponseBody responseBody = new WebHookResponseBody();
+        WebhookResponseBody responseBody = new WebhookResponseBody();
         responseBody.setStatus(HttpStatus.OK.value());
         responseBody.setCode("SUCCESS");
         responseBody.setTimestamp(timestamp);
         responseBody.setTraceId(requestBody.getTraceId());
 
-            log.info("成功处理WebHook回调数据, body={}", JSONUtil.toJsonStr(requestBody));
+            log.info("成功处理Webhook回调数据, body={}", JSONUtil.toJsonStr(requestBody));
         return responseBody;
 
         } catch (Exception e) {
-            log.error("处理WebHook回调失败", e);
-            throw new BusinessException("WEBHOOK_PROCESS_ERROR", "处理WebHook回调失败", HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error("处理Webhook回调失败", e);
+            throw new BusinessException("WEBHOOK_PROCESS_ERROR", "处理Webhook回调失败", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    private void processWebHookEvent(WebHookEventRequestBody requestBody) {
+    private void processWebhookEvent(WebhookEventRequestBody requestBody) {
         // 根据事件类型处理不同的业务逻辑
         switch (requestBody.getEventType()) {
             case IAM_ORGANIZATION_CREATE:
@@ -130,7 +131,7 @@ public class WebHookController {
 @Data
 @Schema
 @NoArgsConstructor
-public class WebHookEventRequestBody<T> {
+public class WebhookEventRequestBody<T> {
 
     private String clientId;
 
@@ -161,7 +162,7 @@ public class WebHookEventRequestBody<T> {
 ```java
 @Data
 @NoArgsConstructor
-public class WebHookResponseBody {
+public class WebhookResponseBody {
 
     @Schema(description = "状态码")
     private Integer status;
@@ -235,46 +236,48 @@ public class AESUtil {
 
 ## 📋 事件类型定义
 
+> 以下事件编码以 `machine-self-sdk` 中的 `EventTypeEnum` 为准；新增或调整事件时需同步该枚举。
+
 ### 🔐 IAM模块事件
 
 #### 组织管理事件
 
 | 事件名称    | 事件编码                                | 消息体             | 说明       |
 |---------|-------------------------------------|-----------------|----------|
-| 创建组织    | `IAM_ORGANIZATION_CREATE`           | `{"id":"组织ID"}` | 组织创建完成   |
-| 删除组织    | `IAM_ORGANIZATION_DELETE`           | `{"id":"组织ID"}` | 组织删除完成   |
-| 修改组织    | `IAM_ORGANIZATION_UPDATE`           | `{"id":"组织ID"}` | 组织信息修改   |
-| 修改组织父ID | `IAM_ORGANIZATION_UPDATE_PARENT_ID` | `{"id":"组织ID"}` | 组织层级关系变更 |
+| 创建组织    | `BIAM_ORGANIZATION_CREATE`           | `{"id":"组织ID"}` | 组织创建完成   |
+| 删除组织    | `BIAM_ORGANIZATION_DELETE`           | `{"id":"组织ID"}` | 组织删除完成   |
+| 修改组织    | `BIAM_ORGANIZATION_UPDATE`           | `{"id":"组织ID"}` | 组织信息修改   |
+| 修改组织父ID | `BIAM_ORGANIZATION_UPDATE_PARENT_ID` | `{"id":"组织ID"}` | 组织层级关系变更 |
 
 #### 权限管理事件
 
 | 事件名称   | 事件编码                           | 消息体                               | 说明     |
 |--------|--------------------------------|-----------------------------------|--------|
-| 创建权限   | `IAM_PERMISSION_CREATE`        | `{"id":"权限ID"}`                   | 权限创建完成 |
-| 删除权限   | `IAM_PERMISSION_DELETE`        | `{"id":"权限ID"}`                   | 权限删除完成 |
-| 修改权限   | `IAM_PERMISSION_UPDATE`        | `{"id":"权限ID"}`                   | 权限信息修改 |
-| 修改权限状态 | `IAM_PERMISSION_UPDATE_STATUS` | `{"id":"权限ID","status":"ENABLE"}` | 权限状态变更 |
+| 创建权限   | `BIAM_PERMISSION_CREATE`        | `{"id":"权限ID"}`                   | 权限创建完成 |
+| 删除权限   | `BIAM_PERMISSION_DELETE`        | `{"id":"权限ID"}`                   | 权限删除完成 |
+| 修改权限   | `BIAM_PERMISSION_UPDATE`        | `{"id":"权限ID"}`                   | 权限信息修改 |
 
 #### 角色管理事件
 
 | 事件名称   | 事件编码                     | 消息体                               | 说明     |
 |--------|--------------------------|-----------------------------------|--------|
-| 创建角色   | `IAM_ROLE_CREATE`        | `{"id":"角色ID"}`                   | 角色创建完成 |
-| 删除角色   | `IAM_ROLE_DELETE`        | `{"id":"角色ID"}`                   | 角色删除完成 |
-| 修改角色   | `IAM_ROLE_UPDATE`        | `{"id":"角色ID"}`                   | 角色信息修改 |
-| 修改角色状态 | `IAM_ROLE_UPDATE_STATUS` | `{"id":"角色ID","status":"ENABLE"}` | 角色状态变更 |
+| 创建角色   | `BIAM_ROLE_CREATE`        | `{"id":"角色ID"}`                   | 角色创建完成 |
+| 删除角色   | `BIAM_ROLE_DELETE`        | `{"id":"角色ID"}`                   | 角色删除完成 |
+| 修改角色   | `BIAM_ROLE_UPDATE`        | `{"id":"角色ID"}`                   | 角色信息修改 |
+| 修改角色状态 | `BIAM_ROLE_UPDATE_STATUS` | `{"id":"角色ID","status":"ENABLE"}` | 角色状态变更 |
 
 #### 用户管理事件
 
 | 事件名称     | 事件编码                       | 消息体                               | 说明       |
 |----------|----------------------------|-----------------------------------|----------|
-| 创建用户     | `IAM_USER_CREATE`          | `{"id":"用户ID"}`                   | 用户创建完成   |
-| 删除用户     | `IAM_USER_DELETE`          | `{"id":"用户ID"}`                   | 用户删除完成   |
-| 修改用户手机号  | `IAM_USER_UPDATE_PHONE`    | `{"id":"用户ID","phone":"手机号"}`     | 用户手机号变更  |
-| 修改用户密码   | `IAM_USER_UPDATE_PASSWORD` | `{"id":"用户ID"}`                   | 用户密码修改   |
-| 修改用户基础信息 | `IAM_USER_UPDATE_BASE`     | `{"id":"用户ID"}`                   | 用户基础信息修改 |
-| 修改用户角色信息 | `IAM_USER_UPDATE_ROLE`     | `{"id":"用户ID"}`                   | 用户角色关系变更 |
-| 用户状态变更   | `IAM_USER_UPDATE_STATUS`   | `{"id":"用户ID","status":"ENABLE"}` | 用户状态变更   |
+| 创建用户     | `BIAM_USER_CREATE`          | `{"id":"用户ID"}`                   | 用户创建完成   |
+| 删除用户     | `BIAM_USER_DELETE`          | `{"id":"用户ID"}`                   | 用户删除完成   |
+| 修改用户手机号  | `BIAM_USER_UPDATE_PHONE`    | `{"id":"用户ID","phone":"手机号"}`     | 用户手机号变更  |
+| 修改用户密码   | `BIAM_USER_UPDATE_PASSWORD` | `{"id":"用户ID"}`                   | 用户密码修改   |
+| 修改用户基础信息 | `BIAM_USER_UPDATE_BASE`     | `{"id":"用户ID"}`                   | 用户基础信息修改 |
+| 修改用户角色信息 | `BIAM_USER_UPDATE_ROLE`     | `{"id":"用户ID"}`                   | 用户角色关系变更 |
+| 修改用户关联组织 | `BIAM_USER_UPDATE_ORGANIZATION` | `{"id":"用户ID"}`               | 用户组织关系变更 |
+| 用户状态变更   | `BIAM_USER_UPDATE_STATUS`   | `{"id":"用户ID","status":"ENABLE"}` | 用户状态变更   |
 
 ### 📊 DATA模块事件
 
@@ -305,6 +308,7 @@ public class AESUtil {
 | 创建加盟商     | `DATA_FRANCHISEE_CREATE`               | `{"id":"加盟商ID"}`                   | 加盟商创建完成    |
 | 加盟商删除     | `DATA_FRANCHISEE_DELETE`               | `{"id":"加盟商ID"}`                   | 加盟商删除完成    |
 | 修改加盟商身份证  | `DATA_FRANCHISEE_UPDATE_IDENTITY_CARD` | `{"id":"加盟商ID"}`                   | 加盟商身份证信息修改 |
+| 修改加盟商健康证  | `DATA_FRANCHISEE_UPDATE_HEALTH_CERTIFICATE` | `{"id":"加盟商ID"}`              | 加盟商健康证信息修改 |
 | 修改加盟商基础信息 | `DATA_FRANCHISEE_UPDATE_BASE`          | `{"id":"加盟商ID"}`                   | 加盟商基础信息修改  |
 | 加盟商绑定门店   | `DATA_FRANCHISEE_BIND_SHOP`            | `{"id":"加盟商ID","shopCode":"门店编码"}` | 加盟商与门店绑定   |
 | 加盟商解绑门店   | `DATA_FRANCHISEE_UNBIND_SHOP`          | `{"id":"加盟商ID","shopCode":"门店编码"}` | 加盟商与门店解绑   |
@@ -320,6 +324,24 @@ public class AESUtil {
 | 修改供应商关联公司 | `DATA_SUPPLIER_UPDATE_SUPPLIER_COMPANY` | `{"id":"供应商ID"}`                   | 供应商关联公司修改 |
 | 修改供应商状态   | `DATA_SUPPLIER_UPDATE_STATUS`           | `{"id":"供应商ID","status":"ENABLE"}` | 供应商状态变更   |
 
+#### 供应商公司事件
+
+| 事件名称       | 事件编码                                     | 消息体                  | 说明         |
+|------------|------------------------------------------|----------------------|------------|
+| 创建供应商公司    | `DATA_SUPPLIER_COMPANY_CREATE`           | `{"id":"供应商公司ID"}`  | 供应商公司创建完成  |
+| 删除供应商公司    | `DATA_SUPPLIER_COMPANY_DELETE`           | `{"id":"供应商公司ID"}`  | 供应商公司删除完成  |
+| 修改供应商公司基础信息 | `DATA_SUPPLIER_COMPANY_UPDATE_BASE`      | `{"id":"供应商公司ID"}`  | 供应商公司基础信息修改 |
+| 修改供应商公司状态  | `DATA_SUPPLIER_COMPANY_UPDATE_STATUS`    | `{"id":"供应商公司ID","status":"ENABLE"}` | 供应商公司状态变更 |
+
+#### 门店标签事件
+
+| 事件名称    | 事件编码                              | 消息体                                | 说明         |
+|---------|-----------------------------------|------------------------------------|------------|
+| 创建门店标签  | `DATA_SHOP_LABEL_CREATE`          | `{"id":"门店标签ID"}`                 | 门店标签创建完成   |
+| 删除门店标签  | `DATA_SHOP_LABEL_DELETE`          | `{"id":"门店标签ID"}`                 | 门店标签删除完成   |
+| 修改门店标签基本信息 | `DATA_SHOP_LABEL_UPDATE_BASE`     | `{"id":"门店标签ID"}`                 | 门店标签基础信息修改 |
+| 修改门店标签状态 | `DATA_SHOP_LABEL_UPDATE_STATUS`   | `{"id":"门店标签ID","status":"ENABLE"}` | 门店标签状态变更   |
+
 #### 门店事件
 
 | 事件名称     | 事件编码                                | 消息体                                      | 说明       |
@@ -330,35 +352,93 @@ public class AESUtil {
 | 修改门店经营状态 | `DATA_SHOP_UPDATE_BUSINESS_STATUS`  | `{"id":"门店ID","businessStatus":"营业状态"}`  | 门店经营状态变更 |
 | 修改门店运营状态 | `DATA_SHOP_UPDATE_OPERATION_STATUS` | `{"id":"门店ID","operationStatus":"运营状态"}` | 门店运营状态变更 |
 | 修改门店物理状态 | `DATA_SHOP_UPDATE_PHYSICAL_STATUS`  | `{"id":"门店ID","physicalStatus":"物理状态"}`  | 门店物理状态变更 |
+| 修改门店营业执照 | `DATA_SHOP_UPDATE_SHOP_BUSINESS_LICENSE` | `{"id":"门店ID"}`                       | 门店营业执照变更 |
+| 修改经营许可证 | `DATA_SHOP_UPDATE_FOOD_BUSINESS_LICENSE` | `{"id":"门店ID"}`                       | 经营许可证变更  |
+| 修改消杀合同 | `DATA_SHOP_UPDATE_DISINFECTING_CONTRACT` | `{"id":"门店ID"}`                       | 消杀合同变更   |
+| 修改门头照 | `DATA_SHOP_UPDATE_SHOP_FRONT_PHOTO` | `{"id":"门店ID"}`                          | 门头照变更    |
+| 修改门店关联标签 | `DATA_SHOP_UPDATE_UPDATE_SHOP_LABEL` | `{"id":"门店ID"}`                        | 门店关联标签变更 |
+| 修改门店关联组织 | `DATA_SHOP_UPDATE_UPDATE_SHOP_ORGANIZATION` | `{"id":"门店ID"}`                 | 门店关联组织变更 |
+| 门店解绑组织 | `DATA_SHOP_UPDATE_UNBIND_SHOP_ORGANIZATION` | `{"id":"门店ID"}`                 | 门店与组织解绑  |
 
 ## ⚙️ 重试机制
 
 ### 🔄 重试策略
 
-当Webhook回调失败时，系统会按照以下时间间隔进行重试：
+当Webhook回调失败时，系统按「首次投递 + 8 个退避档位」进行重试，最多 9 次尝试：
 
-| 重试次数 | 时间间隔 | 说明    |
-|------|------|-------|
-| 第1次  | 5秒   | 立即重试  |
-| 第2次  | 10秒  | 短期重试  |
-| 第3次  | 30秒  | 中期重试  |
-| 第4次  | 5分钟  | 长期重试  |
-| 第5次  | 30分钟 | 超长期重试 |
-| 第6次  | 1小时  | 最终重试  |
+| 尝试序号 | 距上次失败的间隔 | 说明     |
+|------|----------|--------|
+| 第1次  | -        | 事件产生后立即投递 |
+| 第2次  | 5秒       | 立即重试   |
+| 第3次  | 5分钟      | 短期重试   |
+| 第4次  | 30分钟     | 短期重试   |
+| 第5次  | 2小时      | 中期重试   |
+| 第6次  | 4小时      | 中期重试   |
+| 第7次  | 8小时      | 长期重试   |
+| 第8次  | 12小时     | 长期重试   |
+| 第9次  | 24小时     | 最终重试   |
+
+接收端可通过 `retryPolicy` 覆盖默认档位，支持三种写法：
+
+```json
+{"intervals": [5, 300, 1800]}
+```
+
+```json
+{"intervals": ["5s", "5m", "2h"]}
+```
+
+```json
+[5, 300, 1800]
+```
+
+未配置或解析失败时回退到上表的默认档位；档位用尽后任务置为 `FAILED`，可在管理端手工重新投递。
+
+### 🔌 熔断保护
+
+- 连续失败或窗口内失败率超过阈值时，该接收端进入 `OPEN` 状态，期间不再发起 HTTP 请求；
+- 冷却结束后转为 `HALF_OPEN`，按 `half_open_max_calls` 放行有限个并发探测（其余请求继续退避），
+  成功数达到 `half_open_success_threshold` 则 `CLOSED`，失败数达到 `half_open_failure_threshold` 则重新 `OPEN`；
+- 熔断统计口径：只有 IO / 超时 / 5xx / 401 / 403 / 404 计为接收端故障；400、409、422 这类与单条载荷相关的 4xx 只把当前任务置为 `FAILED`，不计入连续失败与失败率；
+- 熔断期间的退避时间取「重试档位」与「冷却剩余时间」的较大值，避免档位在冷却期内被白白消耗；
+- 熔断期间退避档位用尽时任务置为 `PAUSED`（而非 `FAILED`），熔断恢复后自动续投。
 
 ### ✅ 成功判断标准
 
 只有同时满足以下条件才认为回调成功：
 1. HTTP状态码为200
-2. 响应体中的status字段为200
-3. 响应体中的code字段为"SUCCESS"
+2. 响应体中的 `code` 字段为 `"SUCCESS"`，或 `status` 字段为 200
 
 ### ❌ 失败处理
 
-如果所有重试都失败，系统会：
-1. 记录失败日志
-2. 停止重试
-3. 可能需要人工介入处理
+- 单次失败（超时 / IO / 5xx / 408 / 429）：按重试策略继续投递，任务保持 `PENDING`，并记录本次执行（执行序号、耗时、状态码、响应体、错误信息）；
+- 4xx（除 408 / 429）：属于请求或配置问题，**不再重试**，任务直接置为 `FAILED` 并保留响应状态码；
+- 档位用尽：任务置为 `FAILED`，停止自动重试；
+- 接收端被禁用 / 暂停 / 未配置密钥：任务置为 `PAUSED`，接收端恢复（取消暂停、重新启用、熔断恢复）后自动续投；
+- 消息丢失或长时间无进展：定时补偿任务会重建投递消息重发，超过有效期（默认 7 天）的任务置为 `EXPIRED`。
+
+### 🛠️ 手动干预
+
+| 操作 | 适用状态 | 说明 |
+|------|---------|------|
+| 重新投递（单条/批量） | `FAILED` / `EXPIRED` / `PAUSED` | 重置为 `PENDING` 并立即发出一次投递，不必等下一档位 |
+| 立即投递（单条/批量） | `PENDING` | 不改状态，清空重试时间后立即发出一次投递（会顶掉原来排队的那次） |
+| 取消投递 | `PENDING` | 置为 `CANCELED`，终态，不可重投 |
+| 恢复暂停 / 重新启用 | 端点 | 该端点 `PAUSED` 任务自动续投 |
+| 熔断提前探测 | 熔断器 `OPEN` | 转 `HALF_OPEN`，让下一条投递立即作为探测发出（无需等冷却） |
+
+批量重新投递单次最多 200 条，逐条独立处理，状态不允许的会被跳过并返回成功条数。
+
+### 🗂️ 投递任务状态
+
+| 状态 | 含义 | 是否可续投 |
+|------|------|------|
+| `PENDING` | 待投递（含等待下次重试） | 自动 |
+| `SUCCESS` | 投递成功 | - |
+| `FAILED` | 重试档位用尽或不可重试错误 | 人工重新投递 |
+| `EXPIRED` | 超过有效期未投递成功 | 人工重新投递 |
+| `PAUSED` | 接收端不可投递（暂停/禁用/无密钥/熔断档位用尽） | 接收端恢复后自动续投，也可人工重新投递 |
+| `CANCELED` | 人工取消 | 终态 |
 
 ## 🚀 最佳实践
 
@@ -377,3 +457,5 @@ public class AESUtil {
 3. **忽略异常**: 不要忽略处理过程中的异常
 4. **敏感信息**: 不要在日志中记录敏感信息
 5. **硬编码**: 避免硬编码配置信息
+
+[返回项目首页](../../README.md) · [架构规范](ARCHITECTURE.md)

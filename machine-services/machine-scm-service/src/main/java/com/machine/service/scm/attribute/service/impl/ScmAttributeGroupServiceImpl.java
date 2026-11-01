@@ -9,7 +9,6 @@ import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutpu
 import com.machine.client.scm.attribute.dto.ScmAttributeGroupAttributeItemDto;
 import com.machine.client.scm.attribute.dto.ScmAttributeGroupBackCategoryItemDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupCreateInputDto;
-import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryListInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateAttributeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateBackCategoryInputDto;
@@ -378,9 +377,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
         if (entity == null) {
             return null;
         }
-        ScmAttributeGroupDetailOutputDto outputDto =
-                JSONUtil.toBean(JSONUtil.toJsonStr(entity), ScmAttributeGroupDetailOutputDto.class);
-        return outputDto;
+        return JSONUtil.toBean(JSONUtil.toJsonStr(entity), ScmAttributeGroupDetailOutputDto.class);
     }
 
     @Override
@@ -402,9 +399,9 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
     }
 
     @Override
-    public List<ScmAttributeGroupSimpleListOutputDto> listSimple(ScmAttributeGroupQueryListInputDto inputDto) {
+    public List<ScmAttributeGroupSimpleListOutputDto> listByBackCategoryId(IdRequest request) {
         List<ScmBackCategoryAttributeGroupRelationEntity> relationList =
-                backCategoryAttributeGroupRelationDao.listByBackCategoryId(inputDto.getBackCategoryId());
+                backCategoryAttributeGroupRelationDao.listByBackCategoryId(request.getId());
         if (CollectionUtil.isEmpty(relationList)) {
             return List.of();
         }
@@ -428,13 +425,18 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
 
     @Override
     public PageResponse<ScmAttributeGroupListOutputDto> pageExpand(ScmAttributeGroupQueryPageInputDto inputDto) {
-        // 按后台分类筛选时先解析出关联分组ID集合（null=不筛选；空集合=无匹配）
-        Set<String> groupIdIn = null;
+        Set<String> backCategoryIdIn = null;
         if (CollectionUtil.isNotEmpty(inputDto.getBackCategoryIdSet())) {
-            groupIdIn = new HashSet<>(backCategoryAttributeGroupRelationDao
-                    .listGroupIdByBackCategoryIdSet(inputDto.getBackCategoryIdSet()));
+            backCategoryIdIn = new HashSet<>();
+            for (String backCategoryId : inputDto.getBackCategoryIdSet()) {
+                backCategoryIdIn.addAll(cacheScmBackCategory.recursionSubId(backCategoryId));
+            }
+            if (backCategoryIdIn.isEmpty()) {
+                return new PageResponse<>(inputDto.getCurrent(), inputDto.getSize(), 0L);
+            }
         }
-        Page<ScmAttributeGroupEntity> page = attributeGroupDao.selectPage(inputDto, groupIdIn);
+
+        Page<ScmAttributeGroupEntity> page = attributeGroupDao.selectPage(inputDto, backCategoryIdIn);
         if (CollectionUtil.isEmpty(page.getRecords())) {
             return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal());
         }

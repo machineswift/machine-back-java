@@ -249,6 +249,37 @@ COMMENT ON COLUMN t_scm_attribute_group_attribute_relation.update_by IS '修改�
 COMMENT ON COLUMN t_scm_attribute_group_attribute_relation.update_time IS '更新时间';
 
 
+DROP TABLE IF EXISTS t_scm_brand_config;
+CREATE TABLE t_scm_brand_config
+(
+    id          VARCHAR(32) NOT NULL,
+    brand_id    VARCHAR(32) NOT NULL,
+
+    status      VARCHAR(16) NOT NULL DEFAULT 'ENABLE',
+    features    TEXT,
+
+    create_by   VARCHAR(32) NOT NULL,
+    create_time BIGINT      NOT NULL,
+    update_by   VARCHAR(32) NOT NULL,
+    update_time BIGINT      NOT NULL,
+
+    CONSTRAINT pk_t_scm_brand_config PRIMARY KEY (id),
+    CONSTRAINT uk_t_scm_brand_config_01 UNIQUE (brand_id)
+);
+
+CREATE INDEX idx_t_scm_brand_config_05 ON t_scm_brand_config (create_time);
+
+COMMENT ON TABLE t_scm_brand_config IS 'SCM品牌配置表';
+COMMENT ON COLUMN t_scm_brand_config.id IS 'ID';
+COMMENT ON COLUMN t_scm_brand_config.brand_id IS '品牌ID';
+COMMENT ON COLUMN t_scm_brand_config.status IS 'SCM侧状态';
+COMMENT ON COLUMN t_scm_brand_config.features IS '扩展特性JSON';
+COMMENT ON COLUMN t_scm_brand_config.create_by IS '创建人';
+COMMENT ON COLUMN t_scm_brand_config.create_time IS '创建时间';
+COMMENT ON COLUMN t_scm_brand_config.update_by IS '修改人';
+COMMENT ON COLUMN t_scm_brand_config.update_time IS '更新时间';
+
+
 DROP TABLE IF EXISTS t_scm_back_category_front_relation;
 CREATE TABLE t_scm_back_category_front_relation
 (
@@ -374,3 +405,56 @@ COMMENT ON COLUMN t_scm_back_category_attribute_relation.create_by IS '创建人
 COMMENT ON COLUMN t_scm_back_category_attribute_relation.create_time IS '创建时间';
 COMMENT ON COLUMN t_scm_back_category_attribute_relation.update_by IS '修改人';
 COMMENT ON COLUMN t_scm_back_category_attribute_relation.update_time IS '更新时间';
+
+
+DROP TABLE IF EXISTS t_scm_back_category_brand_relation;
+CREATE TABLE t_scm_back_category_brand_relation
+(
+    id                    VARCHAR(32)  NOT NULL,
+    back_category_id      VARCHAR(32)  NOT NULL,
+    brand_id              VARCHAR(32)  NOT NULL,
+    status                VARCHAR(16)  NOT NULL DEFAULT 'ENABLE',
+
+    required_flag         BOOLEAN      NOT NULL DEFAULT false,
+    display_flag          BOOLEAN      NOT NULL DEFAULT true,
+    searchable_flag       BOOLEAN      NOT NULL DEFAULT false,
+    recommend_flag        BOOLEAN      NOT NULL DEFAULT false,
+    sort                  BIGINT       NOT NULL DEFAULT 0,
+    features              TEXT,
+
+    create_by             VARCHAR(32)  NOT NULL,
+    create_time           BIGINT       NOT NULL,
+    update_by             VARCHAR(32)  NOT NULL,
+    update_time           BIGINT       NOT NULL,
+
+    CONSTRAINT pk_t_scm_back_category_brand_relation PRIMARY KEY (id),
+    CONSTRAINT uk_t_scm_back_category_brand_relation_01 UNIQUE (back_category_id, brand_id)
+);
+
+ALTER TABLE t_scm_back_category_brand_relation
+    ADD CONSTRAINT fk_t_scm_back_category_brand_relation_01
+        FOREIGN KEY (back_category_id) REFERENCES t_scm_back_category(id) ON DELETE RESTRICT;
+ALTER TABLE t_scm_back_category_brand_relation
+    ADD CONSTRAINT fk_t_scm_back_category_brand_relation_02
+        FOREIGN KEY (brand_id) REFERENCES t_scm_brand_config(brand_id) ON DELETE RESTRICT;
+
+
+CREATE INDEX idx_t_scm_back_category_brand_relation_01
+    ON t_scm_back_category_brand_relation (brand_id);
+
+
+COMMENT ON TABLE t_scm_back_category_brand_relation IS '后台类目与品牌关联表';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.id IS 'ID';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.back_category_id IS '后台类目ID';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.brand_id IS '品牌ID';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.status IS '状态';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.required_flag IS '该类目下品牌是否必填';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.display_flag IS '该类目下是否展示';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.searchable_flag IS '该类目下是否可搜索';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.recommend_flag IS '该类目下是否推荐';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.sort IS '类目下品牌排序，sort值大的排序靠前';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.features IS '扩展特性JSON';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.create_by IS '创建人';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.create_time IS '创建时间';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.update_by IS '修改人';
+COMMENT ON COLUMN t_scm_back_category_brand_relation.update_time IS '更新时间';

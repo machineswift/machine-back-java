@@ -8,7 +8,7 @@ import com.machine.client.iam.biam.user.dto.output.BIamUserListOutputDto;
 import com.machine.sdk.base.context.AppContextHolder;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.self.envm.EventTypeEnum;
-import com.machine.starter.mq.function.CustomerStreamBridge;
+import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ public class WebhookManualUserXxJob {
     private IBIamUserClient userClient;
 
     @Autowired
-    private CustomerStreamBridge customerStreamBridge;
+    private BiamWebhookEventPublisher webhookEventPublisher;
 
     @XxlJob("WebhookUserJobHandler")
     public void webhookUserJobHandler() {
@@ -51,9 +51,9 @@ public class WebhookManualUserXxJob {
                 if (StrUtil.isBlank(param)) {
                     return;
                 } else if ("ALL".equals(param)) {
-                    customerStreamBridge.sendWebHookEvent(EventTypeEnum.IAM_USER_CREATE, new IdDto(outputDto.getId()));
+                    webhookEventPublisher.sendWebhookEvent(EventTypeEnum.BIAM_USER_CREATE, new IdDto(outputDto.getId()));
                 } else {
-                    customerStreamBridge.sendWebHookEvent(param, EventTypeEnum.IAM_USER_CREATE, new IdDto(outputDto.getId()));
+                    webhookEventPublisher.sendWebhookEvent(param, EventTypeEnum.BIAM_USER_CREATE, new IdDto(outputDto.getId()));
                 }
             }
 

@@ -2,7 +2,6 @@ package com.machine.client.scm.attribute;
 
 import com.machine.client.scm.attribute.dto.ScmAttributeGroupBackCategoryItemDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupCreateInputDto;
-import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryListInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateAttributeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeGroupUpdateBackCategoryInputDto;
@@ -75,8 +74,8 @@ public interface IScmAttributeGroupClient {
     @PostMapping("list_by_id_set")
     List<ScmAttributeGroupSimpleListOutputDto> listByIdSet(@RequestBody @Valid IdSetRequest request);
 
-    @PostMapping("list_simple")
-    List<ScmAttributeGroupSimpleListOutputDto> listSimple(@RequestBody @Valid ScmAttributeGroupQueryListInputDto inputDto);
+    @PostMapping("list_by_backCategoryId")
+    List<ScmAttributeGroupSimpleListOutputDto> listByBackCategoryId(@RequestBody @Valid IdRequest request);
 
     @PostMapping("page_expand")
     PageResponse<ScmAttributeGroupListOutputDto> pageExpand(@RequestBody @Valid ScmAttributeGroupQueryPageInputDto inputDto);

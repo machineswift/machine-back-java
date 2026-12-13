@@ -3,12 +3,14 @@ package com.machine.app.admin.scm.attribute.controller;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.scm.attribute.business.IScmAttributeBusiness;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeCreateRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeQueryLeafBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeQueryPageRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateAttributeGroupRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateCodeRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeDetailResponseVo;
+import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeLeafBackCategoryListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeSimpleListResponseVo;
 import com.machine.sdk.base.model.request.IdRequest;
@@ -31,6 +33,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Slf4j
 @Tag(name = "【SCM】属性库")
@@ -146,9 +150,15 @@ public class ScmAttributeController {
         return attributeBusiness.getById(request);
     }
 
+    @Operation(summary = "查询叶子节点关联的属性（含父节点及属性分组继承）")
+    @PostMapping("list_by_leaf_back_category")
+    public List<ScmAttributeLeafBackCategoryListResponseVo> listByLeafBackCategory(
+            @RequestBody @Validated ScmAttributeQueryLeafBackCategoryRequestVo request) {
+        return attributeBusiness.listByLeafBackCategory(request);
+    }
+
     @Operation(summary = "分页查询属性（应用于组件弹窗）")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE:PAGE_SIMPLE')")
     public PageResponse<ScmAttributeSimpleListResponseVo> pageSimple(
             @RequestBody @Validated ScmAttributeQueryPageRequestVo request) {
         return attributeBusiness.pageSimple(request);

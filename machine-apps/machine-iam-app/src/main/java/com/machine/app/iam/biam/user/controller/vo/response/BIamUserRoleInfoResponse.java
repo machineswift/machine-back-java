@@ -1,6 +1,6 @@
 package com.machine.app.iam.biam.user.controller.vo.response;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.role.BIamRoleTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

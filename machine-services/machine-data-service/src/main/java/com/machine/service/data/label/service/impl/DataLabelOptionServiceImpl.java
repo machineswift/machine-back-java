@@ -6,7 +6,7 @@ import com.machine.client.data.label.dto.input.*;
 import com.machine.client.data.label.dto.output.DataLabelOptionDetailOutputDto;
 import com.machine.client.data.label.dto.output.DataLabelOptionListOutputDto;
 import com.machine.client.data.leaf.IDataLeaf4DataCodeClient;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;

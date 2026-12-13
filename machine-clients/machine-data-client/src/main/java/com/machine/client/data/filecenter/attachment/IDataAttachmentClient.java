@@ -1,6 +1,7 @@
 package com.machine.client.data.filecenter.attachment;
 
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentCreateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentUkRequest;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentDetailOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentWithCurrentFileInfoOutputDto;
 import com.machine.sdk.base.config.OpenFeignMidTimeConfig;
@@ -22,6 +23,9 @@ public interface IDataAttachmentClient {
 
     @PostMapping("get_by_id")
     DataAttachmentDetailOutputDto getById(@RequestBody @Validated IdRequest request);
+
+    @PostMapping("detail_by_uk")
+    DataAttachmentDetailOutputDto detailByUk(@RequestBody @Validated DataAttachmentUkRequest request);
 
     @PostMapping("get_by_attachmentId")
     DataAttachmentWithCurrentFileInfoOutputDto getCurrentByAttachmentId(@RequestBody @Validated IdRequest request);

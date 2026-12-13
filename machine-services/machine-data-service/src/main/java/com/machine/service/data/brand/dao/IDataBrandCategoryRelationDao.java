@@ -7,15 +7,15 @@ import java.util.Set;
 
 public interface IDataBrandCategoryRelationDao {
 
-    void insert(DataBrandCategoryRelationEntity entity);
+    void insertBatch(List<DataBrandCategoryRelationEntity> entityList);
 
     void deleteByBrandId(String brandId);
 
     Long selectCountByCategoryId(String categoryId);
 
-    Long selectCountByCategoryIdSet(Set<String> categoryIdSet);
-
     List<DataBrandCategoryRelationEntity> listByBrandId(String brandId);
 
     List<DataBrandCategoryRelationEntity> listByBrandIdSet(Set<String> brandIdSet);
+
+    Set<String> selectBrandIdSetByCategoryIdSet(Set<String> categoryIdSet);
 }

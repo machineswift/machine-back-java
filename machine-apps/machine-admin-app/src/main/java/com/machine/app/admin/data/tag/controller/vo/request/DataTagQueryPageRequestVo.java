@@ -1,7 +1,7 @@
 package com.machine.app.admin.data.tag.controller.vo.request;
 
-import com.machine.sdk.base.envm.StatusEnum;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.model.request.PageRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -18,8 +18,8 @@ import java.util.Set;
 public class DataTagQueryPageRequestVo extends PageRequest {
 
     @NotNull(message = "画像主题类型不能为空")
-    @Schema(description = "画像主体类型（ProfileSubjectTypeEnum）", requiredMode = Schema.RequiredMode.REQUIRED)
-    private ProfileSubjectTypeEnum type;
+    @Schema(description = "画像主体类型（DataTagSubjectTypeEnum）", requiredMode = Schema.RequiredMode.REQUIRED)
+    private DataTagSubjectTypeEnum type;
 
     @Schema(description = "状态（StatusEnum）")
     private StatusEnum status;

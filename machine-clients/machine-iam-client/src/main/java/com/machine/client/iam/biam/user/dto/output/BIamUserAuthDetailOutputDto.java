@@ -1,6 +1,6 @@
 package com.machine.client.iam.biam.user.dto.output;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import lombok.Data;
 
 import java.util.ArrayList;

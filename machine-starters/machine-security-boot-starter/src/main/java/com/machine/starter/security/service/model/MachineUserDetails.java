@@ -2,7 +2,7 @@ package com.machine.starter.security.service.model;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.machine.client.iam.biam.user.dto.output.BIamUserAuthDetailOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

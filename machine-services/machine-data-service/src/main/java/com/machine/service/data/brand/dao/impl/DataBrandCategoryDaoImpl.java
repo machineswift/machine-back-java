@@ -6,6 +6,7 @@ import com.machine.service.data.brand.dao.IDataBrandCategoryDao;
 import com.machine.service.data.brand.dao.mapper.DataBrandCategoryMapper;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandCategoryEntity;
 import com.machine.starter.redis.command.CustomerRedisCommands;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static com.machine.starter.redis.constant.RedisPrefix4DataConstant.BrandCategory.DATA_BRAND_CATEGORY_TREE_KEY;
 
+@Slf4j
 @Repository
 public class DataBrandCategoryDaoImpl implements IDataBrandCategoryDao {
 
@@ -51,6 +53,7 @@ public class DataBrandCategoryDaoImpl implements IDataBrandCategoryDao {
         customerRedisCommands.del(DATA_BRAND_CATEGORY_TREE_KEY);
         return brandCategoryMapper.updateById(entity);
     }
+
 
     @Override
     public DataBrandCategoryEntity getById(String id) {

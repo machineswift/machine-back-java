@@ -18,6 +18,7 @@ import com.machine.service.data.brand.dao.IDataBrandCategoryDao;
 import com.machine.service.data.brand.dao.IDataBrandCategoryRelationDao;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandCategoryEntity;
 import com.machine.service.data.brand.service.IDataBrandCategoryService;
+import com.machine.starter.mq.producer.DataBrandIndexEventPublisher;
 import com.machine.starter.redis.cache.data.RedisDataBrandCategoryCache;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.redisson.api.RLock;
@@ -48,16 +49,19 @@ public class DataBrandCategoryServiceImpl implements IDataBrandCategoryService {
     private RedisDataBrandCategoryCache brandCategoryCache;
 
     @Autowired
+    private IDataLeaf4RedisClient leaf4RedisClient;
+
+    @Autowired
+    private IDataLeaf4DataCodeClient leaf4DataCodeClient;
+
+    @Autowired
     private IDataBrandCategoryDao brandCategoryDao;
 
     @Autowired
     private IDataBrandCategoryRelationDao brandCategoryRelationDao;
 
     @Autowired
-    private IDataLeaf4DataCodeClient leaf4DataCodeClient;
-
-    @Autowired
-    private IDataLeaf4RedisClient leaf4RedisClient;
+    private DataBrandIndexEventPublisher indexPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -164,7 +168,18 @@ public class DataBrandCategoryServiceImpl implements IDataBrandCategoryService {
         DataBrandCategoryEntity updateEntity = new DataBrandCategoryEntity();
         updateEntity.setId(inputDto.getId());
         updateEntity.setParentId(inputDto.getParentId());
-        return brandCategoryDao.update(updateEntity);
+        int rows = brandCategoryDao.update(updateEntity);
+
+        if (rows > 0) {
+            //分类移动会改变子树下所有品牌的 categoryPathIds，需重刷索引
+            Set<String> affectedBrandIdSet =
+                    brandCategoryRelationDao.selectBrandIdSetByCategoryIdSet(descendantIdSet);
+            for (String brandId : affectedBrandIdSet) {
+                indexPublisher.publish(brandId);
+            }
+        }
+
+        return rows;
     }
 
     @Override

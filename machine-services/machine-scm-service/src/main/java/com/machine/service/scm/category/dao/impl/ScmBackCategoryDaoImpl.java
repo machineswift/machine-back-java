@@ -8,15 +8,16 @@ import com.machine.service.scm.category.dao.IScmBackCategoryDao;
 import com.machine.service.scm.category.dao.mapper.ScmBackCategoryMapper;
 import com.machine.service.scm.category.dao.mapper.entity.ScmBackCategoryEntity;
 import com.machine.starter.redis.command.CustomerRedisCommands;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
 
-import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.BackCategory.SCM_BACK_CATEGORY_TREE_DATA;
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.BackCategory.SCM_BACK_CATEGORY_TREE_KEY;
 
+@Slf4j
 @Repository
 public class ScmBackCategoryDaoImpl implements IScmBackCategoryDao {
 
@@ -30,38 +31,27 @@ public class ScmBackCategoryDaoImpl implements IScmBackCategoryDao {
     public String insert(ScmBackCategoryEntity entity) {
         backCategoryMapper.insert(entity);
 
-        //缓存
         customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_DATA);
-
         return entity.getId();
     }
 
     @Override
     public int deleteById(String id) {
-        //缓存
         customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_DATA);
-
         return backCategoryMapper.deleteById(id);
     }
 
 
     @Override
     public int update(ScmBackCategoryEntity entity) {
-        //缓存
         customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_DATA);
-
         return backCategoryMapper.updateById(entity);
     }
 
     @Override
     public int updateParentId(String id,
                               String parentId) {
-        //缓存
         customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_BACK_CATEGORY_TREE_DATA);
 
         ScmBackCategoryEntity entity = new ScmBackCategoryEntity();
         entity.setId(id);

@@ -39,6 +39,12 @@ public interface IDataLeaf4DataCodeClient {
     String shopCode();
 
     /**
+     * 商家编码
+     */
+    @GetMapping("merchant_code")
+    String merchantCode();
+
+    /**
      * 标签编码（手动标签和人工标签编码）
      */
     @GetMapping("label_code")

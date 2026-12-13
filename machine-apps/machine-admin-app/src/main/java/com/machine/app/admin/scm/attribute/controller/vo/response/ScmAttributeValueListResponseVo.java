@@ -1,6 +1,6 @@
 package com.machine.app.admin.scm.attribute.controller.vo.response;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,6 +24,9 @@ public class ScmAttributeValueListResponseVo {
 
     @Schema(description = "属性值实际值")
     private String value;
+
+    @Schema(description = "关联的后台分类数")
+    private Integer backCategoryNumber;
 
     @Schema(description = "排序，sort值大的排序靠前")
     private Long sort;

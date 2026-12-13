@@ -26,4 +26,32 @@
         select * from t_scm_attribute_value where attribute_id = #{attributeId} order by sort desc
     </select>
 
+    <select id="listByCondition" resultType="com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeValueEntity">
+        select v.* from t_scm_attribute_value v
+        <where>
+            AND v.attribute_id = #{inputDto.attributeId}
+            <if test="inputDto.code != null and inputDto.code != ''">
+                AND v.code LIKE CONCAT('%', #{inputDto.code}, '%')
+            </if>
+            <if test="inputDto.name != null and inputDto.name != ''">
+                AND v.name LIKE CONCAT('%', #{inputDto.name}, '%')
+            </if>
+            <if test="inputDto.value != null and inputDto.value != ''">
+                AND v.value LIKE CONCAT('%', #{inputDto.value}, '%')
+            </if>
+            <!-- 属性值可关联任意层级的后台分类，按分类子树过滤 -->
+            <if test="backCategoryIdIn != null and backCategoryIdIn.size > 0">
+                AND EXISTS (
+                SELECT 1 FROM t_scm_back_category_attribute_value_relation r
+                WHERE r.attribute_value_id = v.id
+                AND r.back_category_id IN
+                <foreach item="item" collection="backCategoryIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+        </where>
+        order by v.sort desc
+    </select>
+
 </mapper>

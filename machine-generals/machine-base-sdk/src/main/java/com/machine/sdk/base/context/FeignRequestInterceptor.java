@@ -1,7 +1,7 @@
 package com.machine.sdk.base.context;
 
 import com.machine.sdk.base.annotation.SkipUserIdCheck;
-import com.machine.sdk.base.envm.ai.AiModelNameTypeEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelNameEnum;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import lombok.SneakyThrows;
@@ -37,7 +37,7 @@ public class FeignRequestInterceptor implements RequestInterceptor {
         }
 
         {
-            AiModelNameTypeEnum modelType = AppAiContextHolder.getContext().getModelType();
+            AiModelNameEnum modelType = AppAiContextHolder.getContext().getModelType();
             if (null != modelType) {
                 template.header(AI_MODEL_CODE, modelType.getName());
             }

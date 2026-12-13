@@ -8,7 +8,7 @@ import com.machine.client.data.tag.dto.output.DataTagCategoryDetailOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryListOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryTreeSimpleOutputDto;
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.Tuples;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -43,10 +43,10 @@ public interface IDataTagCategoryClient {
     DataTagCategoryDetailOutputDto detail(@RequestBody @Valid IdRequest request);
 
     @GetMapping("list_all_by_type")
-    List<DataTagCategoryListOutputDto> listAllByType(@RequestParam("type") ProfileSubjectTypeEnum type);
+    List<DataTagCategoryListOutputDto> listAllByType(@RequestParam("type") DataTagSubjectTypeEnum type);
 
     @GetMapping("tree_all_simple")
     Tuples.Tuple2<String, DataTagCategoryTreeSimpleOutputDto> treeAllSimple(
-            @RequestParam("type") ProfileSubjectTypeEnum type);
+            @RequestParam("type") DataTagSubjectTypeEnum type);
 
 }

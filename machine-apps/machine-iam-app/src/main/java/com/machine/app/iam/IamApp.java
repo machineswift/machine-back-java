@@ -1,5 +1,6 @@
 package com.machine.app.iam;
 
+import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
@@ -9,6 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableAsync
 @EnableScheduling
+@EnableFileStorage
 @EnableDiscoveryClient
 @EnableFeignClients(basePackages = {
         "com.machine.client"

@@ -2,7 +2,7 @@ package com.machine.service.data.tag.dao.mapper.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.starter.mybatis.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,10 +15,10 @@ import lombok.NoArgsConstructor;
 public class DataTagCategoryEntity extends BaseEntity {
 
     /**
-     * {@link ProfileSubjectTypeEnum}
+     * {@link DataTagSubjectTypeEnum}
      */
     @TableField("type")
-    private ProfileSubjectTypeEnum type;
+    private DataTagSubjectTypeEnum type;
     
     /**
      * 父ID

@@ -52,6 +52,12 @@ public class DataLeaf4DataCodeServer implements IDataLeaf4DataCodeClient {
     }
 
     @Override
+    @GetMapping("merchant_code")
+    public String merchantCode() {
+        return generateCode(CodePrefix.DATA_MERCHANT);
+    }
+
+    @Override
     @GetMapping("label_code")
     public String labelCode() {
         return generateCode(CodePrefix.DATA_LABEL);
@@ -87,7 +93,8 @@ public class DataLeaf4DataCodeServer implements IDataLeaf4DataCodeClient {
         DATA_TAG("DATA_TAG_CODE_", "T", "标签编码"),
         DATA_SHOP("DATA_SHOP_CODE_", "S", "门店编码"),
         DATA_LABEL("DATA_LABEL_CODE_", LABEL_PREFIX, "标签编码"),
-        DATA_SUPPLIER_COMPANY("DATA_SUPPLIER_COMPANY_CODE_", "SC", "供应商公司编码");
+        DATA_SUPPLIER_COMPANY("DATA_SUPPLIER_COMPANY_CODE_", "SC", "供应商公司编码"),
+        DATA_MERCHANT("DATA_MERCHANT_CODE_", "M", "商家编码");
 
         private final String code;
         private final String prefix;

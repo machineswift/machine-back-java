@@ -40,8 +40,8 @@ PostgreSQL 初始化数据：
 
 | 文件 | 用途 |
 | --- | --- |
-| [machine-iam_biam-data.sql](postgresql/data/machine-biam-data.sql) | IAM 初始化数据 |
-| [machine-data-data.sql](postgresql/data/machine-data-data.sql) | Data 初始化数据 |
+| [machine-iam_biam-data.sql](postgresql/data/iam/machine-iam_biam-data.sql) | IAM 初始化数据 |
+| [machine-data_base-data.sql](postgresql/data/data/machine-data_base-data.sql)、[machine-data_area-data.sql](postgresql/data/data/machine-data_area-data.sql) | Data 初始化数据 |
 | [machine-scm_base-data.sql](postgresql/data/scm/machine-scm_base-data.sql) | SCM 初始化数据 |
 
 ## 文件目录
@@ -66,8 +66,12 @@ document/database/
     │   ├── machine-hrm-table.sql
     │   ├── machine-plugin-table.sql
     │   └── machine-tpp-table.sql
-    └── data/
-        ├── machine-iam_biam-data.sql
-        ├── machine-data-data.sql
-        └── machine-scm_base-data.sql
+    ├── data/
+    │   ├── iam/
+    │   │   └── machine-iam_biam-data.sql
+    │   ├── data/
+    │   │   ├── machine-data_base-data.sql
+    │   │   └── machine-data_area-data.sql
+    │   └── scm/
+    │       └── machine-scm_base-data.sql
 ```

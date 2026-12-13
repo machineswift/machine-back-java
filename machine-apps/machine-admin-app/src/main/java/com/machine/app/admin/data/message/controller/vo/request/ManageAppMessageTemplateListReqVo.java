@@ -1,6 +1,6 @@
 package com.machine.app.admin.data.message.controller.vo.request;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.data.message.DataMessageTemplateCategoryEnum;
 import com.machine.sdk.base.envm.data.message.DataMessageTemplateTypeEnum;
 import com.machine.sdk.base.model.request.PageRequest;

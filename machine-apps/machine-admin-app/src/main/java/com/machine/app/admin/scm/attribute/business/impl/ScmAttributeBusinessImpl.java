@@ -5,12 +5,14 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.scm.attribute.business.IScmAttributeBusiness;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeCreateRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeQueryLeafBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeQueryPageRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateAttributeGroupRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateCodeRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeUpdateRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeDetailResponseVo;
+import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeLeafBackCategoryListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeSimpleListResponseVo;
 import com.machine.client.iam.biam.user.IBIamUserClient;
@@ -21,6 +23,7 @@ import com.machine.client.scm.attribute.IScmAttributeGroupAttributeRelationClien
 import com.machine.client.scm.attribute.IScmBackCategoryAttributeRelationClient;
 import com.machine.client.scm.attribute.dto.ScmAttributeBackCategoryItemDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeCreateInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryLeafBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateAttributeGroupInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateBackCategoryInputDto;
@@ -30,6 +33,7 @@ import com.machine.client.scm.attribute.dto.output.ScmAttributeDetailOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupItemOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupAttributeRelationDetailOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupSimpleListOutputDto;
+import com.machine.client.scm.attribute.dto.output.ScmAttributeLeafBackCategoryOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeListOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmBackCategoryAttributeRelationDetailOutputDto;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutputDto;
@@ -134,6 +138,18 @@ public class ScmAttributeBusinessImpl implements IScmAttributeBusiness {
         return responseVo;
     }
 
+    @Override
+    public List<ScmAttributeLeafBackCategoryListResponseVo> listByLeafBackCategory(
+            ScmAttributeQueryLeafBackCategoryRequestVo request) {
+        ScmAttributeQueryLeafBackCategoryInputDto inputDto =
+                JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmAttributeQueryLeafBackCategoryInputDto.class);
+        List<ScmAttributeLeafBackCategoryOutputDto> outputDtoList =
+                attributeClient.listByLeafBackCategory(inputDto);
+        if (CollectionUtil.isEmpty(outputDtoList)) {
+            return List.of();
+        }
+        return JSONUtil.toList(JSONUtil.toJsonStr(outputDtoList), ScmAttributeLeafBackCategoryListResponseVo.class);
+    }
 
     @Override
     public PageResponse<ScmAttributeSimpleListResponseVo> pageSimple(ScmAttributeQueryPageRequestVo request) {

@@ -9,7 +9,7 @@ import com.machine.client.data.tag.dto.input.DataTagCategoryUpdateSortInputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryDetailOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryListOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryTreeSimpleOutputDto;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.Tuples;
 import com.machine.service.data.tag.service.IDataTagCategoryService;
@@ -72,14 +72,14 @@ public class DataTagCategoryServer implements IDataTagCategoryClient {
 
     @Override
     @GetMapping("list_all_by_type")
-    public List<DataTagCategoryListOutputDto> listAllByType(@RequestParam("type") ProfileSubjectTypeEnum type) {
+    public List<DataTagCategoryListOutputDto> listAllByType(@RequestParam("type") DataTagSubjectTypeEnum type) {
         return tagCategoryService.listAllByType(type);
     }
 
     @Override
     @GetMapping("tree_all_simple")
     public Tuples.Tuple2<String, DataTagCategoryTreeSimpleOutputDto> treeAllSimple(
-            @RequestParam("type") ProfileSubjectTypeEnum type) {
+            @RequestParam("type") DataTagSubjectTypeEnum type) {
         return tagCategoryService.treeAllSimple(type);
     }
 }

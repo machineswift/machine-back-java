@@ -1,6 +1,6 @@
 package com.machine.service.data.supplier.dao.po;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import lombok.Data;
 
 @Data

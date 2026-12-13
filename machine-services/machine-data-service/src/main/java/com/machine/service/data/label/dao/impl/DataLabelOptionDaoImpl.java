@@ -2,7 +2,7 @@ package com.machine.service.data.label.dao.impl;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.base.model.dto.IdStatusDto;
 import com.machine.sdk.self.envm.EventTypeEnum;

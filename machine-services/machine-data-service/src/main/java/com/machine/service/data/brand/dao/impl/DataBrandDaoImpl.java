@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.machine.client.data.brand.dto.input.DataBrandQueryChildrenInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandQueryPageInputDto;
-import com.machine.client.data.brand.dto.input.DataBrandQuerySimplePageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.service.data.brand.dao.IDataBrandDao;
 import com.machine.service.data.brand.dao.mapper.DataBrandMapper;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandEntity;
+import com.machine.starter.mq.producer.DataBrandIndexEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -23,20 +25,32 @@ public class DataBrandDaoImpl implements IDataBrandDao {
     @Autowired
     private DataBrandMapper brandMapper;
 
+    @Autowired
+    private DataBrandIndexEventPublisher indexPublisher;
+
     @Override
     public String insert(DataBrandEntity entity) {
         brandMapper.insert(entity);
+        indexPublisher.publish(entity.getId());
         return entity.getId();
     }
 
     @Override
     public int delete(String id) {
-        return brandMapper.deleteById(id);
+        int rows = brandMapper.deleteById(id);
+        if (rows > 0) {
+            indexPublisher.publish(id);
+        }
+        return rows;
     }
 
     @Override
     public int update(DataBrandEntity updateEntity) {
-        return brandMapper.updateById(updateEntity);
+        int rows = brandMapper.updateById(updateEntity);
+        if (rows > 0) {
+            indexPublisher.publish(updateEntity.getId());
+        }
+        return rows;
     }
 
     @Override
@@ -45,7 +59,11 @@ public class DataBrandDaoImpl implements IDataBrandDao {
         DataBrandEntity updateEntity = new DataBrandEntity();
         updateEntity.setId(id);
         updateEntity.setStatus(status);
-        return brandMapper.updateById(updateEntity);
+        int rows = brandMapper.updateById(updateEntity);
+        if (rows > 0) {
+            indexPublisher.publish(id);
+        }
+        return rows;
     }
 
     @Override
@@ -54,7 +72,11 @@ public class DataBrandDaoImpl implements IDataBrandDao {
         DataBrandEntity updateEntity = new DataBrandEntity();
         updateEntity.setId(id);
         updateEntity.setLogoAttachmentId(logoAttachmentId);
-        return brandMapper.updateById(updateEntity);
+        int rows = brandMapper.updateById(updateEntity);
+        if (rows > 0) {
+            indexPublisher.publish(id);
+        }
+        return rows;
     }
 
     @Override
@@ -63,7 +85,11 @@ public class DataBrandDaoImpl implements IDataBrandDao {
         DataBrandEntity updateEntity = new DataBrandEntity();
         updateEntity.setId(id);
         updateEntity.setParentId(parentId);
-        return brandMapper.updateById(updateEntity);
+        int rows = brandMapper.updateById(updateEntity);
+        if (rows > 0) {
+            indexPublisher.publish(id);
+        }
+        return rows;
     }
 
     @Override
@@ -111,6 +137,16 @@ public class DataBrandDaoImpl implements IDataBrandDao {
     }
 
     @Override
+    public List<DataBrandEntity> selectForIndex(String cursorId,
+                                                int size) {
+        Wrapper<DataBrandEntity> wrapper = new LambdaQueryWrapper<DataBrandEntity>()
+                .gt(StrUtil.isNotBlank(cursorId), DataBrandEntity::getId, cursorId)
+                .orderByAsc(DataBrandEntity::getId)
+                .last("limit " + size);
+        return brandMapper.selectList(wrapper);
+    }
+
+    @Override
     public Set<String> selectHasChildrenIdSet(Set<String> idSet) {
         if (CollectionUtil.isEmpty(idSet)) {
             return Set.of();
@@ -126,15 +162,9 @@ public class DataBrandDaoImpl implements IDataBrandDao {
     }
 
     @Override
-    public Page<DataBrandEntity> selectChildrenPage(DataBrandQueryPageInputDto inputDto) {
+    public Page<DataBrandEntity> selectChildrenPage(DataBrandQueryChildrenInputDto inputDto) {
         IPage<DataBrandEntity> page = new Page<>(inputDto.getCurrent(), inputDto.getSize());
         return brandMapper.selectChildrenPage(inputDto, page);
-    }
-
-    @Override
-    public Page<DataBrandEntity> selectSimplePage(DataBrandQuerySimplePageInputDto inputDto) {
-        IPage<DataBrandEntity> page = new Page<>(inputDto.getCurrent(), inputDto.getSize());
-        return brandMapper.selectSimplePage(inputDto, page);
     }
 
 }

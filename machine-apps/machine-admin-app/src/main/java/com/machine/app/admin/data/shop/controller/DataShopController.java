@@ -36,7 +36,7 @@ public class DataShopController {
 
     @Operation(summary = "创建门店")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -53,7 +53,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -68,7 +68,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店经营状态")
     @PostMapping("update_business_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE_BUSINESS_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE_BUSINESS_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -84,7 +84,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店运营状态")
     @PostMapping("update_operation_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE_OPERATION_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE_OPERATION_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -100,7 +100,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店物理状态")
     @PostMapping("update_physical_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE_PHYSICAL_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE_PHYSICAL_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -116,7 +116,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店证件")
     @PostMapping("update_certificate")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE_CERTIFICATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE_CERTIFICATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -132,7 +132,7 @@ public class DataShopController {
 
     @Operation(summary = "修改门店标签选项")
     @PostMapping("update_label_option")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:UPDATE_LABEL_OPTION')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:UPDATE_LABEL_OPTION')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -147,7 +147,7 @@ public class DataShopController {
 
     @Operation(summary = "批量修改门店标签选项")
     @PostMapping("batch_update_label_option")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:BATCH_UPDATE_LABEL_OPTION')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:BATCH_UPDATE_LABEL_OPTION')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -163,7 +163,7 @@ public class DataShopController {
 
     @Operation(summary = "门店绑定组织")
     @PostMapping("bind_organization")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:BIND_ORGANIZATION')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:BIND_ORGANIZATION')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -179,7 +179,7 @@ public class DataShopController {
 
     @Operation(summary = "查询门店详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -191,7 +191,7 @@ public class DataShopController {
 
     @Operation(summary = "查询门店证件")
     @PostMapping("get_certificate")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:GET_CERTIFICATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:GET_CERTIFICATE')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -203,14 +203,13 @@ public class DataShopController {
 
     @Operation(summary = "分页查询门店(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:PAGE_SIMPLE')")
     public PageResponse<DataShopSimpleListResponseVo> pageSimple(@RequestBody @Validated DataShopQueryPageRequestVo request) {
         return shopBusiness.pageSimple(request);
     }
 
     @Operation(summary = "分页查询门店(应用于门店菜单)")
     @PostMapping("page_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:PAGE_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:PAGE_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,
@@ -222,7 +221,7 @@ public class DataShopController {
 
     @Operation(summary = "导出")
     @PostMapping("export")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:SHOP:EXPORT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:SHOP:EXPORT')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_SHOP,

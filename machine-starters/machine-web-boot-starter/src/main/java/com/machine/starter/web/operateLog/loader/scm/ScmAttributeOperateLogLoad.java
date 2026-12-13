@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -125,9 +124,11 @@ public class ScmAttributeOperateLogLoad extends AbstractModuleOperateLogLoad {
                 .map(ScmAttributeGroupAttributeRelationDetailOutputDto::getGroupId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<String, ScmAttributeGroupSimpleListOutputDto> groupMap = attributeGroupClient
-                .listByIdSet(new IdSetRequest(groupIdSet)).stream()
-                .collect(Collectors.toMap(ScmAttributeGroupSimpleListOutputDto::getId, Function.identity(), (a, b) -> a));
+        Map<String, ScmAttributeGroupSimpleListOutputDto> groupMap = groupIdSet.isEmpty()
+                ? Map.of()
+                : ScmSnapshotSupport.indexById(
+                        attributeGroupClient.listByIdSet(new IdSetRequest(groupIdSet)),
+                        ScmAttributeGroupSimpleListOutputDto::getId);
 
         List<AttributeGroupItem> itemList = new ArrayList<>(relationList.size());
         for (ScmAttributeGroupAttributeRelationDetailOutputDto relation : relationList) {
@@ -170,11 +171,12 @@ public class ScmAttributeOperateLogLoad extends AbstractModuleOperateLogLoad {
             return snapshot;
         }
 
-        Map<String, ScmBackCategoryListOutputDto> backCategoryMap = loadBackCategoryMap(backCategoryClient);
-        List<BackCategoryItem> itemList = new ArrayList<>(relationList.size());
+        Map<String, ScmBackCategoryListOutputDto> backCategoryMap =
+                ScmSnapshotSupport.loadBackCategoryMap(backCategoryClient);
+        List<ScmBackCategorySnapshotItem> itemList = new ArrayList<>(relationList.size());
         for (ScmBackCategoryAttributeRelationDetailOutputDto relation : relationList) {
             ScmBackCategoryListOutputDto backCategory = backCategoryMap.get(relation.getBackCategoryId());
-            BackCategoryItem item = new BackCategoryItem();
+            ScmBackCategorySnapshotItem item = new ScmBackCategorySnapshotItem();
             item.setBackCategoryId(relation.getBackCategoryId());
             item.setBackCategoryCode(null == backCategory ? null : backCategory.getCode());
             item.setBackCategoryName(null == backCategory ? null : backCategory.getName());
@@ -189,41 +191,12 @@ public class ScmAttributeOperateLogLoad extends AbstractModuleOperateLogLoad {
         return snapshot;
     }
 
-    private Map<String, ScmBackCategoryListOutputDto> loadBackCategoryMap(IScmBackCategoryClient backCategoryClient) {
-        List<ScmBackCategoryListOutputDto> list = backCategoryClient.listAll();
-        if (list == null || list.isEmpty()) {
-            return Map.of();
-        }
-        return list.stream()
-                .collect(Collectors.toMap(ScmBackCategoryListOutputDto::getId, Function.identity(), (a, b) -> a));
-    }
-
     @Data
     public static class BackCategorySnapshot {
 
         private ScmAttributeDetailOutputDto attribute;
 
-        private List<BackCategoryItem> backCategoryList;
-    }
-
-    @Data
-    public static class BackCategoryItem {
-
-        private String backCategoryId;
-
-        private String backCategoryCode;
-
-        private String backCategoryName;
-
-        private Boolean requiredFlag;
-
-        private Boolean displayFlag;
-
-        private Boolean searchableFlag;
-
-        private Long sort;
-
-        private String features;
+        private List<ScmBackCategorySnapshotItem> backCategoryList;
     }
 
     @Data

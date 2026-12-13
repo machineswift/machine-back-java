@@ -59,6 +59,7 @@ public class OperationLogAspect {
 
     private final SpelExpressionParser spelParser = new SpelExpressionParser();
     private final Map<String, Expression> expressionCache = new ConcurrentHashMap<>();
+    private final Map<String, Pattern> sanitizePatternCache = new ConcurrentHashMap<>();
     private final DefaultParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
     public OperationLogAspect(WebProperties properties,
@@ -76,6 +77,16 @@ public class OperationLogAspect {
             return joinPoint.proceed();
         }
 
+        OperationLogSnapshotCache.open();
+        try {
+            return doAround(joinPoint, operationLog);
+        } finally {
+            OperationLogSnapshotCache.close();
+        }
+    }
+
+    private Object doAround(ProceedingJoinPoint joinPoint,
+                            WebOperationLog operationLog) throws Throwable {
         long startMillis = System.currentTimeMillis();
         OperationLogContext context;
         Object before;
@@ -172,7 +183,7 @@ public class OperationLogAspect {
     }
 
     /**
-     * 敏感字段脱敏：对 JSON 中指定 key 的值进行掩码。
+     * 敏感字段脱敏：对 JSON 中指定 key 的值进行掩码（字符串支持转义，数字/布尔等标量同样掩码）。
      */
     private String sanitize(String content, String[] sanitizeKeys) {
         if (StrUtil.isBlank(content) || sanitizeKeys == null || sanitizeKeys.length == 0) {
@@ -183,10 +194,17 @@ public class OperationLogAspect {
             if (StrUtil.isBlank(key)) {
                 continue;
             }
-            String pattern = "(\"" + Pattern.quote(key) + "\"\\s*:\\s*)(\"[^\"]*\")";
-            result = result.replaceAll(pattern, "$1\"******\"");
+            result = sanitizePatternCache
+                    .computeIfAbsent(key.trim(), this::buildSanitizePattern)
+                    .matcher(result)
+                    .replaceAll("$1\"******\"");
         }
         return result;
+    }
+
+    private Pattern buildSanitizePattern(String key) {
+        // 只匹配标量值；对象/数组保持原样，避免破坏 JSON 结构
+        return Pattern.compile("(\"" + Pattern.quote(key) + "\"\\s*:\\s*)(\"(?:[^\"\\\\]|\\\\.)*\"|[-\\w.]+)");
     }
 
     /**
@@ -245,13 +263,15 @@ public class OperationLogAspect {
     }
 
     /**
-     * 变更后快照：优先方法返回值，其次 loader 再查。
+     * 变更后快照：返回值与变更前快照类型一致时直接复用，否则按 loader 重查。
+     * 避免 controller 返回 IdResponse 等包装对象时与实体快照比较产生噪声 diff。
      */
     private Object resolveAfter(ProceedingJoinPoint joinPoint,
                                 WebOperationLog operationLog,
+                                Object before,
                                 Object result,
                                 String entityId) {
-        if (result != null) {
+        if (before != null && before.getClass().isInstance(result)) {
             return result;
         }
         return safeLoad(resolveLoader(joinPoint, operationLog), entityId);
@@ -262,7 +282,13 @@ public class OperationLogAspect {
      */
     private OperationLogEntityLoader resolveLoader(ProceedingJoinPoint joinPoint,
                                                    WebOperationLog operationLog) {
-        return loaderRegistry.get(operationLog.moduleEntity(), resolveMethodName(joinPoint));
+        String methodName = resolveMethodName(joinPoint);
+        OperationLogEntityLoader loader = loaderRegistry.get(operationLog.moduleEntity(), methodName);
+        if (loader == null) {
+            log.debug("未注册操作日志快照加载器，本次不记录 diff。moduleEntity={}，method={}",
+                    operationLog.moduleEntity(), methodName);
+        }
+        return loader;
     }
 
     /**
@@ -295,7 +321,7 @@ public class OperationLogAspect {
         Object after = null;
         if (operationLog.diff()) {
             try {
-                after = resolveAfter(joinPoint, operationLog, result, context.getModuleEntityId());
+                after = resolveAfter(joinPoint, operationLog, before, result, context.getModuleEntityId());
                 Map<String, Object> diffMap = OperationLogDiffHelper.diff(before, after, operationLog.ignoreFields());
                 context.setDiff(diffMap == null ? null : JSONUtil.toJsonStr(diffMap));
             } catch (Throwable error) {

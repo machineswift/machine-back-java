@@ -3,9 +3,11 @@ package com.machine.app.admin.scm.brand.business.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.machine.app.admin.data.brand.controller.vo.response.DataBrandSimpleListResponseVo;
 import com.machine.app.admin.scm.brand.business.IScmBrandConfigBusiness;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigCreateRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigQueryPageRequestVo;
+import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigSelectableBrandQueryRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateBackCategoryRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateStatusRequestVo;
@@ -20,13 +22,18 @@ import com.machine.client.scm.brand.IScmBrandConfigClient;
 import com.machine.client.scm.brand.dto.ScmBrandConfigBackCategoryItemDto;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigCreateInputDto;
-import com.machine.client.scm.brand.dto.input.ScmBrandConfigQueryPageInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateBackCategoryInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateStatusInputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigBackCategoryRelationOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigDetailOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigListOutputDto;
+import com.machine.client.search.brand.ISearchBrandClient;
+import com.machine.client.search.brand.dto.input.BrandDataCondition;
+import com.machine.client.search.brand.dto.input.BrandSearchPageInputDto;
+import com.machine.client.search.brand.dto.input.ScmBrandCondition;
+import com.machine.sdk.base.envm.data.brand.DataBrandConfigStateEnum;
+import com.machine.sdk.base.envm.search.brand.BrandIndexDomainEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
@@ -35,11 +42,15 @@ import com.machine.starter.redis.cache.scm.RedisScmBackCategoryCache;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.machine.sdk.base.constant.CommonDataConstant.BrandCategory.DATA_BRAND_CATEGORY_VIRTUAL_NODE;
 
 @Component
 public class ScmBrandConfigBusinessImpl implements IScmBrandConfigBusiness {
@@ -58,6 +69,9 @@ public class ScmBrandConfigBusinessImpl implements IScmBrandConfigBusiness {
 
     @Autowired
     private IBIamUserClient userClient;
+
+    @Autowired
+    private ISearchBrandClient searchBrandClient;
 
     @Override
     public String create(ScmBrandConfigCreateRequestVo request) {
@@ -117,32 +131,154 @@ public class ScmBrandConfigBusinessImpl implements IScmBrandConfigBusiness {
         return responseVo;
     }
 
+    /**
+     * 由搜索服务裁决「跨域筛选 + 排序 + 分页」，再按品牌ID批量回填各域字段
+     */
     @Override
     public PageResponse<ScmBrandConfigListResponseVo> pageExpand(ScmBrandConfigQueryPageRequestVo request) {
-        ScmBrandConfigQueryPageInputDto inputDto =
-                JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmBrandConfigQueryPageInputDto.class);
-        PageResponse<ScmBrandConfigListOutputDto> page = brandConfigClient.selectPage(inputDto);
-        if (CollectionUtil.isEmpty(page.getRecords())) {
-            return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal());
+        PageResponse<String> idPage = searchBrandClient.pageIds(buildSearchInput(request));
+        if (CollectionUtil.isEmpty(idPage.getRecords())) {
+            PageResponse<ScmBrandConfigListResponseVo> empty =
+                    new PageResponse<>(idPage.getCurrent(), idPage.getSize(), idPage.getTotal());
+            empty.setSearchAfterToken(idPage.getSearchAfterToken());
+            return empty;
         }
 
-        List<ScmBrandConfigListResponseVo> records = page.getRecords().stream()
-                .map(item -> JSONUtil.toBean(JSONUtil.toJsonStr(item), ScmBrandConfigListResponseVo.class))
-                .collect(Collectors.toList());
-        Set<String> brandIdSet = records.stream().map(ScmBrandConfigListResponseVo::getBrandId)
-                .collect(Collectors.toSet());
-        Map<String, DataBrandDetailOutputDto> brandMap = dataBrandClient.mapByIdSet(new IdSetRequest(brandIdSet));
-        if (brandMap != null) {
-            for (ScmBrandConfigListResponseVo record : records) {
-                DataBrandDetailOutputDto brand = brandMap.get(record.getBrandId());
-                if (brand != null) {
-                    fillBrand(record, brand);
-                }
+        Set<String> brandIdSet = new HashSet<>(idPage.getRecords());
+        IdSetRequest idSetRequest = new IdSetRequest(brandIdSet);
+
+        Map<String, ScmBrandConfigListOutputDto> configMap = brandConfigClient.listByBrandIdSet(idSetRequest).stream()
+                .collect(Collectors.toMap(ScmBrandConfigListOutputDto::getBrandId, item -> item, (a, b) -> a));
+        Map<String, DataBrandDetailOutputDto> brandMap = dataBrandClient.mapByIdSet(idSetRequest);
+
+        List<ScmBrandConfigListResponseVo> records = new ArrayList<>(idPage.getRecords().size());
+        for (String brandId : idPage.getRecords()) {
+            ScmBrandConfigListOutputDto config = configMap.get(brandId);
+            if (null == config) {
+                // 索引与库短暂不一致时跳过，最终由对账任务修复
+                continue;
             }
+            ScmBrandConfigListResponseVo vo =
+                    JSONUtil.toBean(JSONUtil.toJsonStr(config), ScmBrandConfigListResponseVo.class);
+            DataBrandDetailOutputDto brand = null == brandMap ? null : brandMap.get(brandId);
+            if (null != brand) {
+                fillBrand(vo, brand);
+            }
+            records.add(vo);
         }
+
         fillBackCategoryNumber(records);
         fillUserNames(records);
-        return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal(), records);
+
+        PageResponse<ScmBrandConfigListResponseVo> page =
+                new PageResponse<>(idPage.getCurrent(), idPage.getSize(), idPage.getTotal(), records);
+        page.setSearchAfterToken(idPage.getSearchAfterToken());
+        return page;
+    }
+
+    @Override
+    public PageResponse<DataBrandSimpleListResponseVo> pageSelectable(ScmBrandConfigSelectableBrandQueryRequestVo request) {
+        PageResponse<String> idPage = searchBrandClient.pageIds(buildSelectableSearchInput(request));
+        if (CollectionUtil.isEmpty(idPage.getRecords())) {
+            PageResponse<DataBrandSimpleListResponseVo> empty =
+                    new PageResponse<>(idPage.getCurrent(), idPage.getSize(), idPage.getTotal());
+            empty.setSearchAfterToken(idPage.getSearchAfterToken());
+            return empty;
+        }
+
+        Map<String, DataBrandDetailOutputDto> brandMap =
+                dataBrandClient.mapByIdSet(new IdSetRequest(new HashSet<>(idPage.getRecords())));
+        List<DataBrandSimpleListResponseVo> records = new ArrayList<>(idPage.getRecords().size());
+        for (String brandId : idPage.getRecords()) {
+            DataBrandDetailOutputDto brand = null == brandMap ? null : brandMap.get(brandId);
+            if (null != brand) {
+                records.add(JSONUtil.toBean(JSONUtil.toJsonStr(brand), DataBrandSimpleListResponseVo.class));
+            }
+        }
+        fillSimpleHasChildren(records);
+
+        PageResponse<DataBrandSimpleListResponseVo> page =
+                new PageResponse<>(idPage.getCurrent(), idPage.getSize(), idPage.getTotal(), records);
+        page.setSearchAfterToken(idPage.getSearchAfterToken());
+        return page;
+    }
+
+    private BrandSearchPageInputDto buildSearchInput(ScmBrandConfigQueryPageRequestVo request) {
+        BrandSearchPageInputDto inputDto = new BrandSearchPageInputDto();
+        inputDto.setCurrent(request.getCurrent());
+        inputDto.setSize(request.getSize());
+        inputDto.setSearchAfterToken(request.getSearchAfterToken());
+        // 只返回已建立 SCM 配置的品牌
+        inputDto.setDomain(BrandIndexDomainEnum.SCM);
+        inputDto.setConfigState(DataBrandConfigStateEnum.CONFIGURED);
+
+        BrandDataCondition data = new BrandDataCondition();
+        data.setCode(request.getCode());
+        data.setName(request.getName());
+        data.setNamePinyinFull(request.getNamePinyinFull());
+        data.setNamePinyinInitial(request.getNamePinyinInitial());
+        data.setNameEn(request.getNameEn());
+        inputDto.setData(data);
+
+        ScmBrandCondition scm = new ScmBrandCondition();
+        scm.setStatus(request.getStatus());
+        scm.setBackCategoryIdSet(request.getBackCategoryIdSet());
+        scm.setCreateStartTime(request.getCreateStartTime());
+        scm.setCreateEndTime(request.getCreateEndTime());
+        scm.setUpdateStartTime(request.getUpdateStartTime());
+        scm.setUpdateEndTime(request.getUpdateEndTime());
+        inputDto.setScm(scm);
+        return inputDto;
+    }
+
+    private BrandSearchPageInputDto buildSelectableSearchInput(ScmBrandConfigSelectableBrandQueryRequestVo request) {
+        BrandSearchPageInputDto inputDto = new BrandSearchPageInputDto();
+        inputDto.setCurrent(request.getCurrent());
+        inputDto.setSize(request.getSize());
+        inputDto.setSearchAfterToken(request.getSearchAfterToken());
+        inputDto.setDomain(BrandIndexDomainEnum.SCM);
+        inputDto.setConfigState(request.getConfigState());
+
+        BrandDataCondition data = new BrandDataCondition();
+        data.setCode(request.getCode());
+        data.setName(request.getName());
+        data.setNameEn(request.getNameEn());
+        data.setNamePinyinFull(request.getNamePinyinFull());
+        data.setNamePinyinInitial(request.getNamePinyinInitial());
+        data.setStatus(request.getStatus());
+        data.setCategoryIdSet(request.getCategoryIdSet());
+        data.setCreateUserIdSet(request.getCreateUserIdSet());
+        data.setUpdateUserIdSet(request.getUpdateUserIdSet());
+        // 选中【未分配】虚拟节点时，转为「未分配分类」条件；与真实分类一起选中时取并集
+        if (CollectionUtil.isNotEmpty(request.getCategoryIdSet())
+                && request.getCategoryIdSet().contains(DATA_BRAND_CATEGORY_VIRTUAL_NODE)) {
+            Set<String> categoryIdSet = new LinkedHashSet<>(request.getCategoryIdSet());
+            categoryIdSet.remove(DATA_BRAND_CATEGORY_VIRTUAL_NODE);
+            data.setCategoryIdSet(categoryIdSet);
+            data.setUnassignedCategory(true);
+        }
+        inputDto.setData(data);
+
+        // 按后台分类收窄可选品牌：与品牌配置列表共用 scm.backCategoryPathIds 过滤（传父级时命中其子孙类目）
+        if (CollectionUtil.isNotEmpty(request.getBackCategoryIdSet())) {
+            ScmBrandCondition scm = new ScmBrandCondition();
+            scm.setBackCategoryIdSet(request.getBackCategoryIdSet());
+            inputDto.setScm(scm);
+        }
+        return inputDto;
+    }
+
+    private void fillSimpleHasChildren(List<DataBrandSimpleListResponseVo> records) {
+        if (CollectionUtil.isEmpty(records)) {
+            return;
+        }
+        Set<String> brandIdSet = records.stream()
+                .map(DataBrandSimpleListResponseVo::getId)
+                .collect(Collectors.toSet());
+        Set<String> hasChildrenIdSet = dataBrandClient.listHasChildrenIdSet(new IdSetRequest(brandIdSet));
+        for (DataBrandSimpleListResponseVo record : records) {
+            record.setHasChildren(CollectionUtil.isNotEmpty(hasChildrenIdSet) && hasChildrenIdSet.contains(record.getId()));
+        }
     }
 
     private void fillBackCategoryNumber(List<ScmBrandConfigListResponseVo> records) {
@@ -219,11 +355,11 @@ public class ScmBrandConfigBusinessImpl implements IScmBrandConfigBusiness {
         Set<String> userIdSet = new HashSet<>();
         for (Object record : records) {
             if (record instanceof ScmBrandConfigDetailResponseVo detail) {
-                addIfNotBlank(userIdSet, detail.getCreateBy());
-                addIfNotBlank(userIdSet, detail.getUpdateBy());
+                userIdSet.add(detail.getCreateBy());
+                userIdSet.add(detail.getUpdateBy());
             } else if (record instanceof ScmBrandConfigListResponseVo item) {
-                addIfNotBlank(userIdSet, item.getCreateBy());
-                addIfNotBlank(userIdSet, item.getUpdateBy());
+                userIdSet.add(item.getCreateBy());
+                userIdSet.add(item.getUpdateBy());
             }
         }
         if (userIdSet.isEmpty()) {
@@ -235,23 +371,12 @@ public class ScmBrandConfigBusinessImpl implements IScmBrandConfigBusiness {
         }
         for (Object record : records) {
             if (record instanceof ScmBrandConfigDetailResponseVo detail) {
-                detail.setCreateName(getUserName(userMap, detail.getCreateBy()));
-                detail.setUpdateName(getUserName(userMap, detail.getUpdateBy()));
+                detail.setCreateName(userMap.get(detail.getCreateBy()).getName());
+                detail.setUpdateName(userMap.get(detail.getUpdateBy()).getName());
             } else if (record instanceof ScmBrandConfigListResponseVo item) {
-                item.setCreateName(getUserName(userMap, item.getCreateBy()));
-                item.setUpdateName(getUserName(userMap, item.getUpdateBy()));
+                item.setCreateName(userMap.get(item.getCreateBy()).getName());
+                item.setUpdateName(userMap.get(item.getUpdateBy()).getName());
             }
         }
-    }
-
-    private void addIfNotBlank(Set<String> idSet, String id) {
-        if (StrUtil.isNotBlank(id)) {
-            idSet.add(id);
-        }
-    }
-
-    private String getUserName(Map<String, BIamUserDetailOutputDto> userMap, String userId) {
-        BIamUserDetailOutputDto user = userMap.get(userId);
-        return user == null ? null : user.getName();
     }
 }

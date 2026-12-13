@@ -1,8 +1,8 @@
 package com.machine.sdk.base.model.dto.ai;
 
 
-import com.machine.sdk.base.envm.ai.AiModelCapabilityEnum;
-import com.machine.sdk.base.envm.ai.AiModelFeatureEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelCapabilityEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelFeatureEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;

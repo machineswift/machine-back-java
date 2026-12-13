@@ -9,7 +9,7 @@ import com.machine.client.iam.biam.webhook.dto.input.BIamWebhookEventPageQueryIn
 import com.machine.service.iam.biam.webhook.dao.IBIamWebhookEventDao;
 import com.machine.service.iam.biam.webhook.dao.mapper.BIamWebhookEventMapper;
 import com.machine.service.iam.biam.webhook.dao.mapper.entity.BIamWebhookEventEntity;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;

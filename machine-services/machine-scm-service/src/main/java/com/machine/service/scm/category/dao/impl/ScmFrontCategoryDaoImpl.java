@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.FrontCategory.SCM_FRONT_CATEGORY_TREE_DATA;
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.FrontCategory.SCM_FRONT_CATEGORY_TREE_KEY;
 
 @Repository
@@ -29,7 +28,6 @@ public class ScmFrontCategoryDaoImpl implements IScmFrontCategoryDao {
         frontCategoryMapper.insert(entity);
 
         customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_DATA);
 
         return entity.getId();
     }
@@ -37,7 +35,6 @@ public class ScmFrontCategoryDaoImpl implements IScmFrontCategoryDao {
     @Override
     public int deleteById(String id) {
         customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_DATA);
 
         return frontCategoryMapper.deleteById(id);
     }
@@ -45,7 +42,6 @@ public class ScmFrontCategoryDaoImpl implements IScmFrontCategoryDao {
     @Override
     public int update(ScmFrontCategoryEntity entity) {
         customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_DATA);
 
         return frontCategoryMapper.updateById(entity);
     }
@@ -54,7 +50,6 @@ public class ScmFrontCategoryDaoImpl implements IScmFrontCategoryDao {
     public int updateParentId(String id,
                               String parentId) {
         customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_KEY);
-        customerRedisCommands.del(SCM_FRONT_CATEGORY_TREE_DATA);
 
         ScmFrontCategoryEntity entity = new ScmFrontCategoryEntity();
         entity.setId(id);

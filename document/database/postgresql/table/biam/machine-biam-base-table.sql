@@ -56,7 +56,7 @@ CREATE TABLE t_biam_user_type_relation
 
 ALTER TABLE t_biam_user_type_relation
 ADD CONSTRAINT fk_t_biam_user_type_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_user_type_relation IS '用户类型关系表';
 COMMENT ON COLUMN t_biam_user_type_relation.id IS 'ID';
@@ -194,11 +194,11 @@ CREATE TABLE t_biam_role_permission_relation
 
 ALTER TABLE t_biam_role_permission_relation
 ADD CONSTRAINT fk_t_biam_role_permission_relation_01
-FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE CASCADE;
+FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_role_permission_relation
 ADD CONSTRAINT fk_t_biam_role_permission_relation_02
-FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE CASCADE;
+FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_role_permission_relation IS '角色权限关系表';
 COMMENT ON COLUMN t_biam_role_permission_relation.id IS 'ID';
@@ -230,11 +230,11 @@ CREATE TABLE t_biam_group_permission_relation
 
 ALTER TABLE t_biam_group_permission_relation
 ADD CONSTRAINT fk_t_biam_group_permission_relation_01
-FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE CASCADE;
+FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_group_permission_relation
 ADD CONSTRAINT fk_t_biam_group_permission_relation_02
-FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE CASCADE;
+FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_group_permission_relation IS '分组权限关系表';
 COMMENT ON COLUMN t_biam_group_permission_relation.id IS 'ID';
@@ -264,11 +264,11 @@ CREATE TABLE t_biam_group_role_relation
 
 ALTER TABLE t_biam_group_role_relation
 ADD CONSTRAINT fk_t_biam_group_role_relation_01
-FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE CASCADE;
+FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_group_role_relation
 ADD CONSTRAINT fk_t_biam_group_role_relation_02
-FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE CASCADE;
+FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_group_role_relation IS '分组角色关系表';
 COMMENT ON COLUMN t_biam_group_role_relation.id IS 'ID';
@@ -297,11 +297,11 @@ CREATE TABLE t_biam_user_group_relation
 
 ALTER TABLE t_biam_user_group_relation
 ADD CONSTRAINT fk_t_biam_user_group_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_user_group_relation
 ADD CONSTRAINT fk_t_biam_user_group_relation_02
-FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE CASCADE;
+FOREIGN KEY (group_id) REFERENCES t_biam_group(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_user_group_relation IS '用户分组关系表';
 COMMENT ON COLUMN t_biam_user_group_relation.id IS 'ID';
@@ -331,11 +331,11 @@ CREATE TABLE t_biam_user_permission_relation
 
 ALTER TABLE t_biam_user_permission_relation
 ADD CONSTRAINT fk_t_biam_user_permission_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_user_permission_relation
 ADD CONSTRAINT fk_t_biam_user_permission_relation_02
-FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE CASCADE;
+FOREIGN KEY (permission_id) REFERENCES t_biam_permission(id) ON DELETE RESTRICT;
 
 COMMENT ON TABLE t_biam_user_permission_relation IS '用户权限关系表';
 COMMENT ON COLUMN t_biam_user_permission_relation.id IS 'ID';
@@ -365,11 +365,11 @@ CREATE TABLE t_biam_user_role_relation
 
 ALTER TABLE t_biam_user_role_relation
 ADD CONSTRAINT fk_t_biam_user_role_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_user_role_relation
 ADD CONSTRAINT fk_t_biam_user_role_relation_02
-FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE CASCADE;
+FOREIGN KEY (role_id) REFERENCES t_biam_role(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_biam_user_role_relation_01 ON t_biam_user_role_relation (role_id);
 
@@ -401,7 +401,7 @@ CREATE TABLE t_biam_user_role_business_relation
 
 ALTER TABLE t_biam_user_role_business_relation
 ADD CONSTRAINT fk_t_biam_user_role_business_relation_01
-FOREIGN KEY (user_role_relation_id) REFERENCES t_biam_user_role_relation(id) ON DELETE CASCADE;
+FOREIGN KEY (user_role_relation_id) REFERENCES t_biam_user_role_relation(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_biam_user_role_business_relation_01 ON t_biam_user_role_business_relation (business_id, business_type);
 
@@ -466,7 +466,7 @@ CREATE TABLE t_biam_user_organization_relation
 
 ALTER TABLE t_biam_user_organization_relation
 ADD CONSTRAINT fk_t_biam_user_organization_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_biam_user_organization_relation_01 ON t_biam_user_organization_relation (user_id, organization_type);
 
@@ -531,11 +531,11 @@ CREATE TABLE t_biam_user_third_party_user_relation
 
 ALTER TABLE t_biam_user_third_party_user_relation
 ADD CONSTRAINT fk_t_biam_user_third_party_user_relation_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 ALTER TABLE t_biam_user_third_party_user_relation
 ADD CONSTRAINT fk_t_biam_user_third_party_user_relation_02
-FOREIGN KEY (third_party_user_id) REFERENCES t_biam_third_party_user(id) ON DELETE CASCADE;
+FOREIGN KEY (third_party_user_id) REFERENCES t_biam_third_party_user(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_biam_user_third_party_user_relation_01 ON t_biam_user_third_party_user_relation (third_party_user_id);
 
@@ -568,7 +568,7 @@ CREATE TABLE t_biam_user_config
 
 ALTER TABLE t_biam_user_config
 ADD CONSTRAINT fk_t_biam_user_config_01
-FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE CASCADE;
+FOREIGN KEY (user_id) REFERENCES t_biam_user(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_biam_user_config_01 ON t_biam_user_config (user_id);
 CREATE INDEX idx_t_biam_user_config_02 ON t_biam_user_config (config_key);

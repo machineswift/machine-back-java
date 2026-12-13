@@ -1,6 +1,6 @@
 package com.machine.client.hrm.department.dto.input;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import lombok.Data;
 
 @Data

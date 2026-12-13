@@ -1,7 +1,7 @@
 package com.machine.client.data.leaf;
 
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.envm.biam.organization.BIamOrganizationTypeEnum;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -77,7 +77,7 @@ public interface IDataLeaf4RedisClient {
      * 智能标签分类树数据的redis动态key
      */
     @GetMapping("data_tag_category_tree")
-    String dataTagCategoryTree(@RequestParam("type") ProfileSubjectTypeEnum type);
+    String dataTagCategoryTree(@RequestParam("type") DataTagSubjectTypeEnum type);
 
     /**
      * 后台分类树数据的redis动态key

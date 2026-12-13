@@ -1,6 +1,6 @@
 package com.machine.app.admin.data.tag.controller.vo.request;
 
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 public class DataTagCategoryTreeRequestVo {
 
     @NotNull(message = "画像主题类型不能为空")
-    @Schema(description = "画像主体类型（ProfileSubjectTypeEnum）", requiredMode = Schema.RequiredMode.REQUIRED)
-    private ProfileSubjectTypeEnum type;
+    @Schema(description = "画像主体类型（DataTagSubjectTypeEnum）", requiredMode = Schema.RequiredMode.REQUIRED)
+    private DataTagSubjectTypeEnum type;
 
-    public DataTagCategoryTreeRequestVo(ProfileSubjectTypeEnum type) {
+    public DataTagCategoryTreeRequestVo(DataTagSubjectTypeEnum type) {
         this.type = type;
     }
 }

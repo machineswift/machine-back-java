@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.product.dao.mapper.ScmSpuMapper">
+
+    <select id="selectPage" resultType="com.machine.service.scm.product.dao.mapper.entity.ScmSpuEntity">
+        SELECT s.* FROM t_scm_spu s
+        <where>
+            <if test="categoryIdIn != null and categoryIdIn.size > 0">
+                AND s.category_id IN
+                <foreach item="item" collection="categoryIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="inputDto.brandIdSet != null and inputDto.brandIdSet.size > 0">
+                AND s.brand_id IN
+                <foreach item="item" collection="inputDto.brandIdSet" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="inputDto.seriesId != null and inputDto.seriesId != ''">
+                AND s.series_id = #{inputDto.seriesId}
+            </if>
+            <!-- 编码精确匹配（大小写敏感）；名称模糊匹配忽略大小写 -->
+            <if test="inputDto.code != null and inputDto.code != ''">
+                AND s.code = #{inputDto.code}
+            </if>
+            <if test="inputDto.name != null and inputDto.name != ''">
+                AND LOWER(s.name) LIKE CONCAT('%', LOWER(#{inputDto.name}), '%')
+            </if>
+            <if test="inputDto.status != null">
+                AND s.status = #{inputDto.status}
+            </if>
+            <if test="inputDto.auditStatus != null">
+                AND s.audit_status = #{inputDto.auditStatus}
+            </if>
+            <if test="inputDto.createStartTime != null">
+                AND s.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null">
+                AND s.create_time &lt;= #{inputDto.createEndTime}
+            </if>
+        </where>
+        ORDER BY s.sort DESC, s.create_time DESC
+    </select>
+
+</mapper>

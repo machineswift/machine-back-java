@@ -55,6 +55,24 @@ public class DataLeaf4ScmCodeServer implements IDataLeaf4ScmCodeClient {
         return generateCode(CodePrefix.ATTRIBUTE_GROUP_CODE);
     }
 
+    @Override
+    @GetMapping("series_code")
+    public String seriesCode() {
+        return generateCode(CodePrefix.SERIES_CODE);
+    }
+
+    @Override
+    @GetMapping("spu_code")
+    public String spuCode() {
+        return generateCode(CodePrefix.SPU_CODE);
+    }
+
+    @Override
+    @GetMapping("product_code")
+    public String productCode() {
+        return generateCode(CodePrefix.PRODUCT_CODE);
+    }
+
     private String generateCode(CodePrefix codePrefix) {
         return leafService.getKqBatchNo(
                 codePrefix.code,
@@ -71,7 +89,10 @@ public class DataLeaf4ScmCodeServer implements IDataLeaf4ScmCodeClient {
         SUPPLIER_CODE("SCM_SUPPLIER_CODE_", "GYS", "供应商编码"),
         FRANCHISEE_CODE("SCM_FRANCHISEE_CODE_", "JMS", "加盟商编码"),
         ATTRIBUTE_CODE("SCM_ATTRIBUTE_CODE_", "AT", "属性编码"),
-        ATTRIBUTE_GROUP_CODE("SCM_ATTRIBUTE_GROUP_CODE_", "PG", "属性分组编码");
+        ATTRIBUTE_GROUP_CODE("SCM_ATTRIBUTE_GROUP_CODE_", "PG", "属性分组编码"),
+        SERIES_CODE("SCM_SERIES_CODE_", "SR", "商品系列编码"),
+        SPU_CODE("SCM_SPU_CODE_", "SPU", "SPU编码"),
+        PRODUCT_CODE("SCM_PRODUCT_CODE_", "PR", "商品编码");
 
         private final String code;
         private final String prefix;

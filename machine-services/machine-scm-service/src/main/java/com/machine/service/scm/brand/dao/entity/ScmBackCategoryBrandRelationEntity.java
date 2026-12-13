@@ -1,7 +1,7 @@
 package com.machine.service.scm.brand.dao.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.starter.mybatis.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

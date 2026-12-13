@@ -7,7 +7,7 @@ import com.machine.client.iam.biam.user.IBIamUserClient;
 import com.machine.client.iam.biam.user.dto.output.BIamUserAuthDetailOutputDto;
 import com.machine.client.iam.biam.user.dto.BIamUserDto;
 import com.machine.sdk.base.context.AppContextHolder;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.starter.redis.cache.biam.RedisBIamFunctionPermissionCache;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import com.machine.starter.security.service.model.MachineUserDetails;

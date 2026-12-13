@@ -4,12 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.service.scm.attribute.dao.IScmAttributeGroupAttributeRelationDao;
 import com.machine.service.scm.attribute.dao.mapper.ScmAttributeGroupAttributeRelationMapper;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeGroupAttributeRelationEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -76,6 +78,22 @@ public class ScmAttributeGroupAttributeRelationDaoImpl implements IScmAttributeG
         Wrapper<ScmAttributeGroupAttributeRelationEntity> wrapper = new LambdaQueryWrapper<ScmAttributeGroupAttributeRelationEntity>()
                 .eq(ScmAttributeGroupAttributeRelationEntity::getAttributeId, attributeId);
         return relationMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public List<IdCountDto> countAttributeByGroupIdSet(Collection<String> groupIdSet) {
+        if (CollectionUtil.isEmpty(groupIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countAttributeByGroupIdSet(groupIdSet);
+    }
+
+    @Override
+    public List<IdCountDto> countAttributeByAttributeIdSet(Collection<String> attributeIdSet) {
+        if (CollectionUtil.isEmpty(attributeIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countAttributeByAttributeIdSet(attributeIdSet);
     }
 
     @Override

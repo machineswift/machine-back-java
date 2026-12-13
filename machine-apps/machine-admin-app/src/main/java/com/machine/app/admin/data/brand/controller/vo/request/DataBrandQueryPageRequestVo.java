@@ -1,6 +1,6 @@
 package com.machine.app.admin.data.brand.controller.vo.request;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.request.PageRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -14,9 +14,6 @@ import java.util.Set;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class DataBrandQueryPageRequestVo extends PageRequest {
-
-    @Schema(description = "父品牌ID")
-    private String parentId;
 
     @Schema(description = "编码")
     private String code;

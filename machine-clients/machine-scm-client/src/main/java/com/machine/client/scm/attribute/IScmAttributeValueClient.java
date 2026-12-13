@@ -1,8 +1,12 @@
 package com.machine.client.scm.attribute;
 
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueBatchAddBackCategoryInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueBatchRemoveBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueCreateInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueQueryInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueQueryLeafBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateCodeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateStatusInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeValueDetailOutputDto;
@@ -36,12 +40,22 @@ public interface IScmAttributeValueClient {
     @PostMapping("update_code")
     int updateCode(@RequestBody @Valid ScmAttributeValueUpdateCodeInputDto inputDto);
 
+    @PostMapping("update_back_category")
+    int updateBackCategory(@RequestBody @Valid ScmAttributeValueUpdateBackCategoryInputDto inputDto);
+
+    @PostMapping("batch_add_back_category")
+    int batchAddBackCategory(@RequestBody @Valid ScmAttributeValueBatchAddBackCategoryInputDto inputDto);
+
+    @PostMapping("batch_remove_back_category")
+    int batchRemoveBackCategory(@RequestBody @Valid ScmAttributeValueBatchRemoveBackCategoryInputDto inputDto);
+
     @PostMapping("detail")
     ScmAttributeValueDetailOutputDto getById(@RequestBody @Valid IdRequest request);
 
-    @PostMapping("list_simple")
-    List<ScmAttributeValueSimpleListOutputDto> listSimple(@RequestBody @Valid ScmAttributeValueQueryInputDto inputDto);
+    @PostMapping("list_by_condition")
+    List<ScmAttributeValueListOutputDto> listByCondition(@RequestBody @Valid ScmAttributeValueQueryInputDto inputDto);
 
-    @PostMapping("list_expand")
-    List<ScmAttributeValueListOutputDto> listExpand(@RequestBody @Valid ScmAttributeValueQueryInputDto inputDto);
+    @PostMapping("list_by_leaf_back_category")
+    List<ScmAttributeValueSimpleListOutputDto> listByLeafBackCategory(
+            @RequestBody @Valid ScmAttributeValueQueryLeafBackCategoryInputDto inputDto);
 }

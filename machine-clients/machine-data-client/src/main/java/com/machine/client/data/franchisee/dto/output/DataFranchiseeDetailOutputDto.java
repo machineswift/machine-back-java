@@ -1,9 +1,9 @@
 package com.machine.client.data.franchisee.dto.output;
 
-import com.machine.sdk.base.envm.DataCertificateTypeEnum;
-import com.machine.sdk.base.envm.data.DataEducationalQualificationEnum;
-import com.machine.sdk.base.envm.data.DataFranchiseeEntityTypeEnum;
-import com.machine.sdk.base.envm.data.DataWorkExperienceTypeEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateTypeEnum;
+import com.machine.sdk.base.envm.data.employee.DataEducationalQualificationEnum;
+import com.machine.sdk.base.envm.data.franchisee.DataFranchiseeEntityTypeEnum;
+import com.machine.sdk.base.envm.data.employee.DataWorkExperienceTypeEnum;
 import com.machine.sdk.base.model.dto.data.certificate.HealthCertificateDto;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;
 import io.swagger.v3.oas.annotations.media.Schema;

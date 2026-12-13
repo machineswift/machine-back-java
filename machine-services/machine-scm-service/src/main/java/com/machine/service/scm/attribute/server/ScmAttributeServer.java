@@ -3,12 +3,14 @@ package com.machine.service.scm.attribute.server;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.attribute.IScmAttributeClient;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeCreateInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryLeafBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateAttributeGroupInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateCodeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeDetailOutputDto;
+import com.machine.client.scm.attribute.dto.output.ScmAttributeLeafBackCategoryOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeListOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
@@ -77,22 +79,26 @@ public class ScmAttributeServer implements IScmAttributeClient {
     @Override
     @PostMapping("detail")
     public ScmAttributeDetailOutputDto getById(@RequestBody @Validated IdRequest request) {
-        log.info("获取属性详情，id={}", request.getId());
         return attributeService.getById(request);
     }
 
     @Override
     @PostMapping("list_all")
     public List<ScmAttributeListOutputDto> listAll() {
-        log.info("获取所有属性列表");
         return attributeService.listAll();
     }
 
     @Override
     @PostMapping("list_by_id_set")
     public List<ScmAttributeListOutputDto> listByIdSet(@RequestBody @Validated IdSetRequest request) {
-        log.info("根据ID集合获取属性列表，request={}", JSONUtil.toJsonStr(request));
         return attributeService.listByIdSet(request);
+    }
+
+    @Override
+    @PostMapping("list_by_leaf_back_category")
+    public List<ScmAttributeLeafBackCategoryOutputDto> listByLeafBackCategory(
+            @RequestBody @Validated ScmAttributeQueryLeafBackCategoryInputDto inputDto) {
+        return attributeService.listByLeafBackCategory(inputDto);
     }
 
     @Override
@@ -100,4 +106,5 @@ public class ScmAttributeServer implements IScmAttributeClient {
     public PageResponse<ScmAttributeListOutputDto> selectPage(@RequestBody @Validated ScmAttributeQueryPageInputDto inputDto) {
         return attributeService.selectPage(inputDto);
     }
+
 }

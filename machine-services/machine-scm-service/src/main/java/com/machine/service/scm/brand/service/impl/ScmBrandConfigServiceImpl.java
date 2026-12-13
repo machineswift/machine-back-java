@@ -12,18 +12,23 @@ import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateBackCategoryIn
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateStatusInputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigDetailOutputDto;
+import com.machine.client.scm.brand.dto.output.ScmBrandConfigIndexDocOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.scm.ScmBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.service.scm.brand.dao.IScmBackCategoryBrandRelationDao;
 import com.machine.service.scm.brand.dao.IScmBrandConfigDao;
 import com.machine.service.scm.brand.dao.entity.ScmBackCategoryBrandRelationEntity;
 import com.machine.service.scm.brand.dao.entity.ScmBrandConfigEntity;
+import com.machine.service.scm.brand.search.ScmBrandIndexDocAssembler;
 import com.machine.service.scm.brand.service.IScmBrandConfigService;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutputDto;
+import com.machine.service.scm.product.dao.IScmSpuDao;
+import com.machine.service.scm.series.dao.IScmSeriesDao;
 import com.machine.starter.redis.cache.scm.RedisScmBackCategoryCache;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,16 +46,25 @@ import java.util.stream.Collectors;
 public class ScmBrandConfigServiceImpl implements IScmBrandConfigService {
 
     @Autowired
+    private RedisScmBackCategoryCache cacheScmBackCategory;
+
+    @Autowired
     private IScmBrandConfigDao brandConfigDao;
 
     @Autowired
     private IScmBackCategoryBrandRelationDao relationDao;
 
     @Autowired
+    private IScmSeriesDao seriesDao;
+
+    @Autowired
+    private IScmSpuDao spuDao;
+
+    @Autowired
     private IDataBrandClient dataBrandClient;
 
     @Autowired
-    private RedisScmBackCategoryCache cacheScmBackCategory;
+    private ScmBrandIndexDocAssembler indexDocAssembler;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -81,7 +95,14 @@ public class ScmBrandConfigServiceImpl implements IScmBrandConfigService {
         if (relationDao.countByBrandId(entity.getBrandId()) > 0) {
             throw new ScmBusinessException("scm.brandConfig.service.delete.boundBackCategory", "已关联后台分类，不能删除");
         }
-        brandConfigDao.deleteById(request.getId());
+        if (seriesDao.countByBrandId(entity.getBrandId()) > 0) {
+            throw new ScmBusinessException("scm.brandConfig.service.delete.boundSeries", "已关联商品系列，不能删除");
+        }
+        if (spuDao.countByBrandId(entity.getBrandId()) > 0) {
+            throw new ScmBusinessException("scm.brandConfig.service.delete.boundSpu", "已关联SPU，不能删除");
+        }
+        // 删除后由 DAO 发布变更信号；消费端回查发现配置不存在时会清除 SCM 段
+        brandConfigDao.deleteByBrandId(entity.getBrandId());
     }
 
     @Override
@@ -186,13 +207,15 @@ public class ScmBrandConfigServiceImpl implements IScmBrandConfigService {
     public PageResponse<ScmBrandConfigListOutputDto> selectPage(ScmBrandConfigQueryPageInputDto inputDto) {
         Set<String> backCategoryIdIn = null;
         if (CollectionUtil.isNotEmpty(inputDto.getBackCategoryIdSet())) {
-            backCategoryIdIn = new HashSet<>();
-            for (String backCategoryId : inputDto.getBackCategoryIdSet()) {
-                backCategoryIdIn.addAll(cacheScmBackCategory.recursionSubId(backCategoryId));
-            }
-            if (backCategoryIdIn.isEmpty()) {
+            Set<String> backCategoryIdInSet = new HashSet<>(
+                    cacheScmBackCategory.recursionSubIdSet(inputDto.getBackCategoryIdSet()));
+            // 品牌可关联分类树的任意层级：关联父级时，选中其子孙分类也应命中
+            backCategoryIdInSet.addAll(
+                    cacheScmBackCategory.recursionParentIdSet(inputDto.getBackCategoryIdSet()));
+            if (backCategoryIdInSet.isEmpty()) {
                 return new PageResponse<>(inputDto.getCurrent(), inputDto.getSize(), 0L);
             }
+            backCategoryIdIn = backCategoryIdInSet;
         }
 
         IPage<ScmBrandConfigEntity> page = brandConfigDao.selectPage(inputDto, backCategoryIdIn);
@@ -203,6 +226,40 @@ public class ScmBrandConfigServiceImpl implements IScmBrandConfigService {
                 .map(entity -> JSONUtil.toBean(JSONUtil.toJsonStr(entity), ScmBrandConfigListOutputDto.class))
                 .collect(Collectors.toList());
         return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal(), records);
+    }
+
+    @Override
+    public List<ScmBrandConfigListOutputDto> listByBrandIdSet(IdSetRequest request) {
+        List<ScmBrandConfigEntity> entityList = brandConfigDao.listByBrandIdSet(request.getIdSet());
+        if (CollectionUtil.isEmpty(entityList)) {
+            return List.of();
+        }
+        return entityList.stream()
+                .map(entity -> JSONUtil.toBean(JSONUtil.toJsonStr(entity), ScmBrandConfigListOutputDto.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Map<String, ScmBrandConfigIndexDocOutputDto> mapIndexDocByIdSet(IdSetRequest request) {
+        List<ScmBrandConfigEntity> entityList = brandConfigDao.listByBrandIdSet(request.getIdSet());
+        if (CollectionUtil.isEmpty(entityList)) {
+            return Map.of();
+        }
+
+        Set<String> brandIdSet = entityList.stream()
+                .map(ScmBrandConfigEntity::getBrandId)
+                .collect(Collectors.toSet());
+        Map<String, List<ScmBackCategoryBrandRelationEntity>> relationMap =
+                relationDao.listByBrandIdSet(brandIdSet).stream()
+                        .collect(Collectors.groupingBy(ScmBackCategoryBrandRelationEntity::getBrandId));
+
+        Map<String, ScmBrandConfigIndexDocOutputDto> result = new LinkedHashMap<>();
+        for (ScmBrandConfigEntity entity : entityList) {
+            List<ScmBackCategoryBrandRelationEntity> relations =
+                    relationMap.getOrDefault(entity.getBrandId(), List.of());
+            result.put(entity.getBrandId(), indexDocAssembler.assemble(entity, relations));
+        }
+        return result;
     }
 
 }

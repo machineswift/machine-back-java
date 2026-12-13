@@ -12,7 +12,7 @@ import com.machine.client.data.leaf.IDataLeaf4DataCodeClient;
 import com.machine.client.data.shop.dto.input.*;
 import com.machine.client.data.shop.dto.output.*;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
-import com.machine.sdk.base.envm.data.DataCertificateStatusEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateStatusEnum;
 import com.machine.sdk.base.envm.data.shop.DataShopBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.shop.DataShopOperationStatusEnum;
 import com.machine.sdk.base.envm.data.shop.DataShopPhysicalStatusEnum;

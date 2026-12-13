@@ -2,4 +2,26 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.machine.service.scm.category.dao.mapper.ScmBackCategoryFrontRelationMapper">
 
+    <!-- 按前台分类统计关联的后台分类数量 -->
+    <select id="countBackCategoryByFrontCategoryIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        SELECT r.front_category_id AS id, count(0) AS count
+        FROM t_scm_back_category_front_relation r
+        WHERE r.front_category_id IN
+        <foreach item="item" collection="frontCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY r.front_category_id
+    </select>
+
+    <!-- 按后台分类统计关联的前台分类数量 -->
+    <select id="countFrontCategoryByBackCategoryIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        SELECT r.back_category_id AS id, count(0) AS count
+        FROM t_scm_back_category_front_relation r
+        WHERE r.back_category_id IN
+        <foreach item="item" collection="backCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY r.back_category_id
+    </select>
+
 </mapper>

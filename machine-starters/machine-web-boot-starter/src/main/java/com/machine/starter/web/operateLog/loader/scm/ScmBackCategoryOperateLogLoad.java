@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -123,14 +122,15 @@ public class ScmBackCategoryOperateLogLoad extends AbstractModuleOperateLogLoad 
                 .map(ScmBackCategoryAttributeRelationDetailOutputDto::getAttributeId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<String, ScmAttributeListOutputDto> attributeMap = attributeClient.listByIdSet(new IdSetRequest(attributeIdSet))
-                .stream()
-                .collect(Collectors.toMap(ScmAttributeListOutputDto::getId, Function.identity(), (a, b) -> a));
+        Map<String, ScmAttributeListOutputDto> attributeMap = attributeIdSet.isEmpty()
+                ? Map.of()
+                : ScmSnapshotSupport.indexById(
+                        attributeClient.listByIdSet(new IdSetRequest(attributeIdSet)), ScmAttributeListOutputDto::getId);
 
-        List<AttributeItem> itemList = new ArrayList<>(relationList.size());
+        List<ScmAttributeSnapshotItem> itemList = new ArrayList<>(relationList.size());
         for (ScmBackCategoryAttributeRelationDetailOutputDto relation : relationList) {
             ScmAttributeListOutputDto attribute = attributeMap.get(relation.getAttributeId());
-            AttributeItem item = new AttributeItem();
+            ScmAttributeSnapshotItem item = new ScmAttributeSnapshotItem();
             item.setAttributeId(relation.getAttributeId());
             item.setAttributeCode(null == attribute ? null : attribute.getCode());
             item.setAttributeName(null == attribute ? null : attribute.getName());
@@ -156,26 +156,6 @@ public class ScmBackCategoryOperateLogLoad extends AbstractModuleOperateLogLoad 
     @Data
     public static class AttributeSnapshot {
 
-        private List<AttributeItem> attributeList;
-    }
-
-    @Data
-    public static class AttributeItem {
-
-        private String attributeId;
-
-        private String attributeCode;
-
-        private String attributeName;
-
-        private Boolean requiredFlag;
-
-        private Boolean displayFlag;
-
-        private Boolean searchableFlag;
-
-        private Long sort;
-
-        private String features;
+        private List<ScmAttributeSnapshotItem> attributeList;
     }
 }

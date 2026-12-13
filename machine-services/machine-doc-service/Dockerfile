@@ -30,13 +30,16 @@ RUN mkdir -p /opt/skywalking-agent /app
 
 COPY ./skywalking-agent /opt/skywalking-agent
 
+# 工作目录
 WORKDIR /app
-COPY ./target/machine-doc-service.jar ./machine-doc-service.jar
+
+ADD target/machine-tpp-service.jar .
 
 EXPOSE 8080
 
-ENV SKY_AGENT=""
-ENV JAVA_OPTS=""
-ENV PARAMS=""
+# JVM 参数
+ENV SKY_AGENT="" \
+    JAVA_OPTS="" \
+    PARAMS=""
 
-ENTRYPOINT ["sh", "-c", "java ${SKY_AGENT} ${JAVA_OPTS} -jar /app/machine-doc-service.jar ${PARAMS}"]
+ENTRYPOINT ["sh","-c","exec java ${JAVA_OPTS} ${SKY_AGENT} -jar machine-doc-service.jar ${PARAMS}"]

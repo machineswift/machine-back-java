@@ -6,7 +6,7 @@ import cn.hutool.json.JSONUtil;
 import com.machine.client.data.tag.IDataTagCategoryClient;
 import com.machine.client.data.tag.dto.output.DataTagCategorySimpleOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryTreeSimpleOutputDto;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.sdk.base.tool.Tuples;
 import com.machine.starter.redis.command.CustomerRedisCommands;
@@ -28,10 +28,10 @@ public class RedisDataTagCategoryCache {
     /**
      * 各画像主体类型的本地缓存（版本号 + 树数据）
      */
-    private final Map<ProfileSubjectTypeEnum, TagCategoryLocalCache> typeTreeCacheMap = new EnumMap<>(
-            ProfileSubjectTypeEnum.class);
+    private final Map<DataTagSubjectTypeEnum, TagCategoryLocalCache> typeTreeCacheMap = new EnumMap<>(
+            DataTagSubjectTypeEnum.class);
     {
-        for (ProfileSubjectTypeEnum type : ProfileSubjectTypeEnum.values()) {
+        for (DataTagSubjectTypeEnum type : DataTagSubjectTypeEnum.values()) {
             typeTreeCacheMap.put(type, new TagCategoryLocalCache());
         }
     }
@@ -42,7 +42,7 @@ public class RedisDataTagCategoryCache {
     @Autowired
     private IDataTagCategoryClient tagCategoryClient;
 
-    public Set<String> recursionSubId(ProfileSubjectTypeEnum type) {
+    public Set<String> recursionSubId(DataTagSubjectTypeEnum type) {
         // 查询智能标签分类树
         DataTagCategoryTreeSimpleOutputDto treeOutputDto = treeAllSimple(type);
 
@@ -51,7 +51,7 @@ public class RedisDataTagCategoryCache {
         return outputDtoList.stream().map(DataTagCategoryTreeSimpleOutputDto::getId).collect(Collectors.toSet());
     }
 
-    public Set<String> recursionSubId(ProfileSubjectTypeEnum type,
+    public Set<String> recursionSubId(DataTagSubjectTypeEnum type,
                                       String tagCategoryId) {
         // 查询智能标签分类树
         DataTagCategoryTreeSimpleOutputDto treeOutputDto = treeAllSimple(type);
@@ -67,7 +67,7 @@ public class RedisDataTagCategoryCache {
         return outputDtoList.stream().map(DataTagCategoryTreeSimpleOutputDto::getId).collect(Collectors.toSet());
     }
 
-    public Set<String> recursionListSubIds(ProfileSubjectTypeEnum type,
+    public Set<String> recursionListSubIds(DataTagSubjectTypeEnum type,
             Set<String> tagCategoryIdSet) {
 
         List<DataTagCategoryTreeSimpleOutputDto> treeOutputDtoList = new ArrayList<>();
@@ -89,7 +89,7 @@ public class RedisDataTagCategoryCache {
     public Set<String> recursionListSubIds(Set<String> tagCategoryIdSet) {
         // 获取所有节点
         List<DataTagCategoryTreeSimpleOutputDto> treeOutputDtoList = new ArrayList<>();
-        for (ProfileSubjectTypeEnum type : ProfileSubjectTypeEnum.values()) {
+        for (DataTagSubjectTypeEnum type : DataTagSubjectTypeEnum.values()) {
             // 获取Tree
             DataTagCategoryTreeSimpleOutputDto treeOutputDto = treeAllSimple(type);
             for (String id : tagCategoryIdSet) {
@@ -113,7 +113,7 @@ public class RedisDataTagCategoryCache {
         return idSet;
     }
 
-    public DataTagCategoryTreeSimpleOutputDto treeAllSimple(ProfileSubjectTypeEnum type) {
+    public DataTagCategoryTreeSimpleOutputDto treeAllSimple(DataTagSubjectTypeEnum type) {
         String typeName = type.getName();
         String keyCode = customerRedisCommands.get(DATA_TAG_CATEGORY_TREE_KEY + typeName);
 
@@ -193,7 +193,7 @@ public class RedisDataTagCategoryCache {
 
     public Map<String, DataTagCategorySimpleOutputDto> mapByIdSet(Set<String> tagCategoryIdSet) {
         Map<String, DataTagCategorySimpleOutputDto> outputDtoMap = new HashMap<>();
-        for (ProfileSubjectTypeEnum type : ProfileSubjectTypeEnum.values()) {
+        for (DataTagSubjectTypeEnum type : DataTagSubjectTypeEnum.values()) {
             // 获取Tree
             DataTagCategoryTreeSimpleOutputDto treeOutputDto = treeAllSimple(type);
             for (String id : tagCategoryIdSet) {

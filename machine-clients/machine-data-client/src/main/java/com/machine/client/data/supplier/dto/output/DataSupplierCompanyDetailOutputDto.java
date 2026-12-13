@@ -2,8 +2,8 @@ package com.machine.client.data.supplier.dto.output;
 
 import com.machine.client.data.supplier.dto.DataSupplierCompanyContractInformationDto;
 import com.machine.client.data.supplier.dto.DataSupplierCompanyFinancialInformationDto;
-import com.machine.sdk.base.envm.StatusEnum;
-import com.machine.sdk.base.envm.data.DataSupplierBusinessCategoryEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
+import com.machine.sdk.base.envm.data.supplier.DataSupplierBusinessCategoryEnum;
 import com.machine.sdk.base.model.dto.base.AddressInfoDto;
 import lombok.Data;
 import lombok.NoArgsConstructor;

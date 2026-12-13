@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.brand.dao.mapper.ScmBackCategoryBrandRelationMapper">
+
+    <!-- 查询关联了指定后台分类集合的品牌ID（去重） -->
+    <select id="selectBrandIdSetByBackCategoryIdSet" resultType="java.lang.String">
+        SELECT DISTINCT r.brand_id
+        FROM t_scm_back_category_brand_relation r
+        WHERE r.back_category_id IN
+        <foreach item="item" collection="backCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <!-- 按品牌统计关联的后台分类数量 -->
+    <select id="countBackCategoryByBrandIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        SELECT r.brand_id AS id, count(0) AS count
+        FROM t_scm_back_category_brand_relation r
+        WHERE r.brand_id IN
+        <foreach item="item" collection="brandIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY r.brand_id
+    </select>
+
+    <!-- 按后台分类统计关联的品牌数量 -->
+    <select id="countBrandByBackCategoryIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        SELECT r.back_category_id AS id, count(0) AS count
+        FROM t_scm_back_category_brand_relation r
+        WHERE r.back_category_id IN
+        <foreach item="item" collection="backCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY r.back_category_id
+    </select>
+
+    <!-- 统计指定后台分类集合关联的品牌关系数量 -->
+    <select id="countByBackCategoryIdSet" resultType="java.lang.Long">
+        SELECT count(0)
+        FROM t_scm_back_category_brand_relation r
+        WHERE r.back_category_id IN
+        <foreach item="item" collection="backCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+</mapper>

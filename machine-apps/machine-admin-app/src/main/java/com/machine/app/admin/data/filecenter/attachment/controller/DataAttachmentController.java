@@ -1,6 +1,7 @@
 package com.machine.app.admin.data.filecenter.attachment.controller;
 
 import com.machine.app.admin.data.filecenter.attachment.business.IDataAttachmentBusiness;
+import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentCurrentFileResponseVo;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentUrlResponseVo;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentUrlsResponseVo;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentVersionResponseVo;
@@ -86,6 +87,12 @@ public class DataAttachmentController {
     @PostMapping("version_list")
     public List<DataAttachmentVersionResponseVo> versionList(@RequestBody @Validated IdRequest request) {
         return attachmentBusiness.listVersion(request.getId());
+    }
+
+    @Operation(summary = "当前版本文件(按附件ID集合批量获取，含文件ID与访问地址)")
+    @PostMapping("map_current_file")
+    public Map<String, List<DataAttachmentCurrentFileResponseVo>> mapCurrentFile(@RequestBody @Validated IdSetRequest request) {
+        return attachmentBusiness.mapCurrentFile(request.getIdSet());
     }
 }
 

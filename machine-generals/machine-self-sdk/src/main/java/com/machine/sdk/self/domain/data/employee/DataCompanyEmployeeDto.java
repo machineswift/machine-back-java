@@ -1,6 +1,6 @@
 package com.machine.sdk.self.domain.data.employee;
 
-import com.machine.sdk.base.envm.hrm.HrmEmployeeStatusEnum;
+import com.machine.sdk.base.envm.hrm.employee.HrmEmployeeStatusEnum;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

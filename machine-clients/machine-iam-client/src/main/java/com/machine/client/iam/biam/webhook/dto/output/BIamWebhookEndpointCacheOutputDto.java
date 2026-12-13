@@ -1,6 +1,6 @@
 package com.machine.client.iam.biam.webhook.dto.output;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.webhook.BIamWebhookSubscriptionActionEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

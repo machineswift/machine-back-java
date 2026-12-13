@@ -28,7 +28,7 @@ public interface IDataBrandBusiness {
 
     PageResponse<DataBrandExpandListResponseVo> childrenExpand(DataBrandQueryChildrenRequestVo request);
 
-    PageResponse<DataBrandSimpleListResponseVo> pageSimple(DataBrandQuerySimplePageRequestVo request);
+    PageResponse<DataBrandSimpleListResponseVo> pageSimple(DataBrandQueryPageRequestVo request);
 
     PageResponse<DataBrandExpandListResponseVo> pageExpand(DataBrandQueryPageRequestVo request);
 }

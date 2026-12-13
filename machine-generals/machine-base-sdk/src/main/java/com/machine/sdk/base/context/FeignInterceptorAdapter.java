@@ -2,7 +2,7 @@ package com.machine.sdk.base.context;
 
 import cn.hutool.core.util.StrUtil;
 import com.machine.sdk.base.annotation.SkipUserIdCheck;
-import com.machine.sdk.base.envm.ai.AiModelNameTypeEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelNameEnum;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,7 @@ public class FeignInterceptorAdapter implements HandlerInterceptor {
         {
             String model_type = request.getHeader(AI_MODEL_CODE);
             if (StrUtil.isNotBlank(model_type)) {
-                AiModelNameTypeEnum modelType = AiModelNameTypeEnum.valueOf(model_type);
+                AiModelNameEnum modelType = AiModelNameEnum.valueOf(model_type);
                 AppAiContextHolder.getContext().setModelType(modelType);
             }
         }

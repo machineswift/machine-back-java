@@ -3,7 +3,7 @@ package com.machine.starter.ai.filter;
 
 import cn.hutool.core.util.StrUtil;
 import com.machine.sdk.base.context.AppAiContextHolder;
-import com.machine.sdk.base.envm.ai.AiModelNameTypeEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelNameEnum;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
@@ -31,7 +31,7 @@ public class AppAiContextClearFilter extends GenericFilterBean {
             HttpServletRequest httpRequest = (HttpServletRequest) request;
             String model_type = httpRequest.getParameter("model_type");
             if (StrUtil.isNotBlank(model_type)) {
-                AiModelNameTypeEnum modelType = AiModelNameTypeEnum.valueOf(model_type);
+                AiModelNameEnum modelType = AiModelNameEnum.valueOf(model_type);
                 AppAiContextHolder.getContext().setModelType(modelType);
 
             }

@@ -3,7 +3,7 @@ package com.machine.service.iam.biam.role.dao;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.iam.biam.role.dto.input.BIamRoleListSubInputDto;
 import com.machine.client.iam.biam.role.dto.input.BIamRoleQueryPageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.service.iam.biam.role.dao.mapper.entity.BIamRoleEntity;
 
 import java.util.List;

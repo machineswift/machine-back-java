@@ -3,6 +3,7 @@ package com.machine.service.data.filecenter.attachment.server;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.data.filecenter.attachment.IDataAttachmentClient;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentCreateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentUkRequest;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentDetailOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentWithCurrentFileInfoOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
@@ -39,6 +40,12 @@ public class DataAttachmentServer implements IDataAttachmentClient {
     @PostMapping("get_by_id")
     public DataAttachmentDetailOutputDto getById(@RequestBody @Validated IdRequest request) {
         return attachmentService.getById(request);
+    }
+
+    @Override
+    @PostMapping("detail_by_uk")
+    public DataAttachmentDetailOutputDto detailByUk(@RequestBody @Validated DataAttachmentUkRequest request) {
+        return attachmentService.detailByUk(request);
     }
 
     @Override

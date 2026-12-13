@@ -35,7 +35,12 @@ public class ObsAttachmentPathBuilder {
                  DATA_BRAND,
                  DATA_SHOP,
                  DATA_AREA,
-                 DATA_TAG -> module = ModuleEnum.DATA;
+                 DATA_TAG,
+                 DATA_MERCHANT -> module = ModuleEnum.DATA;
+
+            case SCM_SPU,
+                 SCM_PRODUCT,
+                 SCM_SKU -> module = ModuleEnum.SCM;
 
             default -> throw new DataBusinessException("data.attachment.business.upload.wrongEntityModule",
                     "上传附件没找到所属的模块");

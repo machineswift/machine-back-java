@@ -1,14 +1,17 @@
 package com.machine.client.data.brand;
 
 import com.machine.client.data.brand.dto.input.DataBrandCreateInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandIndexDocQueryInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandQueryChildrenInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandQueryPageInputDto;
-import com.machine.client.data.brand.dto.input.DataBrandQuerySimplePageInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateLogoAttachmentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateCategoryInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateParentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateStatusInputDto;
 import com.machine.client.data.brand.dto.output.DataBrandDetailOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocPageOutputDto;
 import com.machine.client.data.brand.dto.output.DataBrandListOutputDto;
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
 import com.machine.sdk.base.model.request.IdRequest;
@@ -64,14 +67,17 @@ public interface IDataBrandClient {
     @PostMapping("map_by_idSet")
     Map<String, DataBrandDetailOutputDto> mapByIdSet(@RequestBody @Validated IdSetRequest request);
 
+    @PostMapping("get_index_doc")
+    DataBrandIndexDocOutputDto getIndexDoc(@RequestBody @Validated IdRequest request);
+
+    @PostMapping("list_index_doc_page")
+    DataBrandIndexDocPageOutputDto listIndexDocPage(@RequestBody @Validated DataBrandIndexDocQueryInputDto inputDto);
+
     @PostMapping("page")
     PageResponse<DataBrandListOutputDto> page(@RequestBody @Validated DataBrandQueryPageInputDto inputDto);
 
     @PostMapping("children_page")
-    PageResponse<DataBrandListOutputDto> childrenPage(@RequestBody @Validated DataBrandQueryPageInputDto inputDto);
-
-    @PostMapping("simple_page")
-    PageResponse<DataBrandListOutputDto> simplePage(@RequestBody @Validated DataBrandQuerySimplePageInputDto inputDto);
+    PageResponse<DataBrandListOutputDto> childrenPage(@RequestBody @Validated DataBrandQueryChildrenInputDto inputDto);
 
 }
 

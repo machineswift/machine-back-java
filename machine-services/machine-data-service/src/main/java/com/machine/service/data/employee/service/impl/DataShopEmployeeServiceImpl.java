@@ -8,7 +8,7 @@ import com.machine.client.data.employee.dto.output.OpenapiShopEmployeeIdentityCa
 import com.machine.client.data.employee.dto.output.DataShopEmployeeDetailOutputDto;
 import com.machine.client.data.employee.dto.output.DataShopEmployeeListOutputDto;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
-import com.machine.sdk.base.envm.data.DataCertificateStatusEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateStatusEnum;
 import com.machine.sdk.base.model.dto.data.certificate.HealthCertificateDto;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;
 import com.machine.sdk.base.model.request.IdRequest;

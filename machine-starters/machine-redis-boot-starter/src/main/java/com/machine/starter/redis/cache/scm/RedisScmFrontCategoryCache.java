@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.category.IScmFrontCategoryClient;
 import com.machine.client.scm.category.dto.output.ScmFrontCategoryTreeOutputDto;
-import com.machine.sdk.base.model.tree.TreeNode;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.sdk.base.tool.Tuples;
 import com.machine.starter.redis.command.CustomerRedisCommands;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.FrontCategory.SCM_FRONT_CATEGORY_TREE_DATA;
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.FrontCategory.SCM_FRONT_CATEGORY_TREE_KEY;
@@ -44,13 +42,32 @@ public class RedisScmFrontCategoryCache {
     }
 
     public Set<String> recursionSubId(String id) {
-        ScmFrontCategoryTreeOutputDto treeOutputDto = treeSimple();
-        ScmFrontCategoryTreeOutputDto targetNode = TreeUtil.findNode(treeOutputDto, id);
-        if (null == targetNode) {
+        if (StrUtil.isBlank(id)) {
             return Set.of();
         }
+        return recursionSubIdSet(List.of(id));
+    }
 
-        return TreeUtil.collectAllNodes(targetNode).stream().map(TreeNode::getId).collect(Collectors.toSet());
+    public Set<String> recursionSubIdSet(Collection<String> idSet) {
+        if (CollectionUtil.isEmpty(idSet)) {
+            return Set.of();
+        }
+        ScmFrontCategoryTreeOutputDto treeOutputDto = treeSimple();
+        if (null == treeOutputDto) {
+            return Set.of();
+        }
+        Set<String> resultIdSet = new HashSet<>();
+        for (String id : idSet) {
+            if (StrUtil.isBlank(id)) {
+                continue;
+            }
+            ScmFrontCategoryTreeOutputDto targetNode = TreeUtil.findNode(treeOutputDto, id);
+            if (null == targetNode) {
+                continue;
+            }
+            TreeUtil.collectAllNodes(targetNode).forEach(node -> resultIdSet.add(node.getId()));
+        }
+        return resultIdSet;
     }
 
     public List<ScmFrontCategoryTreeOutputDto> recursionSub(String id) {

@@ -87,8 +87,6 @@ public class ScmFrontCategoryServiceImpl implements IScmFrontCategoryService {
             throw new ScmBusinessException("scm.frontCategory.service.create.nameAlreadyExists", "名称已经存在");
         }
 
-        // 新增只建节点、不关联后台分类（关联统一在编辑里做）；
-        // 但父节点一旦新增子节点就不再是叶子节点，所以父节点已关联后台分类时不允许新增
         if (existsBackCategoryRelation(inputDto.getParentId())) {
             throw new ScmBusinessException("scm.frontCategory.service.create.parentHasBackCategory",
                     "父节点已关联后台分类，不能再新增子分类");
@@ -219,7 +217,7 @@ public class ScmFrontCategoryServiceImpl implements IScmFrontCategoryService {
                         "后台分类不存在");
             }
 
-            checkBackCategoryLeaf(backCategoryIdSet, "scm.frontCategory.service.updateBackCategory.backCategoryNotLeaf");
+            checkBackCategoryLeaf(backCategoryIdSet);
         }
 
         // 全量替换
@@ -314,8 +312,7 @@ public class ScmFrontCategoryServiceImpl implements IScmFrontCategoryService {
     /**
      * 校验待关联的后台分类是否均为叶子节点（前台分类只能关联后台分类的叶子节点）
      */
-    private void checkBackCategoryLeaf(Set<String> backCategoryIdSet,
-                                       String errorCode) {
+    private void checkBackCategoryLeaf(Set<String> backCategoryIdSet) {
         if (CollectionUtil.isEmpty(backCategoryIdSet)) {
             return;
         }
@@ -334,7 +331,7 @@ public class ScmFrontCategoryServiceImpl implements IScmFrontCategoryService {
         }
 
         if (CollectionUtil.isNotEmpty(notLeafNodeList)) {
-            throw new ScmBusinessException(errorCode,
+            throw new ScmBusinessException("scm.frontCategory.service.updateBackCategory.backCategoryNotLeaf",
                     "只能关联后台分类的叶子节点，非叶子节点：" + String.join("、", notLeafNodeList));
         }
     }

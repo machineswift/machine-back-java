@@ -25,7 +25,11 @@ import org.dromara.x.file.storage.core.FileInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,25 +64,13 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String create(DataAttachmentVersionCreateInputDto inputDto) {
-        List<DataFileTempCreateDto> fileTempList = inputDto.getFileTempList();
-
-        // 校验参数
-        Set<String> fileTempIdSet = fileTempList.stream()
-                .map(DataFileTempCreateDto::getFileId).collect(Collectors.toSet());
-        List<DataFileTempEntity> fileTempEntityList = dataFileTempDao.selectByIds(fileTempIdSet);
-        if (fileTempIdSet.size() != fileTempEntityList.size()) {
-            throw new DataBusinessException("data.attachmentVersion.service.create.fileTempNotExists", "临时文件不存在");
-        }
-        Map<String, DataFileTempEntity> fileTempEntityMap = fileTempEntityList.stream()
-                .collect(Collectors.toMap(
-                        DataFileTempEntity::getId,
-                        Function.identity()
-                ));
-
         DataAttachmentEntity attachmentEntity = attachmentDao.getById(inputDto.getAttachmentId());
         if (attachmentEntity == null) {
             throw new DataBusinessException("data.attachmentVersion.service.create.attachmentNotExists", "附件不存在");
         }
+
+        List<DataFileTempCreateDto> fileItemList = inputDto.getFileTempList();
+        ResolvedFiles resolvedFiles = claimFiles(fileItemList);
 
         // 新增附件版本管理表数据
         DataAttachmentVersionEntity versionEntity = new DataAttachmentVersionEntity();
@@ -92,7 +84,6 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
         versionEntity.setChangeType(DataAttachmentChangeTypeEnum.CREATE);
         versionEntity.setChangeDesc(inputDto.getChangeDesc());
         versionEntity.setChangeTime(System.currentTimeMillis());
-        versionEntity.setChangeDesc(inputDto.getChangeDesc());
         String attachmentVersionId = attachmentVersionDao.insert(versionEntity);
 
         // 新增附件版本文件明细表数据
@@ -100,48 +91,15 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
         String entityId = versionEntity.getEntityId();
         String attachmentGroup = versionEntity.getAttachmentGroup();
         Integer versionNo = versionEntity.getVersionNo();
-        String obsPath = new ObsAttachmentPathBuilder().forAttachment(entityEnum, entityId, attachmentGroup, versionNo);
 
-        for (DataFileTempCreateDto tempFileItem : fileTempList) {
-            DataFileTempEntity fileTempEntity = fileTempEntityMap.get(tempFileItem.getFileId());
+        // 临时文件需要构建上传路径
+        String obsPath = resolvedFiles.tempFileMap().isEmpty()
+                ? null
+                : new ObsAttachmentPathBuilder().forAttachment(entityEnum, entityId, attachmentGroup, versionNo);
 
-            DataFileTypeEnum fileType = fileTempEntity.getFileType();
-            FileInfo fileTempInfo = JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class);
-
-            // 上传文件（需要 SHA-256 哈希）
-            FileInfo fileInfo;
-            if (DataFileTypeEnum.IMAGE == fileType) {
-                fileInfo = obsFileService.uploadImageWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
-            } else {
-                fileInfo = obsFileService.uploadWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
-            }
-
-            // 新增文件数据
-            DataFileEntity fileEntity = new DataFileEntity();
-            fileEntity.setFileType(fileType);
-            fileEntity.setOriginalName(fileTempEntity.getOriginalName());
-            fileEntity.setStorageName(fileInfo.getFilename());
-            fileEntity.setStoragePath(fileInfo.getPath());
-            fileEntity.setHashSha256(fileInfo.getHashInfo() != null ? fileInfo.getHashInfo().getSha256() : null);
-            fileInfo.setHashInfo(null);
-            fileEntity.setFileInfo(JSONUtil.toJsonStr(fileInfo));
-            fileEntity.setSize(fileInfo.getSize());
-            String fileId = fileDao.insert(fileEntity);
-
-            // 新增附件版本文件明细数据
-            DataAttachmentVersionFileEntity versionFileEntity = new DataAttachmentVersionFileEntity();
-            versionFileEntity.setAttachmentVersionId(attachmentVersionId);
-            versionFileEntity.setFileId(fileId);
-            versionFileEntity.setSort(tempFileItem.getSort());
-            versionFileEntity.setFeatures(tempFileItem.getFeatures());
-            attachmentVersionFileDao.insert(versionFileEntity);
-        }
-
-        // 删除临时文件
-        for (DataFileTempEntity fileTempEntity : fileTempEntityList) {
-            FileInfo fileTempInfo = JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class);
-            obsFileService.delete(fileTempInfo);
-            dataFileTempDao.deleteById(fileTempEntity.getId());
+        for (DataFileTempCreateDto fileItem : fileItemList) {
+            String fileId = resolveFileId(fileItem.getFileId(), resolvedFiles, obsPath);
+            insertVersionFile(attachmentVersionId, fileId, fileItem.getSort(), fileItem.getFeatures());
         }
 
         return attachmentVersionId;
@@ -195,25 +153,14 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
         moduleEntityValidatorRegistry.validateAttachmentGroup(entityEnum, attachmentGroup);
         moduleEntityValidatorRegistry.validateEntityId(entityEnum, entityId);
 
-        // 校验临时文件参数
-        List<DataFileTempCreateDto> fileTempList = inputDto.getFileTempList();
-        Set<String> fileTempIdSet = fileTempList.stream()
-                .map(DataFileTempCreateDto::getFileId).collect(Collectors.toSet());
-        List<DataFileTempEntity> fileTempEntityList = dataFileTempDao.selectByIds(fileTempIdSet);
-        if (fileTempIdSet.size() != fileTempEntityList.size()) {
-            throw new DataBusinessException("data.attachmentVersion.service.update.fileTempNotExists", "临时文件不存在");
-        }
-        Map<String, DataFileTempEntity> fileTempEntityMap = fileTempEntityList.stream()
-                .collect(Collectors.toMap(
-                        DataFileTempEntity::getId,
-                        Function.identity()
-                ));
-
         // 校验附件是否存在
         DataAttachmentEntity attachmentEntity = attachmentDao.getByUk(entityEnum, entityId, attachmentGroup);
         if (attachmentEntity == null) {
             throw new DataBusinessException("data.attachmentVersion.service.update.attachmentNotExists", "附件不存在");
         }
+
+        List<DataFileTempCreateDto> fileItemList = inputDto.getFileTempList();
+        ResolvedFiles resolvedFiles = claimFiles(fileItemList);
 
         // 获取当前生效版本，将其标记为历史版本
         DataAttachmentVersionEntity currentVersionEntity = attachmentVersionDao.getCurrentVersion(attachmentEntity.getId());
@@ -244,49 +191,14 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
         updateAttachmentEntity.setMaxVersionNo(newVersionNo);
         attachmentDao.update(updateAttachmentEntity);
 
-        // 上传文件并创建版本文件明细
-        String obsPath = new ObsAttachmentPathBuilder().forAttachment(entityEnum, entityId, attachmentGroup, newVersionNo);
+        // 上传文件并创建版本文件明细（仅存在临时文件时才需要构建上传路径）
+        String obsPath = resolvedFiles.tempFileMap().isEmpty()
+                ? null
+                : new ObsAttachmentPathBuilder().forAttachment(entityEnum, entityId, attachmentGroup, newVersionNo);
 
-        for (DataFileTempCreateDto tempFileItem : fileTempList) {
-            DataFileTempEntity fileTempEntity = fileTempEntityMap.get(tempFileItem.getFileId());
-
-            DataFileTypeEnum fileType = fileTempEntity.getFileType();
-            FileInfo fileTempInfo = JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class);
-
-            // 上传到永久存储（需要 SHA-256 哈希）
-            FileInfo fileInfo;
-            if (DataFileTypeEnum.IMAGE == fileType) {
-                fileInfo = obsFileService.uploadImageWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
-            } else {
-                fileInfo = obsFileService.uploadWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
-            }
-
-            // 新增文件主表记录
-            DataFileEntity fileEntity = new DataFileEntity();
-            fileEntity.setFileType(fileType);
-            fileEntity.setOriginalName(fileTempEntity.getOriginalName());
-            fileEntity.setStorageName(fileInfo.getFilename());
-            fileEntity.setStoragePath(fileInfo.getPath());
-            fileEntity.setHashSha256(fileInfo.getHashInfo() != null ? fileInfo.getHashInfo().getSha256() : null);
-            fileInfo.setHashInfo(null);
-            fileEntity.setFileInfo(JSONUtil.toJsonStr(fileInfo));
-            fileEntity.setSize(fileInfo.getSize());
-            String fileId = fileDao.insert(fileEntity);
-
-            // 新增附件版本文件明细
-            DataAttachmentVersionFileEntity versionFileEntity = new DataAttachmentVersionFileEntity();
-            versionFileEntity.setAttachmentVersionId(attachmentVersionId);
-            versionFileEntity.setFileId(fileId);
-            versionFileEntity.setSort(tempFileItem.getSort());
-            versionFileEntity.setFeatures(tempFileItem.getFeatures());
-            attachmentVersionFileDao.insert(versionFileEntity);
-        }
-
-        // 删除临时文件
-        for (DataFileTempEntity fileTempEntity : fileTempEntityList) {
-            FileInfo fileTempInfo = JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class);
-            obsFileService.delete(fileTempInfo);
-            dataFileTempDao.deleteById(fileTempEntity.getId());
+        for (DataFileTempCreateDto fileItem : fileItemList) {
+            String fileId = resolveFileId(fileItem.getFileId(), resolvedFiles, obsPath);
+            insertVersionFile(attachmentVersionId, fileId, fileItem.getSort(), fileItem.getFeatures());
         }
     }
 
@@ -383,6 +295,140 @@ public class DataAttachmentVersionServiceImpl implements IDataAttachmentVersionS
         }
 
         return JSONUtil.toList(JSONUtil.toJsonStr(versionEntityList), DataAttachmentVersionDetailOutputDto.class);
+    }
+
+    /**
+     * 解析并抢占提交的文件ID。
+     * <p>
+     * 文件ID可能是临时文件（已上传但未关联业务），也可能是已持久化的文件（如素材中心文件）。
+     * 临时文件在解析阶段即删除记录完成消费，并发重复提交时只有一个请求能抢占成功；
+     * 对应的 OBS 对象延迟到事务提交后再删除，事务回滚时临时记录随回滚恢复、对象不会丢。
+     */
+    private ResolvedFiles claimFiles(List<DataFileTempCreateDto> fileItemList) {
+        if (CollectionUtil.isEmpty(fileItemList)) {
+            throw new DataBusinessException("data.attachmentVersion.service.fileListEmpty", "文件列表不能为空");
+        }
+
+        List<String> fileIdList = fileItemList.stream()
+                .map(DataFileTempCreateDto::getFileId)
+                .toList();
+        Set<String> fileIdSet = new HashSet<>(fileIdList);
+        if (fileIdSet.size() != fileIdList.size()) {
+            throw new DataBusinessException("data.attachmentVersion.service.fileIdDuplicated", "文件ID不能重复");
+        }
+
+        // 先查临时文件表，未命中的再查文件主表
+        Map<String, DataFileTempEntity> tempFileMap = new HashMap<>();
+        for (DataFileTempEntity fileTempEntity : dataFileTempDao.selectByIds(fileIdSet)) {
+            if (dataFileTempDao.deleteById(fileTempEntity.getId()) == 0) {
+                throw new DataBusinessException("data.attachmentVersion.service.fileConsumed", "文件已被使用，请重新上传");
+            }
+            tempFileMap.put(fileTempEntity.getId(), fileTempEntity);
+            deleteObsFileAfterCommit(JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class));
+        }
+
+        Set<String> existFileIdSet = fileIdSet.stream()
+                .filter(fileId -> !tempFileMap.containsKey(fileId))
+                .collect(Collectors.toSet());
+
+        Map<String, DataFileEntity> existFileMap = new HashMap<>();
+        if (CollectionUtil.isNotEmpty(existFileIdSet)) {
+            List<DataFileEntity> existFileList = fileDao.selectByIdSet(existFileIdSet);
+            if (existFileIdSet.size() != existFileList.size()) {
+                Set<String> missingFileIdSet = new HashSet<>(existFileIdSet);
+                existFileList.forEach(fileEntity -> missingFileIdSet.remove(fileEntity.getId()));
+                log.warn("附件版本关联的文件不存在或已过期，fileIdSet={}", missingFileIdSet);
+                throw new DataBusinessException("data.attachmentVersion.service.fileNotExists", "文件不存在或已过期，请重新上传");
+            }
+            existFileMap.putAll(existFileList.stream()
+                    .collect(Collectors.toMap(DataFileEntity::getId, Function.identity())));
+        }
+
+        return new ResolvedFiles(tempFileMap, existFileMap);
+    }
+
+    /**
+     * 临时文件转存为持久化文件；已持久化的文件直接关联，不做复制
+     */
+    private String resolveFileId(String fileId,
+                                 ResolvedFiles resolvedFiles,
+                                 String obsPath) {
+        DataFileTempEntity fileTempEntity = resolvedFiles.tempFileMap().get(fileId);
+        if (fileTempEntity != null) {
+            return copyTempFileToPermanent(fileTempEntity, obsPath);
+        }
+        return resolvedFiles.existFileMap().get(fileId).getId();
+    }
+
+    /**
+     * 将临时文件转存到永久存储，并新增文件主表记录
+     */
+    private String copyTempFileToPermanent(DataFileTempEntity fileTempEntity,
+                                           String obsPath) {
+        DataFileTypeEnum fileType = fileTempEntity.getFileType();
+        FileInfo fileTempInfo = JSONUtil.toBean(fileTempEntity.getFileInfo(), FileInfo.class);
+
+        // 上传文件（需要 SHA-256 哈希）
+        FileInfo fileInfo;
+        if (DataFileTypeEnum.IMAGE == fileType) {
+            fileInfo = obsFileService.uploadImageWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
+        } else {
+            fileInfo = obsFileService.uploadWithHash(obsFileService.downloadToStream(fileTempInfo), fileTempEntity.getOriginalName(), obsPath);
+        }
+
+        DataFileEntity fileEntity = new DataFileEntity();
+        fileEntity.setFileType(fileType);
+        fileEntity.setOriginalName(fileTempEntity.getOriginalName());
+        fileEntity.setStorageName(fileInfo.getFilename());
+        fileEntity.setStoragePath(fileInfo.getPath());
+        fileEntity.setHashSha256(fileInfo.getHashInfo() != null ? fileInfo.getHashInfo().getSha256() : null);
+        fileInfo.setHashInfo(null);
+        fileEntity.setFileInfo(JSONUtil.toJsonStr(fileInfo));
+        fileEntity.setSize(fileInfo.getSize());
+        return fileDao.insert(fileEntity);
+    }
+
+    private void insertVersionFile(String attachmentVersionId,
+                                   String fileId,
+                                   Long sort,
+                                   String features) {
+        DataAttachmentVersionFileEntity versionFileEntity = new DataAttachmentVersionFileEntity();
+        versionFileEntity.setAttachmentVersionId(attachmentVersionId);
+        versionFileEntity.setFileId(fileId);
+        versionFileEntity.setSort(sort);
+        versionFileEntity.setFeatures(features);
+        attachmentVersionFileDao.insert(versionFileEntity);
+    }
+
+    /**
+     * 事务提交后再删除临时文件的 OBS 对象，避免事务回滚但对象已被删除
+     */
+    private void deleteObsFileAfterCommit(FileInfo fileTempInfo) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            deleteObsFileQuietly(fileTempInfo);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                deleteObsFileQuietly(fileTempInfo);
+            }
+        });
+    }
+
+    /**
+     * 临时记录已删除，OBS 删除失败不再影响主流程，留给兜底清理
+     */
+    private void deleteObsFileQuietly(FileInfo fileTempInfo) {
+        try {
+            obsFileService.delete(fileTempInfo);
+        } catch (Exception exception) {
+            log.error("临时文件对象删除失败，等待兜底清理，fileInfo={}", JSONUtil.toJsonStr(fileTempInfo), exception);
+        }
+    }
+
+    private record ResolvedFiles(Map<String, DataFileTempEntity> tempFileMap,
+                                 Map<String, DataFileEntity> existFileMap) {
     }
 
 }

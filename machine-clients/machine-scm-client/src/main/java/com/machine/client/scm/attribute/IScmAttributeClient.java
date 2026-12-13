@@ -1,12 +1,14 @@
 package com.machine.client.scm.attribute;
 
 import com.machine.client.scm.attribute.dto.input.ScmAttributeCreateInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryLeafBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeQueryPageInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateAttributeGroupInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateCodeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeUpdateInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeDetailOutputDto;
+import com.machine.client.scm.attribute.dto.output.ScmAttributeLeafBackCategoryOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeListOutputDto;
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
 import com.machine.sdk.base.model.request.IdRequest;
@@ -49,6 +51,10 @@ public interface IScmAttributeClient {
 
     @PostMapping("list_by_id_set")
     List<ScmAttributeListOutputDto> listByIdSet(@RequestBody @Valid IdSetRequest request);
+
+    @PostMapping("list_by_leaf_back_category")
+    List<ScmAttributeLeafBackCategoryOutputDto> listByLeafBackCategory(
+            @RequestBody @Valid ScmAttributeQueryLeafBackCategoryInputDto inputDto);
 
     @PostMapping("select_page")
     PageResponse<ScmAttributeListOutputDto> selectPage(@RequestBody @Valid ScmAttributeQueryPageInputDto inputDto);

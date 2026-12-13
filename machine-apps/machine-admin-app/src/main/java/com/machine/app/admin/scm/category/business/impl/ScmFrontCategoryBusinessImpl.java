@@ -154,8 +154,8 @@ public class ScmFrontCategoryBusinessImpl implements IScmFrontCategoryBusiness {
             calculateFrontCount(treeExpandOutputDto);
         }
 
-        {//计算关联的后台分类数（后序递归累计子节点）
-            calculateBackCount(treeExpandOutputDto);
+        {//填充关联的后台分类数（数据库按前台分类聚合）
+            calculateBackCount(allNodes);
         }
 
         return treeExpandOutputDto;
@@ -180,28 +180,27 @@ public class ScmFrontCategoryBusinessImpl implements IScmFrontCategoryBusiness {
     }
 
     /**
-     * 计算后台节点数量
+     * 填充每个前台分类关联的后台分类数量（由数据库按前台分类聚合）
      */
-    private void calculateBackCount(ScmFrontCategoryTreeExpandResponseVo allTree) {
-        List<ScmBackCategoryFrontRelationListOutputDto> relationList = backCategoryFrontRelationClient.listAll();
-
-        if (CollectionUtil.isEmpty(relationList)) {
+    private void calculateBackCount(List<ScmFrontCategoryTreeExpandResponseVo> allNodes) {
+        if (CollectionUtil.isEmpty(allNodes)) {
             return;
         }
 
-        Map<String, Set<String>> frontBackIdMap = new HashMap<>();
-        for (ScmBackCategoryFrontRelationListOutputDto relation : relationList) {
-            String frontCategoryId = relation.getFrontCategoryId();
-            String backCategoryId = relation.getBackCategoryId();
-
-            Set<String> backIdSet = frontBackIdMap.computeIfAbsent(frontCategoryId, k -> new HashSet<>());
-            backIdSet.add(backCategoryId);
+        Set<String> frontCategoryIdSet = allNodes.stream()
+                .map(ScmFrontCategoryTreeExpandResponseVo::getId)
+                .collect(Collectors.toSet());
+        Map<String, Integer> backCategoryCountMap = backCategoryFrontRelationClient
+                .mapBackCategoryCountByFrontCategoryIdSet(new IdSetRequest(frontCategoryIdSet));
+        if (CollectionUtil.isEmpty(backCategoryCountMap)) {
+            return;
         }
 
-        for (String frontCategoryId : frontBackIdMap.keySet()) {
-            Set<String> backCategoryIdSet = frontBackIdMap.get(frontCategoryId);
-            ScmFrontCategoryTreeExpandResponseVo targetNode = TreeUtil.findNode(allTree, frontCategoryId);
-            targetNode.setBackCategoryNumber(backCategoryIdSet.size());
+        for (ScmFrontCategoryTreeExpandResponseVo node : allNodes) {
+            Integer backCategoryNumber = backCategoryCountMap.get(node.getId());
+            if (null != backCategoryNumber) {
+                node.setBackCategoryNumber(backCategoryNumber);
+            }
         }
     }
 

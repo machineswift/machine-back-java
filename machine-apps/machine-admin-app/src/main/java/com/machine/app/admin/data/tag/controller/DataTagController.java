@@ -34,7 +34,7 @@ public class DataTagController {
 
     @Operation(summary = "创建智能标签")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -51,7 +51,7 @@ public class DataTagController {
 
     @Operation(summary = "删除智能标签")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -66,7 +66,7 @@ public class DataTagController {
 
     @Operation(summary = "修改智能标签")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -81,7 +81,7 @@ public class DataTagController {
 
     @Operation(summary = "修改智能标签编码")
     @PostMapping("update_code")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:UPDATE_CODE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:UPDATE_CODE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -97,7 +97,7 @@ public class DataTagController {
 
     @Operation(summary = "修改智能标签状态")
     @PostMapping("update_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:UPDATE_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:UPDATE_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -113,7 +113,7 @@ public class DataTagController {
 
     @Operation(summary = "修改智能标签排序")
     @PostMapping("update_sort")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:UPDATE_SORT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:UPDATE_SORT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -129,7 +129,7 @@ public class DataTagController {
 
     @Operation(summary = "修改智能标签关联分类")
     @PostMapping("update_category")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:UPDATE_CATEGORY')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:UPDATE_CATEGORY')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -144,7 +144,7 @@ public class DataTagController {
 
     @Operation(summary = "智能标签详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,
@@ -156,14 +156,13 @@ public class DataTagController {
 
     @Operation(summary = "分页查询智能标签(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:PAGE_SIMPLE')")
     public PageResponse<DataTagSimpleListResponseVo> pageSimple(@RequestBody @Validated DataTagQueryPageRequestVo request) {
         return tagBusiness.pageSimple(request);
     }
 
     @Operation(summary = "分页查询智能标签(应用于管理菜单)")
     @PostMapping("page_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG:PAGE_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG:PAGE_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG,

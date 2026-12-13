@@ -46,6 +46,9 @@ public enum ModuleEntityEnum implements BaseEnum<ModuleEntityEnum, String> {
     DATA_MESSAGE("DATA_MESSAGE", "站内消息"),
     DATA_MESSAGE_TEMPLATE("DATA_MESSAGE_TEMPLATE", "消息模版"),
     DATA_SUPPLIER("DATA_SUPPLIER", "供应商"),
+    DATA_MERCHANT("DATA_MERCHANT", "商家"),
+    DATA_MERCHANT_QUALIFICATION("DATA_MERCHANT_QUALIFICATION", "商家资质"),
+    DATA_MERCHANT_SETTLEMENT("DATA_MERCHANT_SETTLEMENT", "商家结算账户"),
 
     /**
      * HRM
@@ -62,8 +65,13 @@ public enum ModuleEntityEnum implements BaseEnum<ModuleEntityEnum, String> {
     SCM_FRONT_CATEGORY("SCM_FRONT_CATEGORY", "前台分类"),
     SCM_ATTRIBUTE("SCM_ATTRIBUTE", "属性"),
     SCM_BRAND_CONFIG("SCM_BRAND_CONFIG", "品牌配置"),
+    SCM_SERIES("SCM_SERIES", "商品系列"),
     SCM_ATTRIBUTE_GROUP("SCM_ATTRIBUTE_GROUP", "属性分组"),
     SCM_ATTRIBUTE_VALUE("SCM_ATTRIBUTE_VALUE", "属性值"),
+    SCM_SPU("SCM_SPU", "SPU"),
+    SCM_PRODUCT("SCM_PRODUCT", "商品"),
+    SCM_SKU("SCM_SKU", "SKU"),
+    SCM_FREIGHT_TEMPLATE("SCM_FREIGHT_TEMPLATE", "运费模板"),
 
     /**
      * CRM

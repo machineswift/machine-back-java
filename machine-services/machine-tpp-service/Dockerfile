@@ -1,19 +1,18 @@
 # 基础镜像
 FROM machine_erp_base:2026
 
-# 设置工作目录
+# 工作目录
 WORKDIR /app
 
-# 将当前目录下的jar包复制到docker容器
-COPY ./machine-services/machine-tpp-service/target/machine-tpp-service.jar ./machine-tpp-service.jar
+ADD target/machine-tpp-service.jar .
 
-# 暴露端口
+# 暴露服务端口
 EXPOSE 8080
 
-# 启动参数
-ENV SKY_AGENT=""
-ENV JAVA_OPTS=""
-ENV PARAMS=""
+# JVM 参数
+ENV SKY_AGENT="" \
+    JAVA_OPTS="" \
+    PARAMS=""
 
-# 指定docker容器启动时运行jar包
-ENTRYPOINT ["sh","-c","java ${SKY_AGENT} -jar $JAVA_OPTS machine-tpp-service.jar $PARAMS"]
+# 启动应用
+ENTRYPOINT ["sh","-c","exec java ${JAVA_OPTS} ${SKY_AGENT} -jar machine-tpp-service.jar ${PARAMS}"]

@@ -5,7 +5,7 @@ import com.machine.client.ai.resource.model.dto.input.AiResourceProviderUpdateIn
 import com.machine.client.ai.resource.model.dto.input.AiResourceProviderUpdateStatusInputDto;
 import com.machine.client.ai.resource.model.dto.output.AiResourceProviderDetailOutputDto;
 import com.machine.client.ai.resource.model.dto.output.AiResourceProviderListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 
 import java.util.List;
 

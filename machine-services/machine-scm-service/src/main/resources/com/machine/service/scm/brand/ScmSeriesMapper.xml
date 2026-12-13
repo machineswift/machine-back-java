@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.series.dao.mapper.ScmSeriesMapper">
+
+    <select id="selectSeriesList" resultType="com.machine.service.scm.series.dao.entity.ScmSeriesEntity">
+        SELECT s.* FROM t_scm_series s
+        <where>
+            <if test="inputDto.brandId != null and inputDto.brandId != ''">
+                AND s.brand_id = #{inputDto.brandId}
+            </if>
+            <if test="inputDto.code != null and inputDto.code != ''">
+                AND LOWER(s.code) = LOWER(#{inputDto.code})
+            </if>
+            <if test="inputDto.name != null and inputDto.name != ''">
+                AND LOWER(s.name) LIKE LOWER(CONCAT('%', #{inputDto.name}, '%'))
+            </if>
+            <if test="inputDto.status != null">
+                AND s.status = #{inputDto.status}
+            </if>
+            <if test="backCategoryIdIn != null and backCategoryIdIn.size > 0">
+                AND EXISTS (
+                SELECT 1 FROM t_scm_back_category_series_relation r
+                WHERE r.series_id = s.id
+                AND r.back_category_id IN
+                <foreach item="item" collection="backCategoryIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+        </where>
+        ORDER BY s.sort DESC, s.create_time DESC
+    </select>
+
+</mapper>

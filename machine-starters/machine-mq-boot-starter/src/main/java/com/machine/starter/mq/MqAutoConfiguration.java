@@ -2,6 +2,7 @@ package com.machine.starter.mq;
 
 import com.machine.starter.mq.producer.BiamWebhookEventPublisher;
 import com.machine.starter.mq.producer.CustomerRocketMqPublisher;
+import com.machine.starter.mq.producer.DataBrandIndexEventPublisher;
 import com.machine.starter.mq.support.MqTransactionChecker;
 import com.machine.starter.redis.caffeine.CaffeineCacheRegisteredClient;
 import org.apache.rocketmq.client.apis.producer.TransactionChecker;
@@ -26,6 +27,11 @@ public class MqAutoConfiguration {
     public BiamWebhookEventPublisher biamWebhookEventPublisher(CustomerRocketMqPublisher customerRocketMqPublisher,
                                                                CaffeineCacheRegisteredClient caffeineCacheRegisteredClient) {
         return new BiamWebhookEventPublisher(customerRocketMqPublisher, caffeineCacheRegisteredClient);
+    }
+
+    @Bean(name = "dataBrandIndexEventPublisher")
+    public DataBrandIndexEventPublisher dataBrandIndexEventPublisher(CustomerRocketMqPublisher customerRocketMqPublisher) {
+        return new DataBrandIndexEventPublisher(customerRocketMqPublisher);
     }
 
     @Bean

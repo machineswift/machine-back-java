@@ -8,8 +8,10 @@ import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateBackCategoryIn
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateStatusInputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigDetailOutputDto;
+import com.machine.client.scm.brand.dto.output.ScmBrandConfigIndexDocOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigListOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
 import com.machine.service.scm.brand.service.IScmBrandConfigService;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -74,5 +79,17 @@ public class ScmBrandConfigServer implements IScmBrandConfigClient {
     public PageResponse<ScmBrandConfigListOutputDto> selectPage(
             @RequestBody @Validated ScmBrandConfigQueryPageInputDto inputDto) {
         return brandConfigService.selectPage(inputDto);
+    }
+
+    @Override
+    @PostMapping("list_by_brand_id_set")
+    public List<ScmBrandConfigListOutputDto> listByBrandIdSet(@RequestBody @Validated IdSetRequest request) {
+        return brandConfigService.listByBrandIdSet(request);
+    }
+
+    @Override
+    @PostMapping("map_index_doc_by_id_set")
+    public Map<String, ScmBrandConfigIndexDocOutputDto> mapIndexDocByIdSet(@RequestBody @Validated IdSetRequest request) {
+        return brandConfigService.mapIndexDocByIdSet(request);
     }
 }

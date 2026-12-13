@@ -5,7 +5,7 @@
     <parent>
         <groupId>com.machine</groupId>
         <artifactId>machine-apps</artifactId>
-        <version>2026.11.01-RELEASE</version>
+        <version>2026.12.15-RELEASE</version>
     </parent>
     <artifactId>machine-iam-app</artifactId>
 
@@ -64,6 +64,13 @@
         <dependency>
             <groupId>com.machine</groupId>
             <artifactId>machine-plugin-client</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 附件操作日志：ModuleEntityValidatorRegistry 用于把日志里的实体ID翻译成名称 -->
+        <dependency>
+            <groupId>com.machine</groupId>
+            <artifactId>machine-obs-boot-starter</artifactId>
             <version>${project.version}</version>
         </dependency>
 

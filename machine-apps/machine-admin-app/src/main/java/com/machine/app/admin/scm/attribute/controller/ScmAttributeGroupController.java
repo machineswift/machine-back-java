@@ -165,7 +165,6 @@ public class ScmAttributeGroupController {
 
     @Operation(summary = "分页查询属性分组（应用于组件弹窗）")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_GROUP:PAGE_SIMPLE')")
     public PageResponse<ScmAttributeGroupSimpleListResponseVo> pageSimple(
             @RequestBody @Validated ScmAttributeGroupQueryPageRequestVo request) {
         return attributeGroupBusiness.pageSimple(request);

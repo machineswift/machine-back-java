@@ -1,7 +1,7 @@
 package com.machine.client.data.filecenter.material.dto.input;
 
 import com.machine.sdk.base.envm.data.filecenter.DataFileTypeEnum;
-import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialAuditStatusEnum;
+import com.machine.sdk.base.envm.pce.PceAuditStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialProcessStatusEnum;
 import com.machine.sdk.base.model.request.PageRequest;
@@ -31,7 +31,7 @@ public class DataMaterialQueryPageInputDto extends PageRequest {
     private DataMaterialBusinessStatusEnum businessStatus;
 
     @Schema(description = "审核状态")
-    private DataMaterialAuditStatusEnum auditStatus;
+    private PceAuditStatusEnum auditStatus;
 
     @Schema(description = "是否包含【未分类】节点，默认：false")
     private Boolean containVirtualNode = false;

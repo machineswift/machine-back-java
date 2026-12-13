@@ -1,6 +1,6 @@
 package com.machine.client.data.message.dto.input;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.data.message.DataMessageTemplateCategoryEnum;
 import com.machine.sdk.base.envm.data.message.DataMessageTemplateTypeEnum;
 import com.machine.sdk.base.model.request.PageRequest;

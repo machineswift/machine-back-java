@@ -34,7 +34,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "新增")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL_CATEGORY,
@@ -51,7 +51,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "删除")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL_CATEGORY,
@@ -66,7 +66,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "修改")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL_CATEGORY,
@@ -81,7 +81,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "修改父ID")
     @PostMapping("update_parent")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:UPDATE_PARENT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:UPDATE_PARENT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL_CATEGORY,
@@ -96,7 +96,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL_CATEGORY,
@@ -108,7 +108,7 @@ public class DataMaterialCategoryController {
 
     @Operation(summary = "分类树(选择器)", description = "树形结构，用于弹窗选择素材分类")
     @GetMapping("tree_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL_CATEGORY:TREE_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL_CATEGORY:TREE_SIMPLE')")
     public DataMaterialCategorySimpleTreeResponseVo treeAllSimple() {
         return materialCategoryBusiness.treeAllSimple();
     }

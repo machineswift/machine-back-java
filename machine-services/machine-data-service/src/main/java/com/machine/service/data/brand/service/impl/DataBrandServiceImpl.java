@@ -5,17 +5,20 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.data.brand.dto.input.DataBrandCreateInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandIndexDocQueryInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandQueryChildrenInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandQueryPageInputDto;
-import com.machine.client.data.brand.dto.input.DataBrandQuerySimplePageInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateCategoryInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateLogoAttachmentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateParentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateStatusInputDto;
 import com.machine.client.data.brand.dto.output.DataBrandDetailOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocPageOutputDto;
 import com.machine.client.data.brand.dto.output.DataBrandListOutputDto;
 import com.machine.client.data.leaf.IDataLeaf4DataCodeClient;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.data.DataBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
@@ -24,6 +27,7 @@ import com.machine.service.data.brand.dao.IDataBrandCategoryRelationDao;
 import com.machine.service.data.brand.dao.IDataBrandDao;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandCategoryRelationEntity;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandEntity;
+import com.machine.service.data.brand.search.DataBrandIndexDocAssembler;
 import com.machine.service.data.brand.service.IDataBrandService;
 import com.machine.service.data.filecenter.attachment.dao.IDataAttachmentDao;
 import com.machine.starter.redis.cache.data.RedisDataBrandCategoryCache;
@@ -32,6 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +64,9 @@ public class DataBrandServiceImpl implements IDataBrandService {
 
     @Autowired
     private RedisDataBrandCategoryCache brandCategoryCache;
+
+    @Autowired
+    private DataBrandIndexDocAssembler indexDocAssembler;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -178,6 +186,10 @@ public class DataBrandServiceImpl implements IDataBrandService {
             }
         }
 
+        return doUpdateStatus(inputDto);
+    }
+
+    private int doUpdateStatus(DataBrandUpdateStatusInputDto inputDto) {
         return brandDao.updateStatus(inputDto.getId(), inputDto.getStatus());
     }
 
@@ -230,6 +242,7 @@ public class DataBrandServiceImpl implements IDataBrandService {
 
         return brandDao.updateParent(entity.getId(), parentId);
     }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateCategory(DataBrandUpdateCategoryInputDto inputDto) {
@@ -280,6 +293,36 @@ public class DataBrandServiceImpl implements IDataBrandService {
     }
 
     @Override
+    public DataBrandIndexDocOutputDto getIndexDoc(String id) {
+        DataBrandEntity entity = brandDao.getById(id);
+        if (entity == null) {
+            return null;
+        }
+        return indexDocAssembler.assemble(entity);
+    }
+
+    @Override
+    public DataBrandIndexDocPageOutputDto listIndexDocPage(DataBrandIndexDocQueryInputDto inputDto) {
+        int size = null == inputDto.getSize() || inputDto.getSize() < 1 ? 200 : Math.min(inputDto.getSize(), 1000);
+        List<DataBrandEntity> entityList = brandDao.selectForIndex(inputDto.getCursorId(), size);
+
+        if (CollectionUtil.isEmpty(entityList)) {
+            DataBrandIndexDocPageOutputDto empty = new DataBrandIndexDocPageOutputDto();
+            empty.setRecords(List.of());
+            empty.setHasMore(false);
+            return empty;
+        }
+
+        List<DataBrandIndexDocOutputDto> records = indexDocAssembler.assemble(entityList);
+
+        DataBrandIndexDocPageOutputDto result = new DataBrandIndexDocPageOutputDto();
+        result.setRecords(records);
+        result.setNextCursorId(entityList.getLast().getId());
+        result.setHasMore(entityList.size() >= size);
+        return result;
+    }
+
+    @Override
     public Page<DataBrandListOutputDto> page(DataBrandQueryPageInputDto inputDto) {
         expandCategoryIdSet(inputDto);
         Page<DataBrandEntity> page = brandDao.selectPage(inputDto);
@@ -289,7 +332,7 @@ public class DataBrandServiceImpl implements IDataBrandService {
     }
 
     @Override
-    public Page<DataBrandListOutputDto> childrenPage(DataBrandQueryPageInputDto inputDto) {
+    public Page<DataBrandListOutputDto> childrenPage(DataBrandQueryChildrenInputDto inputDto) {
         expandCategoryIdSet(inputDto);
         Page<DataBrandEntity> page = brandDao.selectChildrenPage(inputDto);
         Page<DataBrandListOutputDto> pageResult = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
@@ -297,10 +340,7 @@ public class DataBrandServiceImpl implements IDataBrandService {
         return pageResult;
     }
 
-    /**
-     * 品牌分类查询条件：把选中的分类展开为“自身 + 所有下级分类”，便于按父分类一次性过滤
-     * 选中【未分配】虚拟节点时，额外标记需要查询没有分类的品牌
-     */
+
     private void expandCategoryIdSet(DataBrandQueryPageInputDto inputDto) {
         Set<String> categoryIdSet = inputDto.getCategoryIdSet();
         if (CollectionUtil.isEmpty(categoryIdSet)) {
@@ -310,7 +350,10 @@ public class DataBrandServiceImpl implements IDataBrandService {
         if (categoryIdSet.contains(DATA_BRAND_CATEGORY_VIRTUAL_NODE)) {
             inputDto.setContainVirtualNode(true);
         }
-        inputDto.setCategoryIdSet(brandCategoryCache.recursionListSubId(categoryIdSet));
+        // 品牌可关联分类树的任意层级：选父级命中其子孙关联，关联父级时选子级也应命中
+        Set<String> expandedIdSet = new HashSet<>(brandCategoryCache.recursionListSubId(categoryIdSet));
+        expandedIdSet.addAll(brandCategoryCache.recursionListParentId(categoryIdSet));
+        inputDto.setCategoryIdSet(expandedIdSet);
     }
 
     /**
@@ -327,22 +370,15 @@ public class DataBrandServiceImpl implements IDataBrandService {
             throw new DataBusinessException("data.brand.service.updateCategory.virtualNode", "不能选择【未分配】");
         }
 
+        List<DataBrandCategoryRelationEntity> relationList = new ArrayList<>(categoryIdSet.size());
         for (String categoryId : categoryIdSet) {
             DataBrandCategoryRelationEntity relationEntity = new DataBrandCategoryRelationEntity();
             relationEntity.setBrandId(brandId);
             relationEntity.setCategoryId(categoryId);
-            brandCategoryRelationDao.insert(relationEntity);
+            relationList.add(relationEntity);
         }
+        brandCategoryRelationDao.insertBatch(relationList);
     }
-
-    @Override
-    public Page<DataBrandListOutputDto> simplePage(DataBrandQuerySimplePageInputDto inputDto) {
-        Page<DataBrandEntity> page = brandDao.selectSimplePage(inputDto);
-        Page<DataBrandListOutputDto> pageResult = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
-        pageResult.setRecords(JSONUtil.toList(JSONUtil.toJsonStr(page.getRecords()), DataBrandListOutputDto.class));
-        return pageResult;
-    }
-
 
     /**
      * 验证父品牌不能是自己或自己的子品牌（从目标父级向上回溯到根节点）

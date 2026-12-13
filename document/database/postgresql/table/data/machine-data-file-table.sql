@@ -33,8 +33,6 @@ COMMENT ON COLUMN t_data_file_temp.update_by IS '更新人';
 COMMENT ON COLUMN t_data_file_temp.update_time IS '更新时间（时间戳）';
 
 
-
-
 DROP TABLE IF EXISTS t_data_file;
 CREATE TABLE t_data_file
 (
@@ -172,18 +170,20 @@ CREATE TABLE t_data_attachment_version_file
     update_by         VARCHAR(32) NOT NULL,
     update_time       BIGINT      NOT NULL,
     CONSTRAINT pk_t_attachment_version_file PRIMARY KEY (id),
-    CONSTRAINT fk_t_data_attachment_version_file_01 FOREIGN KEY (attachment_version_id) REFERENCES t_data_attachment_version (id),
-    CONSTRAINT fk_t_data_attachment_version_file_02 FOREIGN KEY (file_id) REFERENCES t_data_file (id),
     CONSTRAINT uk_version_file UNIQUE (attachment_version_id, file_id)
 );
+
+
+CONSTRAINT fk_t_data_attachment_version_file_01 FOREIGN KEY (attachment_version_id) REFERENCES t_data_attachment_version (id);
+CONSTRAINT fk_t_data_attachment_version_file_02  FOREIGN KEY (file_id) REFERENCES t_data_file (id);
 
 CREATE INDEX idx_ver_file_01 ON t_data_attachment_version_file (attachment_version_id);
 CREATE INDEX idx_ver_file_02 ON t_data_attachment_version_file (file_id);
 
 COMMENT ON TABLE t_data_attachment_version_file IS '附件版本文件明细表';
 COMMENT ON COLUMN t_data_attachment_version_file.id IS '主键ID';
-COMMENT ON COLUMN t_data_attachment_version_file.attachment_version_id IS '版本ID-关联t_data_attachment_version.id';
-COMMENT ON COLUMN t_data_attachment_version_file.file_id IS '文件ID-关联t_data_file.id';
+COMMENT ON COLUMN t_data_attachment_version_file.attachment_version_id IS '版本ID';
+COMMENT ON COLUMN t_data_attachment_version_file.file_id IS '文件ID';
 COMMENT ON COLUMN t_data_attachment_version_file.sort IS '排序，sort值大的排序靠前';
 COMMENT ON COLUMN t_data_attachment_version_file.features IS '扩展信息JSON';
 COMMENT ON COLUMN t_data_attachment_version_file.create_by IS '创建人';

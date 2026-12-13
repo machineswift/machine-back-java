@@ -11,8 +11,8 @@ import com.machine.app.admin.data.brand.controller.vo.response.DataBrandSimpleLi
 import com.machine.client.data.brand.IDataBrandCategoryRelationClient;
 import com.machine.client.data.brand.IDataBrandClient;
 import com.machine.client.data.brand.dto.input.DataBrandCreateInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandQueryChildrenInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandQueryPageInputDto;
-import com.machine.client.data.brand.dto.input.DataBrandQuerySimplePageInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateCategoryInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateLogoAttachmentIdInputDto;
@@ -26,7 +26,9 @@ import com.machine.client.data.filecenter.attachment.IDataAttachmentVersionClien
 import com.machine.client.data.filecenter.attachment.IDataFileTempClient;
 import com.machine.client.data.filecenter.attachment.dto.DataFileTempCreateDto;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentCreateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentUkRequest;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentVersionUpdateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentDetailOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataFileTempDetailOutputDto;
 import com.machine.client.iam.biam.user.IBIamUserClient;
 import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
@@ -145,8 +147,14 @@ public class DataBrandBusinessImpl implements IDataBrandBusiness {
             return;
         }
 
-        //修改LOGO附件
-        String attachmentId = brandOutputDto.getLogoAttachmentId();
+        //修改LOGO附件：品牌表上的 attachmentId 可能缺失（历史数据），以唯一键为准
+        DataAttachmentUkRequest attachmentUkRequest = new DataAttachmentUkRequest();
+        attachmentUkRequest.setEntity(ModuleEntityEnum.DATA_BRAND);
+        attachmentUkRequest.setEntityId(request.getId());
+        attachmentUkRequest.setAttachmentGroup(ATTACHMENT_DEFAULT_GROUP);
+        DataAttachmentDetailOutputDto existAttachment = dataAttachmentClient.detailByUk(attachmentUkRequest);
+
+        String attachmentId = null == existAttachment ? null : existAttachment.getId();
         if (StrUtil.isNotBlank(attachmentId)) {
             DataAttachmentVersionUpdateInputDto versionUpdateInputDto = new DataAttachmentVersionUpdateInputDto();
             versionUpdateInputDto.setEntity(ModuleEntityEnum.DATA_BRAND);
@@ -159,6 +167,11 @@ public class DataBrandBusinessImpl implements IDataBrandBusiness {
             //记录附件操作日志
             attachmentOperationLogPublisher.publish(attachmentId, DataAttachmentOperationTypeEnum.UPDATE,
                     OperateSourceEnum.ADMIN_APP, ModuleEnum.DATA);
+
+            //历史数据未回写或回写不一致时顺带修正
+            if (!StrUtil.equals(attachmentId, brandOutputDto.getLogoAttachmentId())) {
+                brandClient.updateLogoAttachmentId(new DataBrandUpdateLogoAttachmentIdInputDto(request.getId(), attachmentId));
+            }
         }else {
             //历史数据没有LOGO附件，首次上传：新建附件并回写
             DataAttachmentCreateInputDto attachmentCreateInputDto = new DataAttachmentCreateInputDto();
@@ -234,7 +247,7 @@ public class DataBrandBusinessImpl implements IDataBrandBusiness {
             throw new DataBusinessException("data.brand.business.childrenSimple.parentIdIsNull", "父品牌ID不能为空");
         }
 
-        DataBrandQueryPageInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQueryPageInputDto.class);
+        DataBrandQueryChildrenInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQueryChildrenInputDto.class);
         return buildChildrenSimple(brandClient.childrenPage(inputDto));
     }
 
@@ -244,7 +257,7 @@ public class DataBrandBusinessImpl implements IDataBrandBusiness {
             throw new DataBusinessException("data.brand.business.childrenExpand.parentIdIsNull", "父品牌ID不能为空");
         }
 
-        DataBrandQueryPageInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQueryPageInputDto.class);
+        DataBrandQueryChildrenInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQueryChildrenInputDto.class);
         if (inputDto.getContainVirtualNode() == null) {
             inputDto.setContainVirtualNode(false);
         }
@@ -252,9 +265,12 @@ public class DataBrandBusinessImpl implements IDataBrandBusiness {
     }
 
     @Override
-    public PageResponse<DataBrandSimpleListResponseVo> pageSimple(DataBrandQuerySimplePageRequestVo request) {
-        DataBrandQuerySimplePageInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQuerySimplePageInputDto.class);
-        return buildSimplePage(brandClient.simplePage(inputDto));
+    public PageResponse<DataBrandSimpleListResponseVo> pageSimple(DataBrandQueryPageRequestVo request) {
+        DataBrandQueryPageInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), DataBrandQueryPageInputDto.class);
+        if (inputDto.getContainVirtualNode() == null) {
+            inputDto.setContainVirtualNode(false);
+        }
+        return buildSimplePage(brandClient.page(inputDto));
     }
 
     @Override

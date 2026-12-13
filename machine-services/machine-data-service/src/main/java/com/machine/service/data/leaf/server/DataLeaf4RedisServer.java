@@ -1,7 +1,7 @@
 package com.machine.service.data.leaf.server;
 
 import com.machine.client.data.leaf.IDataLeaf4RedisClient;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.envm.biam.organization.BIamOrganizationTypeEnum;
 import com.machine.service.data.leaf.service.IDataLeafService;
 import lombok.extern.slf4j.Slf4j;
@@ -102,7 +102,7 @@ public class DataLeaf4RedisServer implements IDataLeaf4RedisClient {
 
     @Override
     @GetMapping("data_tag_category_tree")
-    public String dataTagCategoryTree(@RequestParam("type") ProfileSubjectTypeEnum type) {
+    public String dataTagCategoryTree(@RequestParam("type") DataTagSubjectTypeEnum type) {
         return generateTreeKey(
                 REDIS_DATA_TAG_CATEGORY + type.getName() + "_",
                 "智能标签分类树"

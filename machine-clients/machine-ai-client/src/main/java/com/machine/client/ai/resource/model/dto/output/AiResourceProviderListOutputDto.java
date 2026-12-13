@@ -1,7 +1,7 @@
 package com.machine.client.ai.resource.model.dto.output;
 
-import com.machine.sdk.base.envm.StatusEnum;
-import com.machine.sdk.base.envm.ai.AiProviderEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
+import com.machine.sdk.base.envm.ai.provider.AiProviderEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;

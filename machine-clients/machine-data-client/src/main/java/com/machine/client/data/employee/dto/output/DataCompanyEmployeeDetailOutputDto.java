@@ -1,6 +1,6 @@
 package com.machine.client.data.employee.dto.output;
 
-import com.machine.sdk.base.envm.hrm.HrmEmployeeStatusEnum;
+import com.machine.sdk.base.envm.hrm.employee.HrmEmployeeStatusEnum;
 import lombok.Data;
 
 @Data

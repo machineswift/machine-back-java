@@ -34,7 +34,7 @@ public class DataBrandController {
 
     @Operation(summary = "创建品牌")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -51,7 +51,7 @@ public class DataBrandController {
 
     @Operation(summary = "删除品牌")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -66,7 +66,7 @@ public class DataBrandController {
 
     @Operation(summary = "修改品牌")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -81,7 +81,7 @@ public class DataBrandController {
 
     @Operation(summary = "修改品牌状态")
     @PostMapping("update_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:UPDATE_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:UPDATE_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -97,7 +97,7 @@ public class DataBrandController {
 
     @Operation(summary = "修改父品牌ID")
     @PostMapping("update_parent")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:UPDATE_PARENT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:UPDATE_PARENT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -111,7 +111,7 @@ public class DataBrandController {
 
     @Operation(summary = "修改分类")
     @PostMapping("update_category")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:UPDATE_CATEGORY')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:UPDATE_CATEGORY')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -126,7 +126,7 @@ public class DataBrandController {
 
     @Operation(summary = "品牌详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -138,7 +138,7 @@ public class DataBrandController {
 
     @Operation(summary = "查询子品牌(应用于组件弹窗)")
     @PostMapping("children_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:CHILDREN_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:CHILDREN_SIMPLE')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -150,7 +150,7 @@ public class DataBrandController {
 
     @Operation(summary = "查询子品牌(应用于管理菜单)")
     @PostMapping("children_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:CHILDREN_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:CHILDREN_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,
@@ -162,14 +162,13 @@ public class DataBrandController {
 
     @Operation(summary = "分页查询品牌(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:PAGE_SIMPLE')")
-    public PageResponse<DataBrandSimpleListResponseVo> pageSimple(@RequestBody @Validated DataBrandQuerySimplePageRequestVo request) {
+    public PageResponse<DataBrandSimpleListResponseVo> pageSimple(@RequestBody @Validated DataBrandQueryPageRequestVo request) {
         return brandBusiness.pageSimple(request);
     }
 
     @Operation(summary = "分页查询品牌(应用于管理菜单)")
     @PostMapping("page_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND:PAGE_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND:PAGE_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND,

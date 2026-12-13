@@ -1,6 +1,6 @@
 package com.machine.app.openapi.iam.user.controller.vo.response;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.user.BIamUserTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

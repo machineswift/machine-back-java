@@ -22,7 +22,7 @@ Machine 微服务平台采用基于 Spring Cloud Alibaba 的分层微服务架�
 ### 📦 Generals / Starters（补充说明）
 
 - **machine-generals**：通用 SDK，如 `machine-base-sdk`（基础枚举/异常/工具）、`machine-self-sdk`（含 AppContext 等）、`machine-feishu-sdk`、`machine-huawei-sdk`、`machine-beisen-sdk`，被 Apps/Services/Starters 依赖。
-- **machine-starters**：各类 Boot Starter（base、nacos、security、mybatis、redis、ai、mq、wechat、obs 等），为 Apps/Services 提供可插拔能力。
+- **machine-starters**：各类 Boot Starter（base、nacos、security、mybatis、redis、ai、mq、wechat、obs、search 等），为 Apps/Services 提供可插拔能力。
 - **machine-tests**：测试与示例模块，如 `machine-flink-test`、`machine-temp-test`，用于集成与演示。
 
 ---
@@ -96,7 +96,7 @@ machine-apps/machine-{module}-app/
 
 ### 🔗 CLIENT 客户端层规范
 
-对应工程目录：`machine-clients/`（machine-iam-client、machine-data-client、machine-ai-client、machine-hrm-client、machine-crm-client、machine-scm-client、machine-tpp-client、machine-doc-client、machine-plugin-client）。
+对应工程目录：`machine-clients/`（machine-iam-client、machine-data-client、machine-ai-client、machine-hrm-client、machine-crm-client、machine-scm-client、machine-tpp-client、machine-doc-client、machine-plugin-client、machine-search-client）。
 
 #### 技术栈
 - **OpenFeign**（随 Spring Cloud 版本）
@@ -153,12 +153,13 @@ machine-clients/machine-{module}-client/
 | **machine-tpp-client**    | TPP服务客户端，提供第三方平台相关接口 |
 | **machine-doc-client**    | 文档服务客户端，提供文档管理相关接口  |
 | **machine-plugin-client** | 插件服务客户端，提供插件管理相关接口  |
+| **machine-search-client** | 搜索服务客户端，提供跨服务品牌检索接口 |
 
 ---
 
 ### ⚙️ SERVICE 服务层规范
 
-对应工程目录：`machine-services/`（machine-iam-service、machine-data-service、machine-ai-service、machine-hrm-service、machine-crm-service、machine-scm-service、machine-tpp-service、machine-doc-service、machine-plugin-service）。
+对应工程目录：`machine-services/`（machine-iam-service、machine-data-service、machine-ai-service、machine-hrm-service、machine-crm-service、machine-scm-service、machine-tpp-service、machine-doc-service、machine-plugin-service、machine-search-service）。
 
 #### 技术栈
 - **Spring Boot**: 4.0.7
@@ -208,10 +209,11 @@ machine-services/machine-{module}-service/
 | **machine-ai-service**     | AI智能服务，集成Spring AI框架，提供智能分析能力 |
 | **machine-hrm-service**    | 人力资源服务，员工、部门、组织架构管理          |
 | **machine-crm-service**    | 客户关系管理服务，客户、会员管理                |
-| **machine-scm-service**    | 供应链管理服务，供应商、采购流程管理            |
+| **machine-scm-service**    | 供应链管理服务，类目、属性、商品系列、商品（SPU / 商品 / SKU）与运费模板 |
 | **machine-tpp-service**    | 第三方平台服务，微信、飞书、华为云等集成        |
 | **machine-doc-service**    | 文档服务，文档管理和转换                        |
 | **machine-plugin-service** | 插件服务，支持插件化扩展                        |
+| **machine-search-service** | 搜索服务，基于 Elasticsearch 提供跨服务的品牌检索与分页裁决 |
 
 ---
 
@@ -244,6 +246,7 @@ machine-services/machine-{module}-service/
 | **MySQL** | 基础设施数据库，例如 Nacos、XXL-JOB；部分模块可按配置使用其他数据源 |
 | **PostgreSQL** | 业务数据与工作流引擎数据；具体库名以[数据库文档](../database/README.md)及运行配置为准 |
 | **Redis** | 缓存及其他由模块启用的 Redis 能力 |
+| **Elasticsearch** | 品牌检索索引，由 `machine-search-service` 维护，需安装 IK 分词插件 |
 
 数据库及外部中间件版本由部署环境决定。仓库中的部署文件或测试模块不必然表示所有服务都依赖相应组件。
 
@@ -270,6 +273,7 @@ machine-services/machine-{module}-service/
 | **💾 数据访问**   | MyBatis-Plus         | 3.5.17                  | ORM（mybatis-plus-spring-boot4-starter）   |
 | **⚙️ 工作流引擎** | Cibseven BPM         | 2.2.0                   | 业务流程管理（cibseven-bom，Camunda 分支） |
 | **🔍 链路追踪**   | SkyWalking           | 9.7.0（apm-toolkit）    | 分布式链路追踪                             |
+| **🔎 搜索引擎**   | Elasticsearch       | 9.x（Java Client）     | 品牌检索；索引由 `machine-search-service` 维护 |
 | **📚 API 文档**   | springdoc-openapi    | 3.1.0                   | OpenAPI 文档；swagger-annotations 2.2.52   |
 
 ---
@@ -326,18 +330,54 @@ Nacos、数据库、Redis、消息队列、对象存储、AI 服务及 XXL-JOB �
 ### 🔐 权限规范
 
 #### 权限编码格式
-- **功能权限**: 使用 `SYSTEM:{MODULE}:{BUSINESS}:{ACTION}` 格式
+- **功能权限**: 使用 `{APP}:{MODULE}:{DIRECTORY}:{BUSINESS}:{ACTION}` 格式，目录段可省略（模块下直接挂菜单时）
+  - `APP`：`MACHINE` / `MANAGE_APP`（管理端）/ `PARTNER_APP`（伙伴端）/ `CUSTOMER_APP`（消费者端）/ `OPENAPI_APP`（开放平台）
+  - `MODULE`：管理端一级模块，如 `SYSTEM`、`DATA`、`SCM`、`CRM`、`BI`、`PCE`、`AI`、`FM`、`HRM`
+  - `DIRECTORY`：模块内的分组目录，如 `DATA` 下的 `COMMON`、`ORG`、`CONTENT`
+  - 前端页面与按钮统一使用 `MANAGE_APP:...` 前缀，后端接口 `@PreAuthorize` 使用同一套编码
+  - 编码层级必须与菜单层级同构：目录下的菜单、菜单下的按钮，编码逐级追加段
 - **数据权限**: 通过组织架构和角色进行控制
 - **API权限**: 使用 `@PreAuthorize("hasAuthority('权限编码')")` 注解
 
+#### 菜单层级规范
+管理端菜单固定为三级结构：**模块（MODULE）→ 分组目录（DIRECTORY）→ 菜单（MENU）**，按钮（BUTTON）挂在菜单下。
+
+```
+t_biam_permission
+├── MODULE      MANAGE_APP:DATA          基础数据
+├── DIRECTORY   MANAGE_APP:DATA:COMMON  通用资料
+├── MENU        MANAGE_APP:DATA:COMMON:BRAND   品牌管理
+└── BUTTON      MANAGE_APP:DATA:COMMON:BRAND:CREATE
+```
+
+- **不要平铺**：一个模块下的菜单超过 4~5 个就应分组，否则侧边栏难以浏览。
+- **分组的判据是「数据主题 + 使用范围」**，不是「技术实现」：跨业务域共用的主数据（品牌、标签）放 `COMMON`，组织与渠道（区域、门店、供应商、加盟商、机器商家）放 `ORG`，内容资产（素材、消息模板）放 `CONTENT`。
+- **不要用单一业务域命名跨域数据**：品牌、标签同时被商品、营销、CRM、内容使用，归到「商品资料」会造成语义错位，后续其他域引用时无处安放。目录名要能容纳未来 3~5 个菜单，不能只描述当前已有的 2 个。
+- **新增菜单先并入已有目录**，确无归属再开新目录；新开目录时同步在 `t_biam_permission` 建 `DIRECTORY` 节点。
+- 服务端有硬校验：菜单只能挂在模块或目录下，按钮只能挂在菜单或按钮下 —— 目录节点必须是 `DIRECTORY`，不能拿 `MENU` 充数。
+- 前端路由里，目录节点只给 `path` + `meta`（无 `component`），菜单节点才带 `component`；`meta.code` 必须与数据库节点 `code` 完全一致，否则前端控制台报「找不到权限码对应的路由配置」。
+
+#### 模块归属边界
+- `MANAGE_APP:SYSTEM`：系统自身能力（用户/角色/组织、认证、日志中心、webhook、工作台）。判断标准：该功能是「系统怎么运行」。
+- `MANAGE_APP:DATA`：全域主数据（品牌、门店、区域、素材、标签等）。判断标准：无业务状态机、全域共享、变更缓慢的参考数据。
+- 带审核、上下架、价格、库存等状态机的对象（类目、属性、SPU、SKU）属于 `MANAGE_APP:SCM` 业务域，不进 `DATA`。
+- **BFF 跟菜单走，数据跟主权走**：`MANAGE_APP:SYSTEM` 下那些「跨业务域聚合」的查询页——日志中心的附件日志、工作台的下载中心——其 Controller / Business 统一放在 `machine-iam-app` 的 `com.machine.app.iam.biam.*`，接口前缀 `iam/biam/*`；底层数据仍在原服务（`t_data_download`、附件与操作日志在 `machine-data-service`），BFF 只通过 client 聚合，不迁数据、不迁表。
+  - 已落地：`iam/biam/attachment_log`（原 `admin/data/file_center/attachment_log`）、`iam/biam/download`（原 `admin/data/file_center/download`）
+  - 页面内的文件下载地址由 BFF 用 `ObsFileService.generatePresignedUrl` 直接签发（`iam/biam/download/url`），不再让前端跨业务域去借「素材管理」的接口——前端模块之间保持零跨模块 import
+
+> ⚠️ 菜单树由 `t_biam_permission` 驱动（前端按 `meta.code` 匹配路由定义）。调整模块归属或层级必须同步改权限树数据，仅改前端路由文件不会改变菜单挂载位置。
+
 #### 权限编码示例
 
-| 权限编码                       | 说明             |
-|--------------------------------|------------------|
-| `SYSTEM:BASIC_DATA:TAG:CREATE` | 创建智能标签     |
-| `SYSTEM:BASIC_DATA:TAG:UPDATE` | 修改智能标签     |
-| `SYSTEM:BASIC_DATA:TAG:DELETE` | 删除智能标签     |
-| `SYSTEM:BASIC_DATA:TAG:DETAIL` | 查看智能标签详情 |
+| 权限编码                                    | 说明             |
+|---------------------------------------------|------------------|
+| `MANAGE_APP:DATA:COMMON:BRAND:CREATE`      | 创建品牌         |
+| `MANAGE_APP:DATA:COMMON:BRAND:UPDATE`      | 修改品牌         |
+| `MANAGE_APP:DATA:COMMON:TAG:CREATE`        | 创建智能标签     |
+| `MANAGE_APP:DATA:COMMON:TAG:UPDATE`        | 修改智能标签     |
+| `MANAGE_APP:DATA:COMMON:TAG:DELETE`        | 删除智能标签     |
+| `MANAGE_APP:DATA:ORG:SHOP:UPDATE`           | 修改门店         |
+| `MANAGE_APP:DATA:CONTENT:MATERIAL:CREATE`   | 上传素材         |
 
 ---
 

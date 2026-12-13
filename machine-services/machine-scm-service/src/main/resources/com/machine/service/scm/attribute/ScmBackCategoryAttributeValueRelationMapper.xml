@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.attribute.dao.mapper.ScmBackCategoryAttributeValueRelationMapper">
+
+    <!-- 按属性值统计关联的后台分类数量 -->
+    <select id="countBackCategoryByAttributeValueIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        select attribute_value_id AS id, count(0) AS count
+        from t_scm_back_category_attribute_value_relation
+        where attribute_value_id in
+        <foreach item="item" collection="attributeValueIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by attribute_value_id
+    </select>
+
+</mapper>

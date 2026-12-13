@@ -1,6 +1,6 @@
 package com.machine.client.scm.attribute.dto.output;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.scm.category.ScmAttributeGroupTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

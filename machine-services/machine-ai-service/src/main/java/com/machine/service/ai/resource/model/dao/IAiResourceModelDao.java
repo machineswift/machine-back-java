@@ -2,7 +2,7 @@ package com.machine.service.ai.resource.model.dao;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.ai.resource.model.dto.input.AiResourceModelQueryPageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.service.ai.resource.model.dao.mapper.entity.AiResourceModelEntity;
 
 public interface IAiResourceModelDao {

@@ -112,7 +112,6 @@ public class AiResourceModelController {
 
     @Operation(summary = "资源中心分页查询模型(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:AI:RESOURCE_CENTER:MODEL:PAGE_SIMPLE')")
     public PageResponse<AiResourceModelSimpleListResponseVo> pageSimple(@RequestBody @Validated AiResourceModelQueryPageRequestVo request) {
         return resourceModelBusiness.pageSimple(request);
     }

@@ -1,6 +1,6 @@
 package com.machine.client.hrm.jobpost.dto.input;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.request.PageRequest;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

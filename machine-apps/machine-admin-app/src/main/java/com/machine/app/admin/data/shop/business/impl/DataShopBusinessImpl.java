@@ -22,7 +22,7 @@ import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
 import com.machine.sdk.base.envm.base.ModuleEntityEnum;
 import com.machine.sdk.base.envm.base.ModuleEnum;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
-import com.machine.sdk.base.envm.data.DataCountryEnum;
+import com.machine.sdk.base.envm.data.area.DataCountryEnum;
 import com.machine.sdk.base.envm.biam.organization.BIamOrganizationTypeEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;
 import com.machine.sdk.base.model.dto.base.AddressInfoDto;

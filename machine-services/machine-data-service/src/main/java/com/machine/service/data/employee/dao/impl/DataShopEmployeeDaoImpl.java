@@ -8,7 +8,7 @@ import com.machine.client.data.employee.dto.input.DataShopEmployeeListUserIdInpu
 import com.machine.client.data.employee.dto.input.DataShopEmployeeQueryListOffsetInputDto;
 import com.machine.client.data.external.dto.input.DataExternalFieldDataGetValueInputDto;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
-import com.machine.sdk.base.envm.data.DataShopEmployeeStatusEnum;
+import com.machine.sdk.base.envm.data.employee.DataShopEmployeeStatusEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.base.model.dto.data.certificate.HealthCertificateDto;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;

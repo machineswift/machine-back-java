@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 1,
+    "refresh_interval": "5s",
+    "max_result_window": 10000,
+    "analysis": {
+      "analyzer": {
+        "brand_index_analyzer": {
+          "type": "custom",
+          "tokenizer": "ik_max_word",
+          "filter": ["lowercase"]
+        },
+        "brand_search_analyzer": {
+          "type": "custom",
+          "tokenizer": "ik_smart",
+          "filter": ["lowercase"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "brandId": {
+        "type": "keyword"
+      },
+      "data": {
+        "dynamic": "strict",
+        "properties": {
+          "code": {
+            "type": "text",
+            "analyzer": "brand_index_analyzer",
+            "search_analyzer": "brand_search_analyzer",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 64
+              }
+            }
+          },
+          "name": {
+            "type": "text",
+            "analyzer": "brand_index_analyzer",
+            "search_analyzer": "brand_search_analyzer",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 128
+              }
+            }
+          },
+          "nameEn": {
+            "type": "text",
+            "analyzer": "brand_index_analyzer",
+            "search_analyzer": "brand_search_analyzer",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 128
+              }
+            }
+          },
+          "namePinyinFull": {
+            "type": "keyword"
+          },
+          "namePinyinInitial": {
+            "type": "keyword"
+          },
+          "status": {
+            "type": "keyword"
+          },
+          "sort": {
+            "type": "long"
+          },
+          "logoAttachmentId": {
+            "type": "keyword"
+          },
+          "description": {
+            "type": "text",
+            "index": false
+          },
+          "categoryIds": {
+            "type": "keyword"
+          },
+          "categoryPathIds": {
+            "type": "keyword"
+          },
+          "unassignedCategory": {
+            "type": "boolean"
+          },
+          "createBy": {
+            "type": "keyword"
+          },
+          "createTime": {
+            "type": "long"
+          },
+          "updateBy": {
+            "type": "keyword"
+          },
+          "updateTime": {
+            "type": "long"
+          }
+        }
+      },
+      "scm": {
+        "dynamic": "strict",
+        "properties": {
+          "configId": {
+            "type": "keyword"
+          },
+          "status": {
+            "type": "keyword"
+          },
+          "features": {
+            "type": "text",
+            "index": false
+          },
+          "backCategoryIds": {
+            "type": "keyword"
+          },
+          "backCategoryPathIds": {
+            "type": "keyword"
+          },
+          "backCategoryCount": {
+            "type": "integer"
+          },
+          "createBy": {
+            "type": "keyword"
+          },
+          "createTime": {
+            "type": "long"
+          },
+          "updateBy": {
+            "type": "keyword"
+          },
+          "updateTime": {
+            "type": "long"
+          }
+        }
+      }
+    }
+  }
+}

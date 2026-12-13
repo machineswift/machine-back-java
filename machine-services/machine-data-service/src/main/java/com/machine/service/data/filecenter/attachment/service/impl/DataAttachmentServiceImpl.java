@@ -3,11 +3,13 @@ package com.machine.service.data.filecenter.attachment.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentCreateInputDto;
+import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentUkRequest;
 import com.machine.client.data.filecenter.attachment.dto.input.DataAttachmentVersionCreateInputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentDetailOutputDto;
 import com.machine.client.data.filecenter.attachment.dto.output.DataAttachmentWithCurrentFileInfoOutputDto;
 import com.machine.sdk.base.envm.base.ModuleEntityEnum;
 import com.machine.sdk.base.envm.data.filecenter.attachment.DataAttachmentStatusEnum;
+import com.machine.sdk.base.exception.data.DataBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.service.data.filecenter.attachment.dao.*;
@@ -56,7 +58,10 @@ public class DataAttachmentServiceImpl implements IDataAttachmentService {
 
         DataAttachmentEntity attachmentDbEntity = attachmentDao.getByUk(entityEnum, entityId, attachmentGroup);
         if (null != attachmentDbEntity) {
-            return attachmentDbEntity.getId();
+            log.warn("附件已存在，拒绝重复创建，entity={}, entityId={}, attachmentGroup={}, attachmentId={}",
+                    entityEnum, entityId, attachmentGroup, attachmentDbEntity.getId());
+            throw new DataBusinessException("data.attachment.service.create.alreadyExists",
+                    "附件已存在，请改用追加版本接口");
         }
 
         // 校验数据数据
@@ -91,6 +96,16 @@ public class DataAttachmentServiceImpl implements IDataAttachmentService {
     @Override
     public DataAttachmentDetailOutputDto getById(IdRequest request) {
         DataAttachmentEntity dbEntity = attachmentDao.getById(request.getId());
+        if (dbEntity == null) {
+            return null;
+        }
+        return JSONUtil.toBean(JSONUtil.toJsonStr(dbEntity), DataAttachmentDetailOutputDto.class, true);
+    }
+
+    @Override
+    public DataAttachmentDetailOutputDto detailByUk(DataAttachmentUkRequest request) {
+        DataAttachmentEntity dbEntity = attachmentDao.getByUk(
+                request.getEntity(), request.getEntityId(), request.getAttachmentGroup());
         if (dbEntity == null) {
             return null;
         }

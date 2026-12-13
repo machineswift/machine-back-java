@@ -95,7 +95,6 @@ public class CrmMemberController {
 
     @Operation(summary = "分页查询会员(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:CRM:CUSTOMER:MEMBER:PAGE_SIMPLE')")
     public PageResponse<CrmMemberListResponseVo> pageSimple(@RequestBody @Validated CrmMemberQueryPageRequestVo request) {
         return crmMemberBusiness.pageSimple(request);
     }

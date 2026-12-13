@@ -1,7 +1,9 @@
 package com.machine.service.scm.attribute.dao;
 
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmBackCategoryAttributeRelationEntity;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -22,6 +24,16 @@ public interface IScmBackCategoryAttributeRelationDao {
     long countByAttributeId(String attributeId);
 
     long countByBackCategoryIdSet(Set<String> backCategoryIdSet);
+
+    /**
+     * 按后台分类ID集合统计关联的属性数量
+     */
+    List<IdCountDto> countAttributeByBackCategoryIdSet(Collection<String> backCategoryIdSet);
+
+    /**
+     * 按属性ID集合统计关联的后台分类数量
+     */
+    List<IdCountDto> countAttributeByAttributeIdSet(Collection<String> attributeIdSet);
 
     ScmBackCategoryAttributeRelationEntity getById(String id);
 

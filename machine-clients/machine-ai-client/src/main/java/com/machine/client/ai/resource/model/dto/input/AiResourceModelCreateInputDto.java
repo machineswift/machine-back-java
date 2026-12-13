@@ -1,6 +1,6 @@
 package com.machine.client.ai.resource.model.dto.input;
 
-import com.machine.sdk.base.envm.ai.AiModelCapabilityEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelCapabilityEnum;
 import com.machine.sdk.base.model.dto.ai.AiModelFeaturesDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

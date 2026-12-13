@@ -13,7 +13,7 @@ import com.machine.sdk.beisen.client.jobpost.dto.input.BeiSenJobPostWindowInputD
 import com.machine.sdk.beisen.client.jobpost.dto.output.BeiSenJobPostOutputDto;
 import com.machine.sdk.beisen.domain.BeiSenBaseResponse;
 import com.machine.sdk.base.envm.BaseEnum;
-import com.machine.sdk.base.envm.hrm.HrmJobPostStatusEnum;
+import com.machine.sdk.base.envm.hrm.jobpost.HrmJobPostStatusEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.service.hrm.jobpost.dao.IJobPostDao;

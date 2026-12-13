@@ -1,6 +1,6 @@
 package com.machine.service.data.tag.dao;
 
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.service.data.tag.dao.mapper.entity.DataTagCategoryEntity;
 
 import java.util.List;
@@ -18,6 +18,6 @@ public interface IDataTagCategoryDao {
     DataTagCategoryEntity getByParentIdAndName(String parentId,
                                                String name);
 
-    List<DataTagCategoryEntity> listAllByType(ProfileSubjectTypeEnum type);
+    List<DataTagCategoryEntity> listAllByType(DataTagSubjectTypeEnum type);
 }
 

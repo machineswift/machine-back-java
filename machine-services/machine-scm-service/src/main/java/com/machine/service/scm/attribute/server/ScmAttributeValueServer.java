@@ -2,9 +2,13 @@ package com.machine.service.scm.attribute.server;
 
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.attribute.IScmAttributeValueClient;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueBatchAddBackCategoryInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueBatchRemoveBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueCreateInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueQueryInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueQueryLeafBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateInputDto;
+import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateBackCategoryInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateCodeInputDto;
 import com.machine.client.scm.attribute.dto.input.ScmAttributeValueUpdateStatusInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeValueDetailOutputDto;
@@ -66,23 +70,43 @@ public class ScmAttributeValueServer implements IScmAttributeValueClient {
     }
 
     @Override
+    @PostMapping("update_back_category")
+    public int updateBackCategory(@RequestBody @Validated ScmAttributeValueUpdateBackCategoryInputDto inputDto) {
+        log.info("修改属性值关联后台分类，inputDto={}", JSONUtil.toJsonStr(inputDto));
+        return attributeValueService.updateBackCategory(inputDto);
+    }
+
+    @Override
+    @PostMapping("batch_add_back_category")
+    public int batchAddBackCategory(@RequestBody @Validated ScmAttributeValueBatchAddBackCategoryInputDto inputDto) {
+        log.info("批量追加属性值关联后台分类，inputDto={}", JSONUtil.toJsonStr(inputDto));
+        return attributeValueService.batchAddBackCategory(inputDto);
+    }
+
+    @Override
+    @PostMapping("batch_remove_back_category")
+    public int batchRemoveBackCategory(@RequestBody @Validated ScmAttributeValueBatchRemoveBackCategoryInputDto inputDto) {
+        log.info("批量移除属性值关联后台分类，inputDto={}", JSONUtil.toJsonStr(inputDto));
+        return attributeValueService.batchRemoveBackCategory(inputDto);
+    }
+
+    @Override
     @PostMapping("detail")
     public ScmAttributeValueDetailOutputDto getById(@RequestBody @Validated IdRequest request) {
-        log.info("获取属性值详情，id={}", request.getId());
         return attributeValueService.getById(request);
     }
 
     @Override
-    @PostMapping("list_simple")
-    public List<ScmAttributeValueSimpleListOutputDto> listSimple(@RequestBody @Validated ScmAttributeValueQueryInputDto inputDto) {
-        log.info("根据属性ID查询属性值列表（组件弹窗），attributeId={}", inputDto.getAttributeId());
-        return attributeValueService.listSimple(inputDto);
+    @PostMapping("list_by_condition")
+    public List<ScmAttributeValueListOutputDto> listByCondition(
+            @RequestBody @Validated ScmAttributeValueQueryInputDto inputDto) {
+        return attributeValueService.listByCondition(inputDto);
     }
 
     @Override
-    @PostMapping("list_expand")
-    public List<ScmAttributeValueListOutputDto> listExpand(@RequestBody @Validated ScmAttributeValueQueryInputDto inputDto) {
-        log.info("根据属性ID查询属性值列表，attributeId={}", inputDto.getAttributeId());
-        return attributeValueService.listExpand(inputDto);
+    @PostMapping("list_by_leaf_back_category")
+    public List<ScmAttributeValueSimpleListOutputDto> listByLeafBackCategory(
+            @RequestBody @Validated ScmAttributeValueQueryLeafBackCategoryInputDto inputDto) {
+        return attributeValueService.listByLeafBackCategory(inputDto);
     }
 }

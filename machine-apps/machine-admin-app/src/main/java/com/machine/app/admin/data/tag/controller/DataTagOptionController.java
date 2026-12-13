@@ -35,7 +35,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "创建智能标签选项")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -52,7 +52,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "删除智能标签选项")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -67,7 +67,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "修改智能标签选项")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -83,7 +83,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "修改智能标签选项编码")
     @PostMapping("update_code")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:UPDATE_CODE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:UPDATE_CODE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -99,7 +99,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "修改智能标签选项状态")
     @PostMapping("update_status")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:UPDATE_STATUS')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:UPDATE_STATUS')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -115,7 +115,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "修改智能标签选项排序")
     @PostMapping("update_sort")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:UPDATE_SORT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:UPDATE_SORT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -131,7 +131,7 @@ public class DataTagOptionController {
 
     @Operation(summary = "智能标签选项详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,
@@ -143,14 +143,14 @@ public class DataTagOptionController {
 
     @Operation(summary = "查询智能标签选项(应用于组件弹窗)")
     @PostMapping("list_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:LIST_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:LIST_SIMPLE')")
     public List<DataTagOptionSimpleListResponseVo> listSimple(@RequestBody @Validated DataTagOptionQueryListRequestVo request) {
         return tagOptionBusiness.listSimple(request);
     }
 
     @Operation(summary = "查询智能标签列表(选项应用于管理菜单)")
     @PostMapping("list_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_OPTION:LIST_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_OPTION:LIST_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_OPTION,

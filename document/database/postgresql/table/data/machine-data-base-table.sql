@@ -589,34 +589,184 @@ COMMENT ON COLUMN t_data_sms_record.update_by IS '修改人';
 COMMENT ON COLUMN t_data_sms_record.update_time IS '更新时间';
 
 
-
 DROP TABLE IF EXISTS t_data_merchant;
 CREATE TABLE t_data_merchant
 (
-    id               VARCHAR(32) NOT NULL,
-    code             VARCHAR(16) NOT NULL,
-    name             VARCHAR(64) NOT NULL DEFAULT '',
-    type             VARCHAR(32) NOT NULL,
-    status           VARCHAR(8) NOT NULL DEFAULT 'DISABLE',
-    description      VARCHAR(4096) NOT NULL DEFAULT '',
-    create_by        VARCHAR(32) NOT NULL,
-    create_time      BIGINT NOT NULL,
-    update_by        VARCHAR(32) NOT NULL,
-    update_time      BIGINT NOT NULL,
+    id                     VARCHAR(32)    NOT NULL,
+    code                   VARCHAR(32)    NOT NULL,
+    name                   VARCHAR(128)   NOT NULL DEFAULT '',
+    short_name             VARCHAR(64)    NOT NULL DEFAULT '',
+    type                   VARCHAR(32)    NOT NULL,
+    status                 VARCHAR(16)    NOT NULL DEFAULT 'DISABLE',
+    audit_status           VARCHAR(16)    NOT NULL DEFAULT 'NOT_SUBMITTED',
+    cooperation_status     VARCHAR(16)    NOT NULL DEFAULT 'PENDING',
+    subject_type           VARCHAR(16)    NOT NULL DEFAULT 'COMPANY',
+    license_no             VARCHAR(32)    NOT NULL,
+    license_attachment_id VARCHAR(32)    NOT NULL DEFAULT '',
+    legal_person           VARCHAR(32)    NOT NULL DEFAULT '',
+    legal_person_id_no     VARCHAR(64)    NOT NULL DEFAULT '',
+    registered_capital     DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    established_date       BIGINT,
+    business_scope         VARCHAR(2048)  NOT NULL DEFAULT '',
+    registered_address     VARCHAR(512)   NOT NULL DEFAULT '',
+    license_valid_from     BIGINT,
+    license_valid_to       BIGINT,
+    contact_name           VARCHAR(32)    NOT NULL DEFAULT '',
+    contact_phone          VARCHAR(20)    NOT NULL DEFAULT '',
+    contact_email          VARCHAR(128)   NOT NULL DEFAULT '',
+    entry_channel          VARCHAR(32)    NOT NULL DEFAULT 'SELF',
+    settlement_type        VARCHAR(16)    NOT NULL DEFAULT 'PLATFORM',
+    settlement_cycle       VARCHAR(16)    NOT NULL DEFAULT 'T1',
+    commission_rate        DECIMAL(6, 4)  NOT NULL DEFAULT 0,
+    deposit_amount         DECIMAL(15, 2) NOT NULL DEFAULT 0,
+    contract_no            VARCHAR(64)    NOT NULL DEFAULT '',
+    contract_start_time    BIGINT,
+    contract_end_time      BIGINT,
+    logo_attachment_id    VARCHAR(32)    NOT NULL DEFAULT '',
+    description            VARCHAR(4096)  NOT NULL DEFAULT '',
+    create_by              VARCHAR(32)    NOT NULL,
+    create_time            BIGINT         NOT NULL,
+    update_by              VARCHAR(32)    NOT NULL,
+    update_time            BIGINT         NOT NULL,
     CONSTRAINT pk_t_data_merchant PRIMARY KEY (id),
-    CONSTRAINT uk_t_data_merchant_01 UNIQUE (code)
+    CONSTRAINT uk_t_data_merchant_01 UNIQUE (code),
+    CONSTRAINT ck_t_data_merchant_01 CHECK (commission_rate >= 0 AND commission_rate <= 1),
+    CONSTRAINT ck_t_data_merchant_02 CHECK (registered_capital >= 0),
+    CONSTRAINT ck_t_data_merchant_03 CHECK (deposit_amount >= 0),
+    CONSTRAINT ck_t_data_merchant_04 CHECK (license_valid_from IS NULL OR license_valid_to IS NULL OR license_valid_from <= license_valid_to),
+    CONSTRAINT ck_t_data_merchant_05 CHECK (contract_start_time IS NULL OR contract_end_time IS NULL OR contract_start_time <= contract_end_time)
 );
 
+CREATE UNIQUE INDEX uk_t_data_merchant_02 ON t_data_merchant (license_no) WHERE license_no <> '';
 CREATE INDEX idx_t_data_merchant_01 ON t_data_merchant (create_time);
+CREATE INDEX idx_t_data_merchant_02 ON t_data_merchant (contact_phone);
+CREATE INDEX idx_t_data_merchant_03 ON t_data_merchant (license_valid_to);
+CREATE INDEX idx_t_data_merchant_04 ON t_data_merchant (contract_end_time);
 
-COMMENT ON TABLE t_data_merchant IS '商家信息表';
+COMMENT ON TABLE t_data_merchant IS '商家主体信息表';
 COMMENT ON COLUMN t_data_merchant.id IS 'ID';
-COMMENT ON COLUMN t_data_merchant.code IS '编码';
-COMMENT ON COLUMN t_data_merchant.name IS '名称';
-COMMENT ON COLUMN t_data_merchant.type IS '类型';
-COMMENT ON COLUMN t_data_merchant.status IS '状态';
+COMMENT ON COLUMN t_data_merchant.code IS '商家编码';
+COMMENT ON COLUMN t_data_merchant.name IS '商家名称（营业主体全称）';
+COMMENT ON COLUMN t_data_merchant.short_name IS '商家简称';
+COMMENT ON COLUMN t_data_merchant.type IS '商家类型';
+COMMENT ON COLUMN t_data_merchant.status IS '平台状态';
+COMMENT ON COLUMN t_data_merchant.audit_status IS '入驻审核状态';
+COMMENT ON COLUMN t_data_merchant.cooperation_status IS '合作状态';
+COMMENT ON COLUMN t_data_merchant.subject_type IS '主体类型';
+COMMENT ON COLUMN t_data_merchant.license_no IS '统一社会信用代码/营业执照号（个人主体可为空串）';
+COMMENT ON COLUMN t_data_merchant.license_attachment_id IS '营业执照附件ID';
+COMMENT ON COLUMN t_data_merchant.legal_person IS '法定代表人';
+COMMENT ON COLUMN t_data_merchant.legal_person_id_no IS '法定代表人证件号';
+COMMENT ON COLUMN t_data_merchant.registered_capital IS '注册资本（万元）';
+COMMENT ON COLUMN t_data_merchant.established_date IS '成立日期';
+COMMENT ON COLUMN t_data_merchant.business_scope IS '经营范围';
+COMMENT ON COLUMN t_data_merchant.registered_address IS '注册地址';
+COMMENT ON COLUMN t_data_merchant.license_valid_from IS '营业执照有效期起';
+COMMENT ON COLUMN t_data_merchant.license_valid_to IS '营业执照有效期止';
+COMMENT ON COLUMN t_data_merchant.contact_name IS '联系人';
+COMMENT ON COLUMN t_data_merchant.contact_phone IS '联系电话';
+COMMENT ON COLUMN t_data_merchant.contact_email IS '联系邮箱';
+COMMENT ON COLUMN t_data_merchant.entry_channel IS '入驻渠道';
+COMMENT ON COLUMN t_data_merchant.settlement_type IS '结算方式';
+COMMENT ON COLUMN t_data_merchant.settlement_cycle IS '结算周期';
+COMMENT ON COLUMN t_data_merchant.commission_rate IS '平台佣金比例，取值 0~1';
+COMMENT ON COLUMN t_data_merchant.deposit_amount IS '保证金金额（元）';
+COMMENT ON COLUMN t_data_merchant.contract_no IS '合同编号';
+COMMENT ON COLUMN t_data_merchant.contract_start_time IS '合同开始时间';
+COMMENT ON COLUMN t_data_merchant.contract_end_time IS '合同结束时间';
+COMMENT ON COLUMN t_data_merchant.logo_attachment_id IS '商家logo附件ID';
 COMMENT ON COLUMN t_data_merchant.description IS '描述';
 COMMENT ON COLUMN t_data_merchant.create_by IS '创建人';
 COMMENT ON COLUMN t_data_merchant.create_time IS '创建时间';
 COMMENT ON COLUMN t_data_merchant.update_by IS '修改人';
 COMMENT ON COLUMN t_data_merchant.update_time IS '更新时间';
+
+
+DROP TABLE IF EXISTS t_data_merchant_qualification;
+CREATE TABLE t_data_merchant_qualification
+(
+    id              VARCHAR(32)   NOT NULL,
+    merchant_id     VARCHAR(32)   NOT NULL,
+    type            VARCHAR(32)   NOT NULL,
+    name            VARCHAR(128)  NOT NULL,
+    certificate_no  VARCHAR(64)   NOT NULL,
+    attachment_id   VARCHAR(32)   NOT NULL,
+    valid_from      BIGINT,
+    valid_to        BIGINT,
+    status          VARCHAR(16)   NOT NULL DEFAULT 'DISABLE',
+    sort            BIGINT        NOT NULL DEFAULT 0,
+    description     VARCHAR(1024) NOT NULL DEFAULT '',
+    create_by       VARCHAR(32)   NOT NULL,
+    create_time     BIGINT        NOT NULL,
+    update_by       VARCHAR(32)   NOT NULL,
+    update_time     BIGINT        NOT NULL,
+    CONSTRAINT pk_t_data_merchant_qualification PRIMARY KEY (id)
+);
+
+CREATE INDEX idx_t_data_merchant_qualification_01 ON t_data_merchant_qualification (merchant_id);
+CREATE INDEX idx_t_data_merchant_qualification_02 ON t_data_merchant_qualification (certificate_no);
+CREATE INDEX idx_t_data_merchant_qualification_03 ON t_data_merchant_qualification (valid_to);
+
+COMMENT ON TABLE t_data_merchant_qualification IS '商家资质证照表';
+COMMENT ON COLUMN t_data_merchant_qualification.id IS 'ID';
+COMMENT ON COLUMN t_data_merchant_qualification.merchant_id IS '商家ID';
+COMMENT ON COLUMN t_data_merchant_qualification.type IS '资质类型';
+COMMENT ON COLUMN t_data_merchant_qualification.name IS '证照名称';
+COMMENT ON COLUMN t_data_merchant_qualification.certificate_no IS '证件编号（部分资质无编号，可为空串）';
+COMMENT ON COLUMN t_data_merchant_qualification.attachment_id IS '证照附件ID';
+COMMENT ON COLUMN t_data_merchant_qualification.valid_from IS '有效期起';
+COMMENT ON COLUMN t_data_merchant_qualification.valid_to IS '有效期止';
+COMMENT ON COLUMN t_data_merchant_qualification.status IS '状态';
+COMMENT ON COLUMN t_data_merchant_qualification.sort IS '排序，sort值大的排序靠前';
+COMMENT ON COLUMN t_data_merchant_qualification.description IS '描述';
+COMMENT ON COLUMN t_data_merchant_qualification.create_by IS '创建人';
+COMMENT ON COLUMN t_data_merchant_qualification.create_time IS '创建时间';
+COMMENT ON COLUMN t_data_merchant_qualification.update_by IS '修改人';
+COMMENT ON COLUMN t_data_merchant_qualification.update_time IS '更新时间';
+
+
+DROP TABLE IF EXISTS t_data_merchant_settlement;
+CREATE TABLE t_data_merchant_settlement
+(
+    id              VARCHAR(32)   NOT NULL,
+    merchant_id     VARCHAR(32)   NOT NULL,
+    account_type    VARCHAR(16)   NOT NULL DEFAULT 'PUBLIC',
+    bank_name       VARCHAR(128)  NOT NULL DEFAULT '',
+    bank_branch_name VARCHAR(128) NOT NULL DEFAULT '',
+    account_name    VARCHAR(128)  NOT NULL DEFAULT '',
+    account_no      VARCHAR(64)   NOT NULL,
+    currency        VARCHAR(8)    NOT NULL DEFAULT 'CNY',
+    default_flag    BOOLEAN       NOT NULL DEFAULT FALSE,
+    status          VARCHAR(16)   NOT NULL DEFAULT 'DISABLE',
+    sort            BIGINT        NOT NULL DEFAULT 0,
+    description     VARCHAR(1024) NOT NULL DEFAULT '',
+    create_by       VARCHAR(32)   NOT NULL,
+    create_time     BIGINT        NOT NULL,
+    update_by       VARCHAR(32)   NOT NULL,
+    update_time     BIGINT        NOT NULL,
+    CONSTRAINT pk_t_data_merchant_settlement PRIMARY KEY (id),
+    CONSTRAINT ck_t_data_merchant_settlement_01 CHECK (account_no <> '')
+);
+
+CREATE UNIQUE INDEX uk_t_data_merchant_settlement_01 ON t_data_merchant_settlement (merchant_id, account_no);
+CREATE UNIQUE INDEX uk_t_data_merchant_settlement_02 ON t_data_merchant_settlement (merchant_id) WHERE default_flag = TRUE;
+
+CREATE INDEX idx_t_data_merchant_settlement_01 ON t_data_merchant_settlement (create_time);
+
+COMMENT ON TABLE t_data_merchant_settlement IS '商家结算账户表';
+COMMENT ON COLUMN t_data_merchant_settlement.id IS 'ID';
+COMMENT ON COLUMN t_data_merchant_settlement.merchant_id IS '商家ID';
+COMMENT ON COLUMN t_data_merchant_settlement.account_type IS '账户类型';
+COMMENT ON COLUMN t_data_merchant_settlement.bank_name IS '开户银行';
+COMMENT ON COLUMN t_data_merchant_settlement.bank_branch_name IS '开户支行';
+COMMENT ON COLUMN t_data_merchant_settlement.account_name IS '账户名称';
+COMMENT ON COLUMN t_data_merchant_settlement.account_no IS '银行账号';
+COMMENT ON COLUMN t_data_merchant_settlement.currency IS '币种';
+COMMENT ON COLUMN t_data_merchant_settlement.default_flag IS '是否默认账户';
+COMMENT ON COLUMN t_data_merchant_settlement.status IS '状态';
+COMMENT ON COLUMN t_data_merchant_settlement.sort IS '排序，sort值大的排序靠前';
+COMMENT ON COLUMN t_data_merchant_settlement.description IS '描述';
+COMMENT ON COLUMN t_data_merchant_settlement.create_by IS '创建人';
+COMMENT ON COLUMN t_data_merchant_settlement.create_time IS '创建时间';
+COMMENT ON COLUMN t_data_merchant_settlement.update_by IS '修改人';
+COMMENT ON COLUMN t_data_merchant_settlement.update_time IS '更新时间';

@@ -41,4 +41,7 @@ public class PageResponse<T> {
 
     @Schema(description = "结果集")
     protected List<T> records = Collections.emptyList();
+
+    @Schema(description = "深分页游标：超过 offset 上限后，取下一页时原样回传")
+    protected String searchAfterToken;
 }

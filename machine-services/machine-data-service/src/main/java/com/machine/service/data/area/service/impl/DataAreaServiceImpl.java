@@ -9,7 +9,7 @@ import com.machine.client.data.area.dto.input.DataAreaUpdateParentInputDto;
 import com.machine.client.data.area.dto.output.DataAreaDetailOutputDto;
 import com.machine.client.data.area.dto.output.DataAreaTreeOutputDto;
 import com.machine.client.data.leaf.IDataLeaf4RedisClient;
-import com.machine.sdk.base.envm.data.DataCountryEnum;
+import com.machine.sdk.base.envm.data.area.DataCountryEnum;
 import com.machine.sdk.base.exception.data.DataBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.TreeUtil;

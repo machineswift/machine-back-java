@@ -37,7 +37,7 @@ public class DataMaterialController {
 
     @Operation(summary = "新增")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL,
@@ -55,7 +55,7 @@ public class DataMaterialController {
 
     @Operation(summary = "修改")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL,
@@ -71,7 +71,7 @@ public class DataMaterialController {
 
     @Operation(summary = "修改分类")
     @PostMapping("update_category")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL:UPDATE_CATEGORY')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL:UPDATE_CATEGORY')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL,
@@ -86,7 +86,7 @@ public class DataMaterialController {
 
     @Operation(summary = "素材详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL,
@@ -98,7 +98,7 @@ public class DataMaterialController {
 
     @Operation(summary = "素材分页列表(管理端)")
     @PostMapping("page_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:MATERIAL:PAGE_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:CONTENT:MATERIAL:PAGE_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_MATERIAL,

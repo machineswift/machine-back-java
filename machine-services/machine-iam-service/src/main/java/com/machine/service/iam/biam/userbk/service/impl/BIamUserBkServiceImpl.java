@@ -18,10 +18,10 @@ import com.machine.client.iam.biam.user.dto.input.BIamUserRoleInfoUpdateInputDto
 import com.machine.client.iam.biam.user.dto.input.BIamUserTypeExistsTypeInputDto;
 import com.machine.client.iam.biam.userbk.dto.input.*;
 import com.machine.client.iam.biam.user.dto.output.BIamUserListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.base.GenderEnum;
-import com.machine.sdk.base.envm.data.DataShopEmployeeStatusEnum;
-import com.machine.sdk.base.envm.hrm.HrmEmployeeStatusEnum;
+import com.machine.sdk.base.envm.data.employee.DataShopEmployeeStatusEnum;
+import com.machine.sdk.base.envm.hrm.employee.HrmEmployeeStatusEnum;
 import com.machine.sdk.base.envm.biam.user.BIamUserTypeEnum;
 import com.machine.sdk.base.envm.biam.role.BIamShopDefaultRoleEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;

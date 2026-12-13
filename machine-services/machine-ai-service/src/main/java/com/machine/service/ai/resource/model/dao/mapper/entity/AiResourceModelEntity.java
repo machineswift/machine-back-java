@@ -2,7 +2,7 @@ package com.machine.service.ai.resource.model.dao.mapper.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.ai.AiModelFeaturesDto;
 import com.machine.starter.mybatis.BaseEntity;
 import com.machine.starter.mybatis.type.JsonbTypeHandler;

@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.category.IScmBackCategoryClient;
 import com.machine.client.scm.category.dto.output.ScmBackCategoryTreeSimpleOutputDto;
-import com.machine.sdk.base.model.tree.TreeNode;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.sdk.base.tool.Tuples;
 import com.machine.starter.redis.command.CustomerRedisCommands;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.BackCategory.SCM_BACK_CATEGORY_TREE_DATA;
 import static com.machine.starter.redis.constant.RedisPrefix4ScmConstant.BackCategory.SCM_BACK_CATEGORY_TREE_KEY;
@@ -44,13 +42,55 @@ public class RedisScmBackCategoryCache {
     }
 
     public Set<String> recursionSubId(String id) {
+        if (StrUtil.isBlank(id)) {
+            return Set.of();
+        }
+        return recursionSubIdSet(List.of(id));
+    }
+
+    public Set<String> recursionSubIdSet(Collection<String> idSet) {
+        if (CollectionUtil.isEmpty(idSet)) {
+            return Set.of();
+        }
         ScmBackCategoryTreeSimpleOutputDto treeOutputDto = treeSimple();
-        ScmBackCategoryTreeSimpleOutputDto targetNode = TreeUtil.findNode(treeOutputDto, id);
-        if (null == targetNode) {
+        if (null == treeOutputDto) {
+            return Set.of();
+        }
+        Set<String> resultIdSet = new HashSet<>();
+        for (String id : idSet) {
+            if (StrUtil.isBlank(id)) {
+                continue;
+            }
+            ScmBackCategoryTreeSimpleOutputDto targetNode = TreeUtil.findNode(treeOutputDto, id);
+            if (null == targetNode) {
+                continue;
+            }
+            TreeUtil.collectAllNodes(targetNode).forEach(node -> resultIdSet.add(node.getId()));
+        }
+        return resultIdSet;
+    }
+
+    /**
+     * 指定分类的祖先链路（含自身），用于「关联父节点，选中子节点也能命中」
+     */
+    public Set<String> recursionParentIdSet(Collection<String> idSet) {
+        if (CollectionUtil.isEmpty(idSet)) {
+            return Set.of();
+        }
+        ScmBackCategoryTreeSimpleOutputDto treeOutputDto = treeSimple();
+        if (null == treeOutputDto) {
             return Set.of();
         }
 
-        return TreeUtil.collectAllNodes(targetNode).stream().map(TreeNode::getId).collect(Collectors.toSet());
+        Set<String> resultIdSet = new HashSet<>();
+        Map<String, List<ScmBackCategoryTreeSimpleOutputDto>> nodeListMap =
+                TreeUtil.getParentNodeListMap(treeOutputDto, new HashSet<>(idSet));
+        for (List<ScmBackCategoryTreeSimpleOutputDto> nodeList : nodeListMap.values()) {
+            for (ScmBackCategoryTreeSimpleOutputDto node : nodeList) {
+                resultIdSet.add(node.getId());
+            }
+        }
+        return resultIdSet;
     }
 
 

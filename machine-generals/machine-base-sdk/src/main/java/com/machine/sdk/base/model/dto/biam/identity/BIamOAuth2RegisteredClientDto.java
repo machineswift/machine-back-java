@@ -1,6 +1,6 @@
 package com.machine.sdk.base.model.dto.biam.identity;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.identity.BIamAuthorizationGrantTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

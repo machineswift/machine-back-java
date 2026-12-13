@@ -36,7 +36,7 @@ public class DataAreaController {
 
     @Operation(summary = "创建区域")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,
@@ -53,7 +53,7 @@ public class DataAreaController {
 
     @Operation(summary = "删除区域")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,
@@ -68,7 +68,7 @@ public class DataAreaController {
 
     @Operation(summary = "修改区域")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,
@@ -83,7 +83,7 @@ public class DataAreaController {
 
     @Operation(summary = "修改父区域ID")
     @PostMapping("update_parent")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:UPDATE_PARENT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:UPDATE_PARENT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,
@@ -99,7 +99,7 @@ public class DataAreaController {
 
     @Operation(summary = "区域详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,
@@ -111,14 +111,14 @@ public class DataAreaController {
 
     @Operation(summary = "区域树(应用于组件弹窗)")
     @PostMapping("tree_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:TREE_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:TREE_SIMPLE')")
     public DataAreaTreeSimpleResponseVo treeSimple(@RequestBody @Validated DataAreaTreeRequestVo request) {
         return areaBusiness.treeSimple(request);
     }
 
     @Operation(summary = "区域树(应用于区域管理菜单)")
     @PostMapping("tree_expand")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:AREA:TREE_EXPAND')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:ORG:AREA:TREE_EXPAND')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_AREA,

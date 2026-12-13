@@ -7,7 +7,7 @@ import com.machine.client.ai.resource.model.dto.input.AiResourceProviderUpdateIn
 import com.machine.client.ai.resource.model.dto.input.AiResourceProviderUpdateStatusInputDto;
 import com.machine.client.ai.resource.model.dto.output.AiResourceProviderDetailOutputDto;
 import com.machine.client.ai.resource.model.dto.output.AiResourceProviderListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.ai.AiBusinessException;
 import com.machine.service.ai.resource.model.dao.IAiResourceProviderDao;
 import com.machine.service.ai.resource.model.dao.mapper.entity.AiResourceProviderEntity;

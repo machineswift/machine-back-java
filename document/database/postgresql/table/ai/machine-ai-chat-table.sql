@@ -62,7 +62,7 @@ CREATE TABLE t_ai_chat_message
 
 ALTER TABLE t_ai_chat_message
     ADD CONSTRAINT fk_t_ai_chat_message_01
-        FOREIGN KEY (conversation_id) REFERENCES t_ai_chat_conversation(id) ON DELETE CASCADE;
+        FOREIGN KEY (conversation_id) REFERENCES t_ai_chat_conversation(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_ai_chat_message_01 ON t_ai_chat_message (conversation_id);
 CREATE INDEX idx_t_ai_chat_message_02 ON t_ai_chat_message (conversation_id, create_time);
@@ -115,7 +115,7 @@ CREATE TABLE t_ai_chat_attachment
 
 ALTER TABLE t_ai_chat_attachment
     ADD CONSTRAINT fk_t_ai_chat_attachment_01
-        FOREIGN KEY (message_id) REFERENCES t_ai_chat_message(id) ON DELETE CASCADE;
+        FOREIGN KEY (message_id) REFERENCES t_ai_chat_message(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_ai_chat_attachment_01 ON t_ai_chat_attachment (message_id);
 CREATE INDEX idx_t_ai_chat_attachment_02 ON t_ai_chat_attachment (file_type);
@@ -166,7 +166,7 @@ CREATE TABLE t_ai_chat_message_feedback
 
 ALTER TABLE t_ai_chat_message_feedback
     ADD CONSTRAINT fk_t_ai_chat_message_feedback_01
-        FOREIGN KEY (message_id) REFERENCES t_ai_chat_message(id) ON DELETE CASCADE;
+        FOREIGN KEY (message_id) REFERENCES t_ai_chat_message(id) ON DELETE RESTRICT;
 
 CREATE INDEX idx_t_ai_chat_message_feedback_01 ON t_ai_chat_message_feedback (message_id);
 CREATE INDEX idx_t_ai_chat_message_feedback_02 ON t_ai_chat_message_feedback (user_id);

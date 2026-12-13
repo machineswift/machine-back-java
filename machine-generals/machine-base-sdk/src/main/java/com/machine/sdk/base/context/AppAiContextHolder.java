@@ -1,7 +1,7 @@
 package com.machine.sdk.base.context;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
-import com.machine.sdk.base.envm.ai.AiModelNameTypeEnum;
+import com.machine.sdk.base.envm.ai.model.AiModelNameEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 public class AppAiContextHolder {
 
-    private AiModelNameTypeEnum modelType;
+    private AiModelNameEnum modelType;
 
     public static AppAiContextHolder getContext() {
         AppAiContextHolder result = THREAD_LOCAL.get();

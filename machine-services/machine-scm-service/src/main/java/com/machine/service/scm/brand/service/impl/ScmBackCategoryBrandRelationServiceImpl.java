@@ -3,10 +3,10 @@ package com.machine.service.scm.brand.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigBackCategoryRelationOutputDto;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.service.scm.brand.dao.IScmBackCategoryBrandRelationDao;
-import com.machine.service.scm.brand.dao.entity.ScmBackCategoryBrandRelationEntity;
 import com.machine.service.scm.brand.service.IScmBackCategoryBrandRelationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,9 +42,7 @@ public class ScmBackCategoryBrandRelationServiceImpl implements IScmBackCategory
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return relationDao.listByBrandIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryBrandRelationEntity::getBrandId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(relationDao.countBackCategoryByBrandIdSet(request.getIdSet()));
     }
 
     @Override
@@ -52,8 +50,14 @@ public class ScmBackCategoryBrandRelationServiceImpl implements IScmBackCategory
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return relationDao.listByBackCategoryIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryBrandRelationEntity::getBackCategoryId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(relationDao.countBrandByBackCategoryIdSet(request.getIdSet()));
+    }
+
+    private Map<String, Integer> toCountMap(List<IdCountDto> countDtoList) {
+        if (CollectionUtil.isEmpty(countDtoList)) {
+            return Map.of();
+        }
+        return countDtoList.stream()
+                .collect(Collectors.toMap(IdCountDto::getId, dto -> dto.getCount().intValue()));
     }
 }

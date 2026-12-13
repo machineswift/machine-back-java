@@ -16,7 +16,7 @@ import com.machine.client.data.shop.dto.input.*;
 import com.machine.client.data.shop.dto.output.*;
 import com.machine.client.iam.biam.user.IBIamUserClient;
 import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
-import com.machine.sdk.base.envm.data.DataCountryEnum;
+import com.machine.sdk.base.envm.data.area.DataCountryEnum;
 import com.machine.sdk.base.model.dto.base.AddressInfoDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;

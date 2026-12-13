@@ -13,7 +13,7 @@ import com.machine.client.iam.biam.userbk.dto.input.IamCompanyUserQueryPageInput
 import com.machine.client.iam.biam.user.dto.input.BIamUserExportInputDto;
 import com.machine.client.iam.biam.userbk.dto.input.IamShopUserQueryPageInputDto;
 import com.machine.client.iam.biam.userbk.dto.input.IamSupplierUserQueryPageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.auth.BIamAuth2SourceEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.base.model.dto.IdStatusDto;

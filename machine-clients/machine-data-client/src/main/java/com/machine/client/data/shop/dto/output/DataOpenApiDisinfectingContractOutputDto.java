@@ -1,6 +1,6 @@
 package com.machine.client.data.shop.dto.output;
 
-import com.machine.sdk.base.envm.data.DataCertificateStatusEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateStatusEnum;
 import com.machine.sdk.base.model.dto.data.certificate.shop.DataShopDisinfectingContractDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

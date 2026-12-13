@@ -1,7 +1,7 @@
 package com.machine.app.admin.data.filecenter.material.controller.vo.resquest;
 
 import com.machine.sdk.base.envm.data.filecenter.DataFileTypeEnum;
-import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialAuditStatusEnum;
+import com.machine.sdk.base.envm.pce.PceAuditStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialProcessStatusEnum;
 import com.machine.sdk.base.model.request.PageRequest;
@@ -30,7 +30,7 @@ public class DataMaterialQueryPageRequestVo extends PageRequest {
     private DataMaterialBusinessStatusEnum businessStatus;
 
     @Schema(description = "审核状态")
-    private DataMaterialAuditStatusEnum auditStatus;
+    private PceAuditStatusEnum auditStatus;
 
     @Schema(description = "素材分类ID集合")
     private Set<String> categoryIdSet;

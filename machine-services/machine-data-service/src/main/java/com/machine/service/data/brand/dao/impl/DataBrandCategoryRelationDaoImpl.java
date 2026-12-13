@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.machine.service.data.brand.dao.IDataBrandCategoryRelationDao;
 import com.machine.service.data.brand.dao.mapper.DataBrandCategoryRelationMapper;
 import com.machine.service.data.brand.dao.mapper.entity.DataBrandCategoryRelationEntity;
+import com.machine.starter.mq.producer.DataBrandIndexEventPublisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -19,9 +20,20 @@ public class DataBrandCategoryRelationDaoImpl implements IDataBrandCategoryRelat
     @Autowired
     private DataBrandCategoryRelationMapper relationMapper;
 
+    @Autowired
+    private DataBrandIndexEventPublisher indexPublisher;
+
     @Override
-    public void insert(DataBrandCategoryRelationEntity entity) {
-        relationMapper.insert(entity);
+    public void insertBatch(List<DataBrandCategoryRelationEntity> entityList) {
+        if (CollectionUtil.isEmpty(entityList)) {
+            return;
+        }
+        relationMapper.insert(entityList);
+        entityList.stream()
+                .map(DataBrandCategoryRelationEntity::getBrandId)
+                .filter(StrUtil::isNotBlank)
+                .distinct()
+                .forEach(indexPublisher::publish);
     }
 
     @Override
@@ -31,7 +43,10 @@ public class DataBrandCategoryRelationDaoImpl implements IDataBrandCategoryRelat
         }
         Wrapper<DataBrandCategoryRelationEntity> wrapper = new LambdaQueryWrapper<DataBrandCategoryRelationEntity>()
                 .eq(DataBrandCategoryRelationEntity::getBrandId, brandId);
-        relationMapper.delete(wrapper);
+        int rows = relationMapper.delete(wrapper);
+        if (rows > 0) {
+            indexPublisher.publish(brandId);
+        }
     }
 
     @Override
@@ -41,16 +56,6 @@ public class DataBrandCategoryRelationDaoImpl implements IDataBrandCategoryRelat
         }
         Wrapper<DataBrandCategoryRelationEntity> wrapper = new LambdaQueryWrapper<DataBrandCategoryRelationEntity>()
                 .eq(DataBrandCategoryRelationEntity::getCategoryId, categoryId);
-        return relationMapper.selectCount(wrapper);
-    }
-
-    @Override
-    public Long selectCountByCategoryIdSet(Set<String> categoryIdSet) {
-        if (CollectionUtil.isEmpty(categoryIdSet)) {
-            return 0L;
-        }
-        Wrapper<DataBrandCategoryRelationEntity> wrapper = new LambdaQueryWrapper<DataBrandCategoryRelationEntity>()
-                .in(DataBrandCategoryRelationEntity::getCategoryId, categoryIdSet);
         return relationMapper.selectCount(wrapper);
     }
 
@@ -72,5 +77,13 @@ public class DataBrandCategoryRelationDaoImpl implements IDataBrandCategoryRelat
         Wrapper<DataBrandCategoryRelationEntity> wrapper = new LambdaQueryWrapper<DataBrandCategoryRelationEntity>()
                 .in(DataBrandCategoryRelationEntity::getBrandId, brandIdSet);
         return relationMapper.selectList(wrapper);
+    }
+
+    @Override
+    public Set<String> selectBrandIdSetByCategoryIdSet(Set<String> categoryIdSet) {
+        if (CollectionUtil.isEmpty(categoryIdSet)) {
+            return Set.of();
+        }
+        return relationMapper.selectBrandIdSetByCategoryIdSet(categoryIdSet);
     }
 }

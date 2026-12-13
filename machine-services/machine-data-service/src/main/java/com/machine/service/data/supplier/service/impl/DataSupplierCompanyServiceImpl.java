@@ -9,7 +9,7 @@ import com.machine.client.data.supplier.dto.input.*;
 import com.machine.client.data.supplier.dto.output.DataSupplierCompanyDetailOutputDto;
 import com.machine.client.data.supplier.dto.output.DataSupplierCompanyListOutputDto;
 import com.machine.client.data.supplier.dto.output.DataSupplierCompanySimpleListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;

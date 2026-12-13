@@ -16,14 +16,14 @@ import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryTaskSta
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryTaskStatusOutputDto;
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookDeliveryTaskTrendOutputDto;
 import com.machine.sdk.base.envm.BaseEnum;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.webhook.BIamWebhookDeliveryAttemptTypeEnum;
 import com.machine.sdk.base.envm.biam.webhook.BIamWebhookDeliveryTaskStatusEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.self.domain.WebhookDeliveryMessage;
 import com.machine.sdk.self.envm.EventTypeEnum;
-import com.machine.starter.mq.constant.MqWebhookConstant;
+import com.machine.starter.mq.constant.MqWebhookTopicConstant;
 import com.machine.starter.mq.producer.CustomerRocketMqPublisher;
 import com.machine.starter.mq.support.MqTransactionHelper;
 import com.machine.service.iam.biam.webhook.dao.IBIamWebhookDeliveryAttemptDao;
@@ -486,7 +486,7 @@ public class BIamWebhookDeliveryTaskServiceImpl implements IBIamWebhookDeliveryT
 
         MqTransactionHelper.afterCommit(() -> {
             try {
-                customerRocketMqPublisher.sendDelay(MqWebhookConstant.WEBHOOK_DELIVERY_TOPIC, deliveryMessage, 0L);
+                customerRocketMqPublisher.sendDelay(MqWebhookTopicConstant.WEBHOOK_DELIVERY_TOPIC, deliveryMessage, 0L);
                 log.info("Webhook重新投递已发送投递消息，deliveryTaskId={} attemptNo={}", entity.getId(), attemptNo);
             } catch (Exception e) {
                 log.error("Webhook重新投递发送消息失败，任务退回原状态，deliveryTaskId={} attemptNo={}",

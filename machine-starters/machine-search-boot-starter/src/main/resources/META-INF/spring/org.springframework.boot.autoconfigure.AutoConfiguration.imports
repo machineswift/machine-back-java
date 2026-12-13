@@ -1,0 +1,3 @@
+com.machine.starter.search.SearchAutoConfiguration
+com.machine.starter.search.observability.SearchMetricsAutoConfiguration
+com.machine.starter.search.observability.SearchHealthAutoConfiguration

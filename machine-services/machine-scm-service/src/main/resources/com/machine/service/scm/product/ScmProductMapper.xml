@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.product.dao.mapper.ScmProductMapper">
+
+    <select id="selectPage" resultType="com.machine.service.scm.product.dao.mapper.entity.ScmProductEntity">
+        SELECT p.* FROM t_scm_product p
+        <where>
+            <if test="inputDto.merchantIdSet != null and inputDto.merchantIdSet.size > 0">
+                AND p.merchant_id IN
+                <foreach item="item" collection="inputDto.merchantIdSet" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="spuIdIn != null and spuIdIn.size > 0">
+                AND p.spu_id IN
+                <foreach item="item" collection="spuIdIn" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="inputDto.code != null and inputDto.code != ''">
+                AND p.code LIKE CONCAT('%', #{inputDto.code}, '%')
+            </if>
+            <if test="inputDto.name != null and inputDto.name != ''">
+                AND p.name LIKE CONCAT('%', #{inputDto.name}, '%')
+            </if>
+            <if test="inputDto.auditStatus != null">
+                AND p.audit_status = #{inputDto.auditStatus}
+            </if>
+            <if test="inputDto.businessStatus != null">
+                AND p.business_status = #{inputDto.businessStatus}
+            </if>
+            <if test="inputDto.saleStatus != null">
+                AND p.sale_status = #{inputDto.saleStatus}
+            </if>
+            <if test="inputDto.createStartTime != null">
+                AND p.create_time &gt;= #{inputDto.createStartTime}
+            </if>
+            <if test="inputDto.createEndTime != null">
+                AND p.create_time &lt;= #{inputDto.createEndTime}
+            </if>
+        </where>
+        ORDER BY p.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.series.dao.mapper.ScmBackCategorySeriesRelationMapper">
+
+    <!-- 按系列统计关联的后台分类数量 -->
+    <select id="countBySeriesIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        SELECT r.series_id AS id, count(0) AS count
+        FROM t_scm_back_category_series_relation r
+        WHERE r.series_id IN
+        <foreach item="item" collection="seriesIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY r.series_id
+    </select>
+
+</mapper>

@@ -2,5 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.machine.service.data.brand.dao.mapper.DataBrandCategoryRelationMapper">
 
+    <!-- 查询关联了指定分类集合的品牌ID（去重） -->
+    <select id="selectBrandIdSetByCategoryIdSet" resultType="java.lang.String">
+        SELECT DISTINCT bcr.brand_id
+        FROM t_data_brand_category_relation bcr
+        WHERE bcr.category_id IN
+        <foreach item="item" collection="categoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
 
 </mapper>

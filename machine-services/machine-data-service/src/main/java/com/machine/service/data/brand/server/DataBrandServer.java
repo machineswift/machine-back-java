@@ -4,14 +4,17 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.data.brand.IDataBrandClient;
 import com.machine.client.data.brand.dto.input.DataBrandCreateInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandIndexDocQueryInputDto;
+import com.machine.client.data.brand.dto.input.DataBrandQueryChildrenInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandQueryPageInputDto;
-import com.machine.client.data.brand.dto.input.DataBrandQuerySimplePageInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateCategoryInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateLogoAttachmentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateParentIdInputDto;
 import com.machine.client.data.brand.dto.input.DataBrandUpdateStatusInputDto;
 import com.machine.client.data.brand.dto.output.DataBrandDetailOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocOutputDto;
+import com.machine.client.data.brand.dto.output.DataBrandIndexDocPageOutputDto;
 import com.machine.client.data.brand.dto.output.DataBrandListOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
@@ -114,6 +117,18 @@ public class DataBrandServer implements IDataBrandClient {
     }
 
     @Override
+    @PostMapping("get_index_doc")
+    public DataBrandIndexDocOutputDto getIndexDoc(@RequestBody @Validated IdRequest request) {
+        return brandService.getIndexDoc(request.getId());
+    }
+
+    @Override
+    @PostMapping("list_index_doc_page")
+    public DataBrandIndexDocPageOutputDto listIndexDocPage(@RequestBody @Validated DataBrandIndexDocQueryInputDto inputDto) {
+        return brandService.listIndexDocPage(inputDto);
+    }
+
+    @Override
     @PostMapping("page")
     public PageResponse<DataBrandListOutputDto> page(@RequestBody @Validated DataBrandQueryPageInputDto inputDto) {
         Page<DataBrandListOutputDto> pageResult = brandService.page(inputDto);
@@ -126,19 +141,8 @@ public class DataBrandServer implements IDataBrandClient {
 
     @Override
     @PostMapping("children_page")
-    public PageResponse<DataBrandListOutputDto> childrenPage(@RequestBody @Validated DataBrandQueryPageInputDto inputDto) {
+    public PageResponse<DataBrandListOutputDto> childrenPage(@RequestBody @Validated DataBrandQueryChildrenInputDto inputDto) {
         Page<DataBrandListOutputDto> pageResult = brandService.childrenPage(inputDto);
-        return new PageResponse<>(
-                pageResult.getCurrent(),
-                pageResult.getSize(),
-                pageResult.getTotal(),
-                pageResult.getRecords());
-    }
-
-    @Override
-    @PostMapping("simple_page")
-    public PageResponse<DataBrandListOutputDto> simplePage(@RequestBody @Validated DataBrandQuerySimplePageInputDto inputDto) {
-        Page<DataBrandListOutputDto> pageResult = brandService.simplePage(inputDto);
         return new PageResponse<>(
                 pageResult.getCurrent(),
                 pageResult.getSize(),

@@ -1,0 +1,150 @@
+// 镜像仓库配置
+def harborRegistry = '192.168.122.118:8080'
+def harborProject = 'machine-dev'
+def harborCredId = 'harbor-credentials'
+
+// 需要构建镜像的模块
+def imageModules = [
+    // Servers
+    [module: 'machine-servers/machine-camunda-server', context: 'module'],
+    [module: 'machine-servers/machine-gateway-server', context: 'module'],
+    // Apps
+    [module: 'machine-apps/machine-admin-app',        context: 'module'],
+    [module: 'machine-apps/machine-iam-app',          context: 'module'],
+    [module: 'machine-apps/machine-mq-app',           context: 'module'],
+    [module: 'machine-apps/machine-openapi-app',      context: 'module'],
+    [module: 'machine-apps/machine-partner-app',      context: 'module'],
+    [module: 'machine-apps/machine-xxljob-app',       context: 'module'],
+    // Services
+    [module: 'machine-services/machine-ai-service',     context: 'module'],
+    [module: 'machine-services/machine-crm-service',    context: 'module'],
+    [module: 'machine-services/machine-data-service',   context: 'module'],
+    [module: 'machine-services/machine-hrm-service',    context: 'module'],
+    [module: 'machine-services/machine-iam-service',    context: 'module'],
+    [module: 'machine-services/machine-plugin-service', context: 'module'],
+    [module: 'machine-services/machine-scm-service',    context: 'module'],
+    [module: 'machine-services/machine-search-service', context: 'module'],
+    [module: 'machine-services/machine-tpp-service',    context: 'module']
+]
+
+pipeline {
+    agent none
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    parameters {
+        // 使用 Jenkins 内置布尔参数，不依赖已弃用的 Extended Choice Parameter 插件。
+        booleanParam(name: 'BUILD_MACHINE_CAMUNDA_SERVER', defaultValue: false, description: '构建 machine-camunda-server')
+        booleanParam(name: 'BUILD_MACHINE_GATEWAY_SERVER', defaultValue: false, description: '构建 machine-gateway-server')
+        booleanParam(name: 'BUILD_MACHINE_XXLJOB_APP', defaultValue: false, description: '构建 machine-xxljob-app')
+
+        booleanParam(name: 'BUILD_MACHINE_ADMIN_APP', defaultValue: true, description: '构建 machine-admin-app')
+        booleanParam(name: 'BUILD_MACHINE_IAM_APP', defaultValue: true, description: '构建 machine-iam-app')
+        booleanParam(name: 'BUILD_MACHINE_MQ_APP', defaultValue: true, description: '构建 machine-mq-app')
+        booleanParam(name: 'BUILD_MACHINE_OPENAPI_APP', defaultValue: true, description: '构建 machine-openapi-app')
+        booleanParam(name: 'BUILD_MACHINE_PARTNER_APP', defaultValue: true, description: '构建 machine-partner-app')
+
+        booleanParam(name: 'BUILD_MACHINE_IAM_SERVICE', defaultValue: true, description: '构建 machine-iam-service')
+        booleanParam(name: 'BUILD_MACHINE_DATA_SERVICE', defaultValue: true, description: '构建 machine-data-service')
+        booleanParam(name: 'BUILD_MACHINE_SCM_SERVICE', defaultValue: true, description: '构建 machine-scm-service')
+        booleanParam(name: 'BUILD_MACHINE_SEARCH_SERVICE', defaultValue: false, description: '构建 machine-search-service')
+        booleanParam(name: 'BUILD_MACHINE_AI_SERVICE', defaultValue: false, description: '构建 machine-ai-service')
+        booleanParam(name: 'BUILD_MACHINE_CRM_SERVICE', defaultValue: false, description: '构建 machine-crm-service')
+        booleanParam(name: 'BUILD_MACHINE_HRM_SERVICE', defaultValue: false, description: '构建 machine-hrm-service')
+        booleanParam(name: 'BUILD_MACHINE_PLUGIN_SERVICE', defaultValue: false, description: '构建 machine-plugin-service')
+        booleanParam(name: 'BUILD_MACHINE_TPP_SERVICE', defaultValue: false, description: '构建 machine-tpp-service')
+    }
+
+    stages {
+        stage('拉取代码 (浅克隆 dev)') {
+            agent any
+            steps {
+                deleteDir()
+                sh 'git clone -b dev --depth 1 https://atomgit.com/machineswift/machine-back-java.git'
+                sh 'cd machine-back-java && git branch && git log -1 --oneline'
+            }
+        }
+
+        stage('Maven 编译打包') {
+            agent {
+                docker {
+                    image 'maven:3.10.0-amazoncorretto-25'
+                }
+            }
+            steps {
+                dir('machine-back-java') {
+                    withCredentials([file(credentialsId: 'maven-settings-nexus', variable: 'MAVEN_SETTINGS')]) {
+
+                        sh 'cp "$MAVEN_SETTINGS" ./settings.xml'
+                        sh 'mvn -s ./settings.xml -Dmaven.repo.local=/tmp/.m2 clean install -DskipTests'
+                        // settings.xml 内含私服账号，构建完成后删除，避免进入镜像构建上下文
+                        sh 'rm -f ./settings.xml'
+                    }
+                }
+            }
+        }
+
+        stage('构建镜像并推送 Harbor') {
+            agent any
+            steps {
+                dir('machine-back-java') {
+                    withCredentials([usernamePassword(credentialsId: harborCredId,
+                                                      usernameVariable: 'HARBOR_USER',
+                                                      passwordVariable: 'HARBOR_PWD')]) {
+                        script {
+                            def buildTime = sh(returnStdout: true, script: 'date +%Y%m%d%H%M%S').trim()
+                            def versionTag = "dev-${buildTime}"
+                            def movingTag = 'dev'
+
+                            echo "镜像版本标签: ${versionTag}，浮动标签: ${movingTag}"
+
+                            def targets = imageModules.findAll { item ->
+                                def name = item.module.tokenize('/').last()
+                                def parameterName = "BUILD_${name.replaceAll('-', '_').toUpperCase()}"
+                                params[parameterName] == true
+                            }
+                            if (!targets) {
+                                error '至少勾选一个服务；为避免误推全部镜像，未勾选时不会构建。'
+                            }
+                            echo "本次构建 ${targets.size()} 个服务: ${targets.collect { it.module.tokenize('/').last() }.join(', ')}"
+
+                            sh "echo \"\$HARBOR_PWD\" | docker login -u \"\$HARBOR_USER\" --password-stdin ${harborRegistry}"
+
+                            try {
+                                targets.each { item ->
+                                    def name = item.module.tokenize('/').last()
+                                    def dockerfile = "${item.module}/Dockerfile"
+                                    def contextDir = item.context == 'root' ? '.' : item.module
+                                    def imageRepo = "${harborRegistry}/${harborProject}/${name}"
+
+                                    echo "==== 构建镜像 ${imageRepo}:${versionTag} (上下文: ${contextDir}) ===="
+
+                                    sh "docker build -f ${dockerfile} -t ${imageRepo}:${versionTag} ${contextDir}"
+                                    sh "docker push ${imageRepo}:${versionTag}"
+
+                                    sh "docker tag ${imageRepo}:${versionTag} ${imageRepo}:${movingTag}"
+                                    sh "docker push ${imageRepo}:${movingTag}"
+
+                                    // 推送成功后删除本地镜像，避免构建机磁盘堆积
+                                    sh "docker rmi ${imageRepo}:${versionTag} ${imageRepo}:${movingTag} || true"
+                                }
+                            } finally {
+                                sh "docker logout ${harborRegistry}"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            // cleanWs()
+            echo 'Pipeline finished'
+        }
+    }
+}

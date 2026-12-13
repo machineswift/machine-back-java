@@ -1,0 +1,23 @@
+machine:
+  search:
+    uris: ${machine.elasticsearch.uris:}
+    username: ${machine.elasticsearch.username:}
+    password: ${machine.elasticsearch.password:}
+    api-key: ${machine.elasticsearch.api-key:}
+    index-prefix: machine
+    connect-timeout: 3000
+    socket-timeout: 30000
+    max-page-size: 500
+    max-result-window: 10000
+    # 生产环境建议改为 false，由发布流程显式初始化索引
+    auto-create-index: true
+    bulk:
+      batch-size: 500
+      max-retries: 3
+      retry-backoff-ms: 200
+      refresh-policy: NONE
+    query:
+      default-track-total-hits: true
+      slow-query-threshold-ms: 500
+    health:
+      enabled: true

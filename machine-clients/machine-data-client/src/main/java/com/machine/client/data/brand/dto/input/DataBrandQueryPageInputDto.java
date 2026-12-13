@@ -1,6 +1,6 @@
 package com.machine.client.data.brand.dto.input;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.request.PageRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -14,9 +14,6 @@ import java.util.Set;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class DataBrandQueryPageInputDto extends PageRequest {
-
-    @Schema(description = "父品牌ID（查询子品牌时使用，根节点为 root）")
-    private String parentId;
 
     @Schema(description = "名称")
     private String name;

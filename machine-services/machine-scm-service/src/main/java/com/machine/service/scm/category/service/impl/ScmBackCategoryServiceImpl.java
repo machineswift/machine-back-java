@@ -19,18 +19,23 @@ import com.machine.sdk.base.exception.scm.ScmBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.sdk.base.tool.Tuples;
+import com.machine.service.scm.brand.dao.IScmBackCategoryBrandRelationDao;
 import com.machine.service.scm.category.dao.IScmBackCategoryDao;
 import com.machine.service.scm.category.dao.IScmBackCategoryFrontRelationDao;
 import com.machine.service.scm.category.dao.mapper.entity.ScmBackCategoryEntity;
 import com.machine.service.scm.category.service.IScmBackCategoryService;
 import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeGroupRelationDao;
 import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeRelationDao;
+import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeValueRelationDao;
 import com.machine.service.scm.attribute.dao.IScmAttributeDao;
 import com.machine.service.scm.attribute.dao.IScmAttributeGroupDao;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmBackCategoryAttributeGroupRelationEntity;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmBackCategoryAttributeRelationEntity;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeEntity;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmAttributeGroupEntity;
+import com.machine.service.scm.product.dao.IScmSpuDao;
+import com.machine.service.scm.series.dao.IScmBackCategorySeriesRelationDao;
+import com.machine.starter.mq.producer.DataBrandIndexEventPublisher;
 import com.machine.starter.redis.cache.scm.RedisScmBackCategoryCache;
 import com.machine.starter.redis.command.CustomerRedisCommands;
 import lombok.extern.slf4j.Slf4j;
@@ -68,28 +73,43 @@ public class ScmBackCategoryServiceImpl implements IScmBackCategoryService {
     private RedisScmBackCategoryCache cacheScmBackCategory;
 
     @Autowired
-    private IDataLeaf4ScmCodeClient leaf4ScmCodeClient;
+    private IDataLeaf4RedisClient leaf4RedisClient;
 
     @Autowired
-    private IDataLeaf4RedisClient leaf4RedisClient;
+    private IDataLeaf4ScmCodeClient leaf4ScmCodeClient;
 
     @Autowired
     private IScmBackCategoryDao backCategoryDao;
 
     @Autowired
-    private IScmBackCategoryFrontRelationDao backCategoryFrontRelationDao;
-
-    @Autowired
-    private IScmBackCategoryAttributeGroupRelationDao backCategoryAttributeGroupRelationDao;
-
-    @Autowired
-    private IScmBackCategoryAttributeRelationDao backCategoryAttributeRelationDao;
+    private IScmAttributeDao attributeDao;
 
     @Autowired
     private IScmAttributeGroupDao attributeGroupDao;
 
     @Autowired
-    private IScmAttributeDao attributeDao;
+    private IScmBackCategoryBrandRelationDao backCategoryBrandRelationDao;
+
+    @Autowired
+    private IScmBackCategoryFrontRelationDao backCategoryFrontRelationDao;
+
+    @Autowired
+    private IScmBackCategoryAttributeRelationDao backCategoryAttributeRelationDao;
+
+    @Autowired
+    private IScmBackCategoryAttributeGroupRelationDao backCategoryAttributeGroupRelationDao;
+
+    @Autowired
+    private IScmBackCategoryAttributeValueRelationDao backCategoryAttributeValueRelationDao;
+
+    @Autowired
+    private IScmBackCategorySeriesRelationDao backCategorySeriesRelationDao;
+
+    @Autowired
+    private IScmSpuDao spuDao;
+
+    @Autowired
+    private DataBrandIndexEventPublisher brandIndexPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -154,6 +174,26 @@ public class ScmBackCategoryServiceImpl implements IScmBackCategoryService {
         // 判断是否关联属性
         if (backCategoryAttributeRelationDao.countByBackCategoryIdSet(recursionSubIdSet) > 0) {
             throw new ScmBusinessException("scm.backCategory.service.delete.associationAttribute", "关联属性不能删除");
+        }
+
+        // 判断是否关联属性值
+        if (backCategoryAttributeValueRelationDao.countByBackCategoryIdSet(recursionSubIdSet) > 0) {
+            throw new ScmBusinessException("scm.backCategory.service.delete.associationAttributeValue", "关联属性值不能删除");
+        }
+
+        // 判断是否关联品牌配置
+        if (backCategoryBrandRelationDao.countByBackCategoryIdSet(recursionSubIdSet) > 0) {
+            throw new ScmBusinessException("scm.backCategory.service.delete.associationBrand", "关联品牌配置不能删除");
+        }
+
+        // 判断是否关联商品系列
+        if (backCategorySeriesRelationDao.countByBackCategoryIdSet(recursionSubIdSet) > 0) {
+            throw new ScmBusinessException("scm.backCategory.service.delete.associationSeries", "关联商品系列不能删除");
+        }
+
+        // 判断是否已被SPU使用
+        if (spuDao.countByCategoryIdIn(recursionSubIdSet) > 0) {
+            throw new ScmBusinessException("scm.backCategory.service.delete.associationSpu", "类目下存在SPU不能删除");
         }
 
         return backCategoryDao.deleteById(request.getId());
@@ -243,7 +283,17 @@ public class ScmBackCategoryServiceImpl implements IScmBackCategoryService {
                         "分组在分类全路径中不能重复");
             }
         }
-        return backCategoryDao.updateParentId(inputDto.getId(), inputDto.getParentId());
+
+        int rows = backCategoryDao.updateParentId(inputDto.getId(), inputDto.getParentId());
+        if (rows > 0) {
+            // 分类移动会改变子树下所有品牌的 backCategoryPathIds，重刷这些品牌的索引
+            Set<String> affectedBrandIdSet =
+                    backCategoryBrandRelationDao.selectBrandIdSetByBackCategoryIdSet(recursionSubIdSet);
+            for (String brandId : affectedBrandIdSet) {
+                brandIndexPublisher.publish(brandId);
+            }
+        }
+        return rows;
     }
 
     @Override

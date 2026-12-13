@@ -6,9 +6,14 @@ import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateBackCategoryIn
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateStatusInputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigDetailOutputDto;
+import com.machine.client.scm.brand.dto.output.ScmBrandConfigIndexDocOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigListOutputDto;
 import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
+
+import java.util.List;
+import java.util.Map;
 
 public interface IScmBrandConfigService {
 
@@ -25,4 +30,8 @@ public interface IScmBrandConfigService {
     ScmBrandConfigDetailOutputDto getById(IdRequest request);
 
     PageResponse<ScmBrandConfigListOutputDto> selectPage(ScmBrandConfigQueryPageInputDto inputDto);
+
+    List<ScmBrandConfigListOutputDto> listByBrandIdSet(IdSetRequest request);
+
+    Map<String, ScmBrandConfigIndexDocOutputDto> mapIndexDocByIdSet(IdSetRequest request);
 }

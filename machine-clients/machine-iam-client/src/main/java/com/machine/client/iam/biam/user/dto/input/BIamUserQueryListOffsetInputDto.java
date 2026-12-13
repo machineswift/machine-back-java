@@ -1,6 +1,6 @@
 package com.machine.client.iam.biam.user.dto.input;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.user.BIamUserTypeEnum;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

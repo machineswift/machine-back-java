@@ -10,7 +10,7 @@ import com.machine.client.iam.biam.webhook.dto.input.BIamWebhookEventUpdateStatu
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookEventDetailOutputDto;
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookEventListOutputDto;
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookEventSimpleOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;

@@ -1,6 +1,6 @@
 package com.machine.app.admin.scm.attribute.controller.vo.request;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.scm.category.ScmAttributeGroupTypeEnum;
 import com.machine.sdk.base.model.request.PageRequest;
 import io.swagger.v3.oas.annotations.media.Schema;

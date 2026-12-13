@@ -3,7 +3,7 @@ package com.machine.service.data.filecenter.material.dao.mapper.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.machine.sdk.base.envm.data.filecenter.DataFileTypeEnum;
-import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialAuditStatusEnum;
+import com.machine.sdk.base.envm.pce.PceAuditStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialProcessStatusEnum;
 import com.machine.starter.mybatis.BaseEntity;
@@ -45,7 +45,7 @@ public class DataMaterialEntity extends BaseEntity {
      * 审核状态
      */
     @TableField("audit_status")
-    private DataMaterialAuditStatusEnum auditStatus;
+    private PceAuditStatusEnum auditStatus;
 
     /**
      * 标题

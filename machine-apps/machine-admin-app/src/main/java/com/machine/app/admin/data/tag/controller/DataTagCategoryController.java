@@ -35,7 +35,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "创建智能标签分类")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -52,7 +52,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "删除智能标签分类")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -67,7 +67,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "修改智能标签分类")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -82,7 +82,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "修改智能标签分类排序")
     @PostMapping("update_sort")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:UPDATE_SORT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:UPDATE_SORT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -98,7 +98,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "修改智能标签分类父ID")
     @PostMapping("update_parent")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:UPDATE_PARENT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:UPDATE_PARENT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -113,7 +113,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "智能标签分类详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_TAG_CATEGORY,
@@ -125,7 +125,7 @@ public class DataTagCategoryController {
 
     @Operation(summary = "智能标签分类树(应用于组件弹窗)")
     @PostMapping("tree_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:TAG_CATEGORY:TREE_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:TAG_CATEGORY:TREE_SIMPLE')")
     public DataTagCategoryTreeSimpleOutputDto treeSimple(@RequestBody @Validated DataTagCategoryTreeRequestVo request) {
         return tagCategoryBusiness.treeSimple(request);
     }

@@ -142,7 +142,6 @@ public class BIamUserController {
 
     @Operation(summary = "分页查询用户(应用于组件弹窗)")
     @PostMapping("page_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:ACCESS_CONTROL:USER:PAGE_SIMPLE')")
     public PageResponse<BIamUserSimpleListResponseVo> pageSimple(
             @RequestBody @Validated BIamUserQueryPageRequestVo request) {
         return userBusiness.pageSimple(request);

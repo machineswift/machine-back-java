@@ -2,7 +2,7 @@ package com.machine.service.data.franchisee.dao;
 
 import com.machine.client.data.franchisee.dto.input.DataFranchiseeQueryListOffsetInputDto;
 import com.machine.client.data.supplier.dto.input.DataFranchiseeListUserIdInputDto;
-import com.machine.sdk.base.envm.DataCertificateTypeEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateTypeEnum;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
 import com.machine.sdk.base.model.dto.data.certificate.HealthCertificateDto;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;

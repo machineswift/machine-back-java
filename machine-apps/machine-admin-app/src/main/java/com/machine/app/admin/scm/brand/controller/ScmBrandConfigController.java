@@ -1,9 +1,11 @@
 package com.machine.app.admin.scm.brand.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.machine.app.admin.data.brand.controller.vo.response.DataBrandSimpleListResponseVo;
 import com.machine.app.admin.scm.brand.business.IScmBrandConfigBusiness;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigCreateRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigQueryPageRequestVo;
+import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigSelectableBrandQueryRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateBackCategoryRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateRequestVo;
 import com.machine.app.admin.scm.brand.controller.vo.request.ScmBrandConfigUpdateStatusRequestVo;
@@ -129,6 +131,18 @@ public class ScmBrandConfigController {
         return brandConfigBusiness.getById(request);
     }
 
+    @Operation(summary = "分页查询可选品牌（按业务域配置状态过滤）")
+    @PostMapping("page_selectable")
+    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:BRAND_CONFIG:PAGE_SELECTABLE')")
+    @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
+            module = ModuleEnum.SCM,
+            moduleEntity = ModuleEntityEnum.SCM_BRAND_CONFIG,
+            operateType = ActionTypeEnum.QUERY,
+            operateName = "分页查询可选品牌")
+    public PageResponse<DataBrandSimpleListResponseVo> pageSelectable(@RequestBody @Validated ScmBrandConfigSelectableBrandQueryRequestVo request) {
+        return brandConfigBusiness.pageSelectable(request);
+    }
+
     @Operation(summary = "分页查询品牌配置（应用于管理菜单）")
     @PostMapping("page_expand")
     @PreAuthorize("hasAuthority('MANAGE_APP:SCM:BRAND_CONFIG:PAGE_EXPAND')")
@@ -137,8 +151,7 @@ public class ScmBrandConfigController {
             moduleEntity = ModuleEntityEnum.SCM_BRAND_CONFIG,
             operateType = ActionTypeEnum.QUERY,
             operateName = "分页查询品牌配置（管理菜单）")
-    public PageResponse<ScmBrandConfigListResponseVo> pageExpand(
-            @RequestBody @Validated ScmBrandConfigQueryPageRequestVo request) {
+    public PageResponse<ScmBrandConfigListResponseVo> pageExpand(@RequestBody @Validated ScmBrandConfigQueryPageRequestVo request) {
         return brandConfigBusiness.pageExpand(request);
     }
 

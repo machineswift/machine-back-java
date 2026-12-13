@@ -1,10 +1,10 @@
 package com.machine.app.admin.data.franchisee.controller.vo.response;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.base.GenderEnum;
-import com.machine.sdk.base.envm.data.DataEducationalQualificationEnum;
-import com.machine.sdk.base.envm.data.DataFranchiseeEntityTypeEnum;
-import com.machine.sdk.base.envm.data.DataWorkExperienceTypeEnum;
+import com.machine.sdk.base.envm.data.employee.DataEducationalQualificationEnum;
+import com.machine.sdk.base.envm.data.franchisee.DataFranchiseeEntityTypeEnum;
+import com.machine.sdk.base.envm.data.employee.DataWorkExperienceTypeEnum;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

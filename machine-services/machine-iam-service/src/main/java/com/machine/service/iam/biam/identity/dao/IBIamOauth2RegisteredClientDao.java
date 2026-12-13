@@ -2,7 +2,7 @@ package com.machine.service.iam.biam.identity.dao;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.iam.biam.identity.dto.input.BIamOAuth2RegisteredClientPageQueryInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.service.iam.biam.identity.dao.mapper.entity.BIamOauth2RegisteredClientEntity;
 
 import java.util.List;

@@ -18,8 +18,6 @@ import org.springframework.context.annotation.Configuration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 操作日志 SCM 模块-前台分类 业务快照加载器注册。
@@ -88,11 +86,12 @@ public class ScmFrontCategoryOperateLogLoad extends AbstractModuleOperateLogLoad
             return empty;
         }
 
-        Map<String, ScmBackCategoryListOutputDto> backCategoryMap = loadBackCategoryMap(backCategoryClient);
-        List<BackCategoryItem> itemList = new ArrayList<>(relationList.size());
+        Map<String, ScmBackCategoryListOutputDto> backCategoryMap =
+                ScmSnapshotSupport.loadBackCategoryMap(backCategoryClient);
+        List<ScmBackCategorySnapshotItem> itemList = new ArrayList<>(relationList.size());
         for (ScmBackCategoryFrontRelationListOutputDto relation : relationList) {
             ScmBackCategoryListOutputDto backCategory = backCategoryMap.get(relation.getBackCategoryId());
-            BackCategoryItem item = new BackCategoryItem();
+            ScmBackCategorySnapshotItem item = new ScmBackCategorySnapshotItem();
             item.setBackCategoryId(relation.getBackCategoryId());
             item.setBackCategoryCode(null == backCategory ? null : backCategory.getCode());
             item.setBackCategoryName(null == backCategory ? null : backCategory.getName());
@@ -104,28 +103,9 @@ public class ScmFrontCategoryOperateLogLoad extends AbstractModuleOperateLogLoad
         return snapshot;
     }
 
-    private Map<String, ScmBackCategoryListOutputDto> loadBackCategoryMap(IScmBackCategoryClient backCategoryClient) {
-        List<ScmBackCategoryListOutputDto> list = backCategoryClient.listAll();
-        if (list == null || list.isEmpty()) {
-            return Map.of();
-        }
-        return list.stream()
-                .collect(Collectors.toMap(ScmBackCategoryListOutputDto::getId, Function.identity(), (a, b) -> a));
-    }
-
     @Data
     public static class BackCategorySnapshot {
 
-        private List<BackCategoryItem> backCategoryList;
-    }
-
-    @Data
-    public static class BackCategoryItem {
-
-        private String backCategoryId;
-
-        private String backCategoryCode;
-
-        private String backCategoryName;
+        private List<ScmBackCategorySnapshotItem> backCategoryList;
     }
 }

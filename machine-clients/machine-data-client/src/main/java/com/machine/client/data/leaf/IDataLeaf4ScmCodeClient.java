@@ -44,6 +44,24 @@ public interface IDataLeaf4ScmCodeClient {
     @GetMapping("attribute_group_code")
     String attributeGroupCode();
 
+    /**
+     * 商品系列编码
+     */
+    @GetMapping("series_code")
+    String seriesCode();
+
+    /**
+     * SPU编码
+     */
+    @GetMapping("spu_code")
+    String spuCode();
+
+    /**
+     * 商品编码
+     */
+    @GetMapping("product_code")
+    String productCode();
+
 }
 
 

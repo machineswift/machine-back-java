@@ -3,7 +3,7 @@ package com.machine.service.data.employee.dao;
 import com.machine.client.data.employee.dto.input.DataShopEmployeeListUserIdInputDto;
 import com.machine.client.data.employee.dto.input.DataShopEmployeeQueryListOffsetInputDto;
 import com.machine.sdk.base.envm.base.StorageTypeEnum;
-import com.machine.sdk.base.envm.data.DataShopEmployeeStatusEnum;
+import com.machine.sdk.base.envm.data.employee.DataShopEmployeeStatusEnum;
 import com.machine.sdk.base.model.dto.data.certificate.HealthCertificateDto;
 import com.machine.sdk.base.model.dto.data.certificate.IdentityCardDto;
 import com.machine.service.data.employee.dao.mapper.entity.DataShopEmployeeEntity;

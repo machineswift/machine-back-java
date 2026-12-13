@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.data.filecenter.attachment.business.IDataAttachmentBusiness;
+import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentCurrentFileResponseVo;
 import com.machine.app.admin.data.filecenter.attachment.controller.vo.response.DataAttachmentVersionResponseVo;
 import com.machine.client.data.filecenter.attachment.IDataAttachmentClient;
 import com.machine.client.data.filecenter.attachment.IDataAttachmentVersionClient;
@@ -191,6 +192,42 @@ public class DataAttachmentBusinessImpl implements IDataAttachmentBusiness {
         attachmentOperationLogPublisher.publish(attachmentId, DataAttachmentOperationTypeEnum.DOWNLOAD,
                 OperateSourceEnum.ADMIN_APP, ModuleEnum.DATA);
         return urlList;
+    }
+
+    @Override
+    public Map<String, List<DataAttachmentCurrentFileResponseVo>> mapCurrentFile(Set<String> attachmentIdSet) {
+        if (CollectionUtil.isEmpty(attachmentIdSet)) {
+            return Map.of();
+        }
+        Map<String, DataAttachmentWithCurrentFileInfoOutputDto> attachmentMap =
+                dataAttachmentClient.mapCurrentByAttachmentIdSet(new IdSetRequest(attachmentIdSet));
+        if (CollectionUtil.isEmpty(attachmentMap)) {
+            return Map.of();
+        }
+
+        Map<String, List<DataAttachmentCurrentFileResponseVo>> resultMap = new HashMap<>(attachmentMap.size());
+        long now = System.currentTimeMillis();
+        attachmentMap.forEach((attachmentId, attachment) -> {
+            if (null == attachment
+                    || null == attachment.getExpireTime()
+                    || now + 5 * 1000 > attachment.getExpireTime()
+                    || CollectionUtil.isEmpty(attachment.getFileInfoList())) {
+                return;
+            }
+            List<DataAttachmentCurrentFileResponseVo> fileList = new ArrayList<>(attachment.getFileInfoList().size());
+            for (DataAttachmentWithCurrentFileInfoOutputDto.DataFileInfo dataFileInfo : attachment.getFileInfoList()) {
+                DataAttachmentCurrentFileResponseVo responseVo = new DataAttachmentCurrentFileResponseVo();
+                responseVo.setFileId(dataFileInfo.getId());
+                responseVo.setName(dataFileInfo.getOriginalName());
+                // 图片用缩略图地址，其它类型用预览地址
+                responseVo.setUrl(DataFileTypeEnum.IMAGE == dataFileInfo.getFileType()
+                        ? obsFileService.generateThPresignedUrl(dataFileInfo.getFileInfo())
+                        : obsFileService.generatePresignedUrl(dataFileInfo.getFileInfo(), false));
+                fileList.add(responseVo);
+            }
+            resultMap.put(attachmentId, fileList);
+        });
+        return resultMap;
     }
 
     @Override

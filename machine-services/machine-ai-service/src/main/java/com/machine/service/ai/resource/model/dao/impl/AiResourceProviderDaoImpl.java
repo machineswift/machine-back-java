@@ -2,8 +2,8 @@ package com.machine.service.ai.resource.model.dao.impl;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.machine.sdk.base.envm.StatusEnum;
-import com.machine.sdk.base.envm.ai.AiProviderEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
+import com.machine.sdk.base.envm.ai.provider.AiProviderEnum;
 import com.machine.service.ai.resource.model.dao.IAiResourceProviderDao;
 import com.machine.service.ai.resource.model.dao.mapper.AiResourceProviderMapper;
 import com.machine.service.ai.resource.model.dao.mapper.entity.AiResourceProviderEntity;

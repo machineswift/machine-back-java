@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.data.area.IDataAreaClient;
 import com.machine.client.data.area.dto.output.DataAreaTreeOutputDto;
-import com.machine.sdk.base.envm.data.DataCountryEnum;
+import com.machine.sdk.base.envm.data.area.DataCountryEnum;
 import com.machine.sdk.base.tool.TreeUtil;
 import com.machine.sdk.base.tool.Tuples;
 import com.machine.starter.redis.command.CustomerRedisCommands;

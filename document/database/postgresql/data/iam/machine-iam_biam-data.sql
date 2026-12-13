@@ -68,6 +68,8 @@ VALUES ('machine', 'root', 'APP', 'MACHINE', 'machine', 'machine', 800, 'system'
 
        ('system', 'manage_app', 'MODULE', 'MANAGE_APP:SYSTEM', '系统管理', '系统管理', 9000, 'system',
         1729736640000, 'system', 1729736640000),
+       ('data', 'manage_app', 'MODULE', 'MANAGE_APP:DATA', '基础数据', '基础数据', 5000, 'system',
+        1794726056000, 'system', 1794726056000),
        ('fm', 'manage_app', 'MODULE', 'MANAGE_APP:FM', '财务管理', '财务管理', 8000, 'system',
         1729736640000, 'system', 1729736640000),
        ('hrm', 'manage_app', 'MODULE', 'MANAGE_APP:HRM', '人力资源', '人力资源', 7000, 'system',
@@ -90,6 +92,31 @@ VALUES ('machine', 'root', 'APP', 'MACHINE', 'machine', 'machine', 800, 'system'
         1729736640000, 'system', 1729736640000),
        ('openapi_app_crm', 'openapi_app', 'MODULE', 'OPENAPI_APP:CRM', '客户关系', '客户关系', 1500, 'root',
         1729736640000, 'system', 1729736640000)
+;
+
+-- 基础数据菜单骨架：模块 → 目录（DIRECTORY）→ 菜单（MENU）
+-- 新增基础数据菜单时先并入已有目录，确无归属再开新目录，避免菜单平铺
+INSERT INTO t_biam_permission (id, parent_id, resource_type, code, name, description, sort,
+                               create_by, create_time, update_by, update_time)
+VALUES ('data_common', 'data', 'DIRECTORY', 'MANAGE_APP:DATA:COMMON', '通用资料', '品牌、标签等跨业务域共用的主数据', 3000,
+        'system', 1794726056000, 'system', 1794726056000),
+       ('data_org', 'data', 'DIRECTORY', 'MANAGE_APP:DATA:ORG', '组织与渠道', '区域、门店等组织与渠道主数据', 2000,
+        'system', 1794726056000, 'system', 1794726056000),
+       ('data_content', 'data', 'DIRECTORY', 'MANAGE_APP:DATA:CONTENT', '内容管理', '素材等公共内容资产', 1000,
+        'system', 1794726056000, 'system', 1794726056000),
+
+       ('data_common_brand', 'data_common', 'MENU', 'MANAGE_APP:DATA:COMMON:BRAND', '品牌管理', '品牌管理', 2000,
+        'system', 1794726056000, 'system', 1794726056000),
+       ('data_common_tag', 'data_common', 'MENU', 'MANAGE_APP:DATA:COMMON:TAG', '标签管理', '标签管理', 1000,
+        'system', 1794726056000, 'system', 1794726056000),
+
+       ('data_org_area', 'data_org', 'MENU', 'MANAGE_APP:DATA:ORG:AREA', '区域管理', '区域管理', 2000,
+        'system', 1794726056000, 'system', 1794726056000),
+       ('data_org_shop', 'data_org', 'MENU', 'MANAGE_APP:DATA:ORG:SHOP', '门店管理', '门店管理', 1000,
+        'system', 1794726056000, 'system', 1794726056000),
+
+       ('data_content_material', 'data_content', 'MENU', 'MANAGE_APP:DATA:CONTENT:MATERIAL', '素材管理', '素材管理', 2000,
+        'system', 1794726056000, 'system', 1794726056000)
 ;
 
 

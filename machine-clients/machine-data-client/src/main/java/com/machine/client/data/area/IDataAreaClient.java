@@ -6,7 +6,7 @@ import com.machine.client.data.area.dto.input.DataAreaUpdateParentInputDto;
 import com.machine.client.data.area.dto.output.DataAreaDetailOutputDto;
 import com.machine.client.data.area.dto.output.DataAreaTreeOutputDto;
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
-import com.machine.sdk.base.envm.data.DataCountryEnum;
+import com.machine.sdk.base.envm.data.area.DataCountryEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.Tuples;
 import org.springframework.cloud.openfeign.FeignClient;

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.machine.client.data.employee.dto.input.DataCompanyEmployeeListUserIdInputDto;
 import com.machine.client.data.employee.dto.input.DataCompanyEmployeeQueryListOffsetInputDto;
-import com.machine.sdk.base.envm.hrm.HrmEmployeeStatusEnum;
+import com.machine.sdk.base.envm.hrm.employee.HrmEmployeeStatusEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.self.domain.data.employee.DataCompanyEmployeeDto;
 import com.machine.sdk.self.envm.EventTypeEnum;

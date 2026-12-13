@@ -13,8 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -69,6 +71,29 @@ public class RedisDataBrandCategoryCache {
                     .toList());
         }
         return idSet;
+    }
+
+    /**
+     * 指定分类的祖先链路（含自身），用于「关联父节点，选中子节点也能命中」
+     */
+    public Set<String> recursionListParentId(Collection<String> categoryIdSet) {
+        if (CollectionUtil.isEmpty(categoryIdSet)) {
+            return Set.of();
+        }
+        DataBrandCategoryTreeSimpleOutputDto tree = treeAllSimple();
+        if (null == tree) {
+            return Set.of();
+        }
+
+        Set<String> parentIdSet = new HashSet<>();
+        Map<String, List<DataBrandCategoryTreeSimpleOutputDto>> nodeListMap =
+                TreeUtil.getParentNodeListMap(tree, new HashSet<>(categoryIdSet));
+        for (List<DataBrandCategoryTreeSimpleOutputDto> nodeList : nodeListMap.values()) {
+            for (DataBrandCategoryTreeSimpleOutputDto node : nodeList) {
+                parentIdSet.add(node.getId());
+            }
+        }
+        return parentIdSet;
     }
 
     public DataBrandCategoryTreeSimpleOutputDto treeAllSimple() {

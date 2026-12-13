@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.data.filecenter.material.dto.input.*;
 import com.machine.client.data.filecenter.material.dto.output.DataMaterialDetailOutputDto;
 import com.machine.client.data.filecenter.material.dto.output.DataMaterialListOutputDto;
-import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialAuditStatusEnum;
+import com.machine.sdk.base.envm.pce.PceAuditStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialProcessStatusEnum;
 import com.machine.sdk.base.exception.data.DataBusinessException;
@@ -50,7 +50,7 @@ public class DataMaterialServiceImpl implements IDataMaterialService {
         entity.setTitle(inputDto.getTitle());
         entity.setProcessStatus(DataMaterialProcessStatusEnum.NOT_STARTED);
         entity.setBusinessStatus(DataMaterialBusinessStatusEnum.DRAFT);
-        entity.setAuditStatus(DataMaterialAuditStatusEnum.NOT_SUBMITTED);
+        entity.setAuditStatus(PceAuditStatusEnum.NOT_SUBMITTED);
         return dataMaterialDao.insert(entity);
     }
 

@@ -3,7 +3,7 @@ package com.machine.starter.security.authorization.openapi;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.machine.sdk.base.context.AppContextHolder;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.biam.identity.BIamOAuth2RegisteredClientDto;
 import com.machine.starter.redis.caffeine.CaffeineCacheRegisteredClient;
 import com.machine.starter.security.config.SecurityConstant;

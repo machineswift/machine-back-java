@@ -9,7 +9,7 @@ import com.machine.client.iam.biam.permission.dto.output.BIamPermissionTreeOutpu
 import com.machine.client.iam.biam.role.dto.input.*;
 import com.machine.client.iam.biam.role.dto.output.BIamRoleDetailOutputDto;
 import com.machine.client.iam.biam.role.dto.output.BIamRoleListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.permission.BIamDataPermissionScopeTypeEnum;
 import com.machine.sdk.base.envm.biam.permission.BIamPermissionResourceTypeEnum;
 import com.machine.sdk.base.envm.biam.permission.BIamPermissionTypeEnum;

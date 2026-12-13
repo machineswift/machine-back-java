@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.data.supplier.dto.input.DataSupplierCompanyPageInputDto;
 import com.machine.client.data.supplier.dto.input.DataSupplierCompanyQueryListOffsetInputDto;
 import com.machine.client.data.supplier.dto.input.DataSupplierCompanySimplePageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.base.model.dto.IdStatusDto;
 import com.machine.sdk.self.envm.EventTypeEnum;

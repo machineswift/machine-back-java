@@ -1,6 +1,6 @@
 package com.machine.app.admin.data.shop.controller.vo.response;
 
-import com.machine.sdk.base.envm.data.DataCertificateStatusEnum;
+import com.machine.sdk.base.envm.data.certificate.DataCertificateStatusEnum;
 import com.machine.sdk.base.model.dto.data.certificate.shop.DataShopFoodBusinessLicenseDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

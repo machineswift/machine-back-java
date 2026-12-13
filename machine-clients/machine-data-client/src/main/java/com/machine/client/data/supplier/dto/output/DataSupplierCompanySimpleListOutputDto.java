@@ -1,6 +1,6 @@
 package com.machine.client.data.supplier.dto.output;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

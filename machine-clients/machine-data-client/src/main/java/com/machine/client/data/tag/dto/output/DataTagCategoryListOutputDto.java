@@ -1,6 +1,6 @@
 package com.machine.client.data.tag.dto.output;
 
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,8 +19,8 @@ public class DataTagCategoryListOutputDto {
     @Schema(description = "编码")
     private String code;
 
-    @Schema(description = "画像主体类型（ProfileSubjectTypeEnum）")
-    private ProfileSubjectTypeEnum type;
+    @Schema(description = "画像主体类型（DataTagSubjectTypeEnum）")
+    private DataTagSubjectTypeEnum type;
 
     @Schema(description = "名称")
     private String name;

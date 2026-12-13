@@ -2,7 +2,7 @@ package com.machine.service.data.brand.dao.mapper.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.starter.mybatis.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -76,6 +76,5 @@ public class DataBrandEntity extends BaseEntity {
      */
     @TableField("description")
     private String description;
-
 
 }

@@ -38,7 +38,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "新增品牌分类")
     @PostMapping("create")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:CREATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:CREATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND_CATEGORY,
@@ -55,7 +55,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "删除品牌分类")
     @PostMapping("delete")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:DELETE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:DELETE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND_CATEGORY,
@@ -70,7 +70,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "修改品牌分类")
     @PostMapping("update")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:UPDATE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:UPDATE')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND_CATEGORY,
@@ -85,7 +85,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "修改品牌分类父节点")
     @PostMapping("update_parent")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:UPDATE_PARENT')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:UPDATE_PARENT')")
     @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND_CATEGORY,
@@ -100,7 +100,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "品牌分类详情")
     @PostMapping("detail")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:DETAIL')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:DETAIL')")
     @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
             module = ModuleEnum.DATA,
             moduleEntity = ModuleEntityEnum.DATA_BRAND_CATEGORY,
@@ -112,7 +112,7 @@ public class DataBrandCategoryController {
 
     @Operation(summary = "品牌分类树(选择器)")
     @GetMapping("tree_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SYSTEM:BASIC_DATA:BRAND_CATEGORY:TREE_SIMPLE')")
+    @PreAuthorize("hasAuthority('MANAGE_APP:DATA:COMMON:BRAND_CATEGORY:TREE_SIMPLE')")
     public DataBrandCategorySimpleTreeResponseVo treeAllSimple() {
         return brandCategoryBusiness.treeAllSimple();
     }

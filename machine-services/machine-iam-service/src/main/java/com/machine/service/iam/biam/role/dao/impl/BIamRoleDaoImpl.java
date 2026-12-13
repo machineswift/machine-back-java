@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.machine.client.iam.biam.role.dto.input.BIamRoleListSubInputDto;
 import com.machine.client.iam.biam.role.dto.input.BIamRoleQueryPageInputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.IdDto;
 import com.machine.sdk.base.model.dto.IdStatusDto;
 import com.machine.sdk.self.envm.EventTypeEnum;

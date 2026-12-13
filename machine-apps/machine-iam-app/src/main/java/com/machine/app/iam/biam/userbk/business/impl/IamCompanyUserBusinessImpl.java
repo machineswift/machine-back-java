@@ -33,8 +33,8 @@ import com.machine.client.iam.biam.userbk.dto.input.IamCompanyUserQueryPageInput
 import com.machine.client.iam.biam.user.dto.input.BIamUserTypeExistsTypeInputDto;
 import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
 import com.machine.client.iam.biam.user.dto.output.BIamUserListOutputDto;
-import com.machine.sdk.base.envm.hrm.HrmEmployeeStatusEnum;
-import com.machine.sdk.base.envm.data.DataShopEmployeeStatusEnum;
+import com.machine.sdk.base.envm.hrm.employee.HrmEmployeeStatusEnum;
+import com.machine.sdk.base.envm.data.employee.DataShopEmployeeStatusEnum;
 import com.machine.sdk.base.envm.biam.user.BIamUserTypeEnum;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;

@@ -46,7 +46,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -86,34 +85,29 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
 
     @Override
     public String create(ScmBackCategoryCreateRequestVo request) {
-        log.info("创建后台分类，request={}", JSONUtil.toJsonStr(request));
         ScmBackCategoryCreateInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmBackCategoryCreateInputDto.class);
         return backCategoryClient.create(inputDto);
     }
 
     @Override
     public void deleteById(IdRequest request) {
-        log.info("删除后台分类，id={}", request.getId());
         backCategoryClient.deleteById(request);
     }
 
     @Override
     public void update(ScmBackCategoryUpdateRequestVo request) {
-        log.info("修改后台分类，request={}", JSONUtil.toJsonStr(request));
         ScmBackCategoryUpdateInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmBackCategoryUpdateInputDto.class);
         backCategoryClient.update(inputDto);
     }
 
     @Override
     public void updateParent(ScmBackCategoryUpdateParentRequestVo request) {
-        log.info("修改后台分类父ID，request={}", JSONUtil.toJsonStr(request));
         ScmBackCategoryUpdateParentInputDto inputDto = JSONUtil.toBean(JSONUtil.toJsonStr(request), ScmBackCategoryUpdateParentInputDto.class);
         backCategoryClient.updateParent(inputDto);
     }
 
     @Override
     public void updateAttributeGroup(ScmBackCategoryUpdateAttributeGroupRequestVo request) {
-        log.info("修改后台分类关联属性分组，request={}", JSONUtil.toJsonStr(request));
         ScmBackCategoryUpdateAttributeGroupInputDto inputDto = new ScmBackCategoryUpdateAttributeGroupInputDto();
         inputDto.setId(request.getId());
         inputDto.setAttributeGroupItemList(
@@ -124,7 +118,6 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
 
     @Override
     public void updateAttribute(ScmBackCategoryUpdateAttributeRequestVo request) {
-        log.info("修改后台分类关联属性，request={}", JSONUtil.toJsonStr(request));
         ScmBackCategoryUpdateAttributeInputDto inputDto = new ScmBackCategoryUpdateAttributeInputDto();
         inputDto.setId(request.getId());
         inputDto.setAttributeItemList(
@@ -135,7 +128,6 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
 
     @Override
     public ScmBackCategoryDetailResponseVo getById(IdRequest request) {
-        log.info("获取后台分类详情，id={}", request.getId());
         ScmBackCategoryDetailOutputDto outputDto = backCategoryClient.getById(request);
 
         ScmBackCategoryDetailResponseVo responseVo = JSONUtil.toBean(JSONUtil.toJsonStr(outputDto), ScmBackCategoryDetailResponseVo.class);
@@ -227,8 +219,8 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
             postorderTraversalAndCountChildren(treeExprandOutputDto);
         }
 
-        {//计算关联的前台分类数
-            calculateFrontCount(treeExprandOutputDto);
+        {//填充关联的前台分类数（数据库按后台分类聚合）
+            calculateFrontCount(allNodes);
         }
 
         {//计算关联的属性分组数
@@ -265,30 +257,27 @@ public class ScmBackCategoryBusinessImpl implements IScmBackCategoryBusiness {
     }
 
     /**
-     * 计算关联的前台分类数
+     * 填充每个后台分类关联的前台分类数量（由数据库按后台分类聚合）
      */
-    private void calculateFrontCount(ScmBackCategoryTreeExpandResponseVo allTree) {
-        List<ScmBackCategoryFrontRelationListOutputDto> relationList = backCategoryFrontRelationClient.listAll();
-
-        if (CollectionUtil.isEmpty(relationList)) {
+    private void calculateFrontCount(List<ScmBackCategoryTreeExpandResponseVo> allNodes) {
+        if (CollectionUtil.isEmpty(allNodes)) {
             return;
         }
 
-        Map<String, Set<String>> backFrontIdMap = new HashMap<>();
-        for (ScmBackCategoryFrontRelationListOutputDto relation : relationList) {
-            String backCategoryId = relation.getBackCategoryId();
-            String frontCategoryId = relation.getFrontCategoryId();
-
-            Set<String> frontIdSet = backFrontIdMap.computeIfAbsent(backCategoryId, k -> new HashSet<>());
-            frontIdSet.add(frontCategoryId);
+        Set<String> backCategoryIdSet = allNodes.stream()
+                .map(ScmBackCategoryTreeExpandResponseVo::getId)
+                .collect(Collectors.toSet());
+        Map<String, Integer> frontCategoryCountMap = backCategoryFrontRelationClient
+                .mapFrontCategoryCountByBackCategoryIdSet(new IdSetRequest(backCategoryIdSet));
+        if (CollectionUtil.isEmpty(frontCategoryCountMap)) {
+            return;
         }
 
-        for (Map.Entry<String, Set<String>> entry : backFrontIdMap.entrySet()) {
-            ScmBackCategoryTreeExpandResponseVo targetNode = TreeUtil.findNode(allTree, entry.getKey());
-            if (null == targetNode) {
-                continue;
+        for (ScmBackCategoryTreeExpandResponseVo node : allNodes) {
+            Integer frontCategoryNumber = frontCategoryCountMap.get(node.getId());
+            if (null != frontCategoryNumber) {
+                node.setFrontCategoryNumber(frontCategoryNumber);
             }
-            targetNode.setFrontCategoryNumber(entry.getValue().size());
         }
     }
 

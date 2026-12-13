@@ -4,12 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeGroupRelationDao;
 import com.machine.service.scm.attribute.dao.mapper.ScmBackCategoryAttributeGroupRelationMapper;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmBackCategoryAttributeGroupRelationEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -70,6 +72,22 @@ public class ScmBackCategoryAttributeGroupRelationDaoImpl implements IScmBackCat
                 new LambdaQueryWrapper<ScmBackCategoryAttributeGroupRelationEntity>()
                         .in(ScmBackCategoryAttributeGroupRelationEntity::getBackCategoryId, backCategoryIdSet);
         return relationMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public List<IdCountDto> countGroupByGroupIdSet(Collection<String> groupIdSet) {
+        if (CollectionUtil.isEmpty(groupIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countByGroupIdSet(groupIdSet);
+    }
+
+    @Override
+    public List<IdCountDto> countGroupByBackCategoryIdSet(Collection<String> backCategoryIdSet) {
+        if (CollectionUtil.isEmpty(backCategoryIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countByBackCategoryIdSet(backCategoryIdSet);
     }
 
     @Override

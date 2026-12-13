@@ -8,7 +8,7 @@ import com.machine.client.iam.biam.identity.dto.input.*;
 import com.machine.client.iam.biam.identity.dto.output.BIamOAuth2RegisteredClientDetailOutputDto;
 import com.machine.client.iam.biam.identity.dto.output.BIamOAuth2RegisteredClientListOutputDto;
 import com.machine.client.iam.biam.permission.dto.output.BIamPermissionTreeOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.identity.BIamAuthorizationGrantTypeEnum;
 import com.machine.sdk.base.envm.biam.role.BIamRoleTypeEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;

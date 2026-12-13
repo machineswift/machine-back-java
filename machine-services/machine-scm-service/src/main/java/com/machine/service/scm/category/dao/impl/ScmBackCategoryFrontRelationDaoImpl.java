@@ -4,12 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.service.scm.category.dao.IScmBackCategoryFrontRelationDao;
 import com.machine.service.scm.category.dao.mapper.ScmBackCategoryFrontRelationMapper;
 import com.machine.service.scm.category.dao.mapper.entity.ScmBackCategoryFrontRelationEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -70,6 +72,22 @@ public class ScmBackCategoryFrontRelationDaoImpl implements IScmBackCategoryFron
         Wrapper<ScmBackCategoryFrontRelationEntity> wrapper = new LambdaQueryWrapper<ScmBackCategoryFrontRelationEntity>()
                 .in(ScmBackCategoryFrontRelationEntity::getFrontCategoryId, frontCategoryIdSet);
         return relationMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public List<IdCountDto> countBackCategoryByFrontCategoryIdSet(Collection<String> frontCategoryIdSet) {
+        if (CollectionUtil.isEmpty(frontCategoryIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countBackCategoryByFrontCategoryIdSet(frontCategoryIdSet);
+    }
+
+    @Override
+    public List<IdCountDto> countFrontCategoryByBackCategoryIdSet(Collection<String> backCategoryIdSet) {
+        if (CollectionUtil.isEmpty(backCategoryIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countFrontCategoryByBackCategoryIdSet(backCategoryIdSet);
     }
 
     @Override

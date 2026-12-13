@@ -19,8 +19,9 @@ import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupDetailOutput
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupItemOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupListOutputDto;
 import com.machine.client.scm.attribute.dto.output.ScmAttributeGroupSimpleListOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.exception.scm.ScmBusinessException;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
@@ -41,7 +42,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -294,9 +294,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return backCategoryAttributeGroupRelationDao.listByGroupIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryAttributeGroupRelationEntity::getGroupId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(backCategoryAttributeGroupRelationDao.countGroupByGroupIdSet(request.getIdSet()));
     }
 
     @Override
@@ -304,9 +302,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return attributeGroupAttributeRelationDao.listByGroupIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmAttributeGroupAttributeRelationEntity::getGroupId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(attributeGroupAttributeRelationDao.countAttributeByGroupIdSet(request.getIdSet()));
     }
 
     @Override
@@ -314,9 +310,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return backCategoryAttributeGroupRelationDao.listByBackCategoryIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryAttributeGroupRelationEntity::getBackCategoryId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(backCategoryAttributeGroupRelationDao.countGroupByBackCategoryIdSet(request.getIdSet()));
     }
 
     @Override
@@ -324,9 +318,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return attributeGroupAttributeRelationDao.listByAttributeIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmAttributeGroupAttributeRelationEntity::getAttributeId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(attributeGroupAttributeRelationDao.countAttributeByAttributeIdSet(request.getIdSet()));
     }
 
     @Override
@@ -427,10 +419,7 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
     public PageResponse<ScmAttributeGroupListOutputDto> pageExpand(ScmAttributeGroupQueryPageInputDto inputDto) {
         Set<String> backCategoryIdIn = null;
         if (CollectionUtil.isNotEmpty(inputDto.getBackCategoryIdSet())) {
-            backCategoryIdIn = new HashSet<>();
-            for (String backCategoryId : inputDto.getBackCategoryIdSet()) {
-                backCategoryIdIn.addAll(cacheScmBackCategory.recursionSubId(backCategoryId));
-            }
+            backCategoryIdIn = cacheScmBackCategory.recursionSubIdSet(inputDto.getBackCategoryIdSet());
             if (backCategoryIdIn.isEmpty()) {
                 return new PageResponse<>(inputDto.getCurrent(), inputDto.getSize(), 0L);
             }
@@ -444,6 +433,14 @@ public class ScmAttributeGroupServiceImpl implements IScmAttributeGroupService {
                 .map(entity -> JSONUtil.toBean(JSONUtil.toJsonStr(entity), ScmAttributeGroupListOutputDto.class))
                 .collect(Collectors.toList());
         return new PageResponse<>(page.getCurrent(), page.getSize(), page.getTotal(), records);
+    }
+
+    private Map<String, Integer> toCountMap(List<IdCountDto> countDtoList) {
+        if (CollectionUtil.isEmpty(countDtoList)) {
+            return Map.of();
+        }
+        return countDtoList.stream()
+                .collect(Collectors.toMap(IdCountDto::getId, dto -> dto.getCount().intValue()));
     }
 
 }

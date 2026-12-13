@@ -58,7 +58,7 @@ CREATE INDEX idx_t_ai_resource_model_03 ON t_ai_resource_model (create_time);
 
 ALTER TABLE t_ai_resource_model
     ADD CONSTRAINT fk_t_ai_resource_model_provider_id
-        FOREIGN KEY (provider_id) REFERENCES t_ai_resource_provider(id) ON DELETE CASCADE;
+        FOREIGN KEY (provider_id) REFERENCES t_ai_resource_provider(id) ON DELETE RESTRICT;
 
 -- 字段注释
 COMMENT ON TABLE t_ai_resource_model IS '模型配置表';

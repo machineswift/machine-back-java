@@ -2,11 +2,16 @@ package com.machine.app.admin.scm.attribute.controller;
 
 import cn.hutool.json.JSONUtil;
 import com.machine.app.admin.scm.attribute.business.IScmAttributeValueBusiness;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueBatchAddBackCategoryRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueBatchRemoveBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueCreateRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueListByAttributeRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueQueryLeafBackCategoryRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueUpdateBackCategoryRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueUpdateRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueUpdateCodeRequestVo;
 import com.machine.app.admin.scm.attribute.controller.vo.request.ScmAttributeValueUpdateStatusRequestVo;
+import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeValueDetailResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeValueListResponseVo;
 import com.machine.app.admin.scm.attribute.controller.vo.response.ScmAttributeValueSimpleListResponseVo;
 import com.machine.sdk.base.model.request.IdRequest;
@@ -118,12 +123,82 @@ public class ScmAttributeValueController {
         attributeValueBusiness.updateCode(request);
     }
 
+    @Operation(summary = "修改属性值关联后台分类")
+    @PostMapping("update_back_category")
+    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_VALUE:UPDATE_BACK_CATEGORY')")
+    @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
+            module = ModuleEnum.SCM,
+            moduleEntity = ModuleEntityEnum.SCM_ATTRIBUTE_VALUE,
+            operateType = ActionTypeEnum.UPDATE,
+            operateName = "修改属性值关联后台分类",
+            moduleEntityId = "#request.id",
+            content = "'修改属性值关联后台分类：' + #request.id")
+    public void updateBackCategory(@RequestBody @Validated ScmAttributeValueUpdateBackCategoryRequestVo request) {
+        log.info("修改属性值关联后台分类，request={}", JSONUtil.toJsonStr(request));
+        attributeValueBusiness.updateBackCategory(request);
+    }
+
+    @Operation(summary = "批量追加属性值关联后台分类")
+    @PostMapping("batch_add_back_category")
+    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_VALUE:UPDATE_BACK_CATEGORY')")
+    @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
+            module = ModuleEnum.SCM,
+            moduleEntity = ModuleEntityEnum.SCM_ATTRIBUTE_VALUE,
+            operateType = ActionTypeEnum.UPDATE,
+            operateName = "批量追加属性值关联后台分类",
+            moduleEntityId = "#request.attributeValueIdList[0]",
+            content = "'批量追加属性值关联后台分类，属性值数量：' + #request.attributeValueIdList.size()"
+                    + " + '，后台分类数量：' + #request.backCategoryItemList.size()",
+            diff = false)
+    public void batchAddBackCategory(
+            @RequestBody @Validated ScmAttributeValueBatchAddBackCategoryRequestVo request) {
+        log.info("批量追加属性值关联后台分类，request={}", JSONUtil.toJsonStr(request));
+        attributeValueBusiness.batchAddBackCategory(request);
+    }
+
+    @Operation(summary = "批量移除属性值关联后台分类")
+    @PostMapping("batch_remove_back_category")
+    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_VALUE:UPDATE_BACK_CATEGORY')")
+    @WebOperationLog(operateSource = OperateSourceEnum.ADMIN_APP,
+            module = ModuleEnum.SCM,
+            moduleEntity = ModuleEntityEnum.SCM_ATTRIBUTE_VALUE,
+            operateType = ActionTypeEnum.UPDATE,
+            operateName = "批量移除属性值关联后台分类",
+            moduleEntityId = "#request.attributeValueIdList[0]",
+            content = "'批量移除属性值关联后台分类，属性值数量：' + #request.attributeValueIdList.size()"
+                    + " + '，后台分类数量：' + #request.backCategoryIdList.size()",
+            diff = false)
+    public void batchRemoveBackCategory(
+            @RequestBody @Validated ScmAttributeValueBatchRemoveBackCategoryRequestVo request) {
+        log.info("批量移除属性值关联后台分类，request={}", JSONUtil.toJsonStr(request));
+        attributeValueBusiness.batchRemoveBackCategory(request);
+    }
+
+    @Operation(summary = "查询属性值详情")
+    @PostMapping("detail")
+    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_VALUE:DETAIL')")
+    @WebApiAccessLog(operateSource = OperateSourceEnum.ADMIN_APP,
+            module = ModuleEnum.SCM,
+            moduleEntity = ModuleEntityEnum.SCM_ATTRIBUTE_VALUE,
+            operateType = ActionTypeEnum.QUERY,
+            operateName = "查询属性值详情")
+    public ScmAttributeValueDetailResponseVo getById(@RequestBody @Validated IdRequest request) {
+        log.info("查询属性值详情，id={}", request.getId());
+        return attributeValueBusiness.getById(request);
+    }
+
     @Operation(summary = "根据属性ID查询属性值列表（应用于组件弹窗）")
     @PostMapping("list_simple")
-    @PreAuthorize("hasAuthority('MANAGE_APP:SCM:CATEGORY:ATTRIBUTE_VALUE:LIST_SIMPLE')")
     public List<ScmAttributeValueSimpleListResponseVo> listSimple(
             @RequestBody @Validated ScmAttributeValueListByAttributeRequestVo request) {
         return attributeValueBusiness.listSimple(request);
+    }
+
+    @Operation(summary = "查询叶子节点某属性的属性值（含父节点及未关联分类的属性值）")
+    @PostMapping("list_by_leaf_back_category")
+    public List<ScmAttributeValueSimpleListResponseVo> listByLeafBackCategory(
+            @RequestBody @Validated ScmAttributeValueQueryLeafBackCategoryRequestVo request) {
+        return attributeValueBusiness.listByLeafBackCategory(request);
     }
 
     @Operation(summary = "根据属性ID查询属性值列表（应用于管理菜单）")

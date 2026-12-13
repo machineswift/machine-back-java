@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.machine</groupId>
         <artifactId>machine-back-java</artifactId>
-        <version>2026.11.01-RELEASE</version>
+        <version>2026.12.15-RELEASE</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -22,6 +22,7 @@
         <module>machine-tpp-client</module>
         <module>machine-doc-client</module>
         <module>machine-plugin-client</module>
+        <module>machine-search-client</module>
     </modules>
 
     <dependencyManagement>

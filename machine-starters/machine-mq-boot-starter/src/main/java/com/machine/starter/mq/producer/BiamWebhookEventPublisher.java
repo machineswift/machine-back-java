@@ -1,12 +1,12 @@
 package com.machine.starter.mq.producer;
 
 import cn.hutool.json.JSONUtil;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.model.dto.biam.identity.BIamOAuth2RegisteredClientDto;
 import com.machine.sdk.base.tool.UUIDv7;
 import com.machine.sdk.self.domain.WebhookEventRequestBody;
 import com.machine.sdk.self.envm.EventTypeEnum;
-import com.machine.starter.mq.constant.MqWebhookConstant;
+import com.machine.starter.mq.constant.MqWebhookTopicConstant;
 import com.machine.starter.redis.caffeine.CaffeineCacheRegisteredClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.skywalking.apm.toolkit.trace.TraceContext;
@@ -28,7 +28,7 @@ public class BiamWebhookEventPublisher {
     public <T> void sendWebhookEvent(EventTypeEnum eventType,
                                      T data) {
         WebhookEventRequestBody<T> messageBody = buildMessageBody(eventType, data);
-        customerRocketMqPublisher.sendInTransaction(MqWebhookConstant.WEBHOOK_EVENT_TOPIC, messageBody);
+        customerRocketMqPublisher.sendInTransaction(MqWebhookTopicConstant.WEBHOOK_EVENT_TOPIC, messageBody);
     }
 
     /**
@@ -57,7 +57,7 @@ public class BiamWebhookEventPublisher {
 
         WebhookEventRequestBody<T> messageBody = buildMessageBody(eventType, data);
         messageBody.setClientId(clientId);
-        customerRocketMqPublisher.sendInTransaction(MqWebhookConstant.WEBHOOK_EVENT_TOPIC, messageBody);
+        customerRocketMqPublisher.sendInTransaction(MqWebhookTopicConstant.WEBHOOK_EVENT_TOPIC, messageBody);
     }
 
     /**
@@ -69,7 +69,7 @@ public class BiamWebhookEventPublisher {
         WebhookEventRequestBody<T> messageBody = new WebhookEventRequestBody<>(eventType, messageId, data);
         messageBody.setTraceId(TraceContext.traceId());
         log.info("WebhookEventPublisher-事件消息发送，topic={} messageBody={}",
-                MqWebhookConstant.WEBHOOK_EVENT_TOPIC, JSONUtil.toJsonStr(messageBody));
+                MqWebhookTopicConstant.WEBHOOK_EVENT_TOPIC, JSONUtil.toJsonStr(messageBody));
         return messageBody;
     }
 

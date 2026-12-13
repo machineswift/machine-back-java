@@ -8,7 +8,7 @@ import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookCircuitBreakerD
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookCircuitBreakerStateCountOutputDto;
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookCircuitBreakerStateOutputDto;
 import com.machine.client.iam.biam.webhook.dto.output.BIamWebhookCircuitBreakerWindowOutputDto;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.biam.webhook.BIamWebhookCircuitBreakerStateEnum;
 import com.machine.sdk.base.envm.biam.webhook.BIamWebhookDeliveryAttemptResultEnum;
 import com.machine.sdk.base.exception.biam.BIamBusinessException;

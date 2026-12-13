@@ -4,12 +4,14 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeRelationDao;
 import com.machine.service.scm.attribute.dao.mapper.ScmBackCategoryAttributeRelationMapper;
 import com.machine.service.scm.attribute.dao.mapper.entity.ScmBackCategoryAttributeRelationEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -83,6 +85,22 @@ public class ScmBackCategoryAttributeRelationDaoImpl implements IScmBackCategory
         Wrapper<ScmBackCategoryAttributeRelationEntity> wrapper = new LambdaQueryWrapper<ScmBackCategoryAttributeRelationEntity>()
                 .in(ScmBackCategoryAttributeRelationEntity::getBackCategoryId, backCategoryIdSet);
         return relationMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public List<IdCountDto> countAttributeByBackCategoryIdSet(Collection<String> backCategoryIdSet) {
+        if (CollectionUtil.isEmpty(backCategoryIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countAttributeByBackCategoryIdSet(backCategoryIdSet);
+    }
+
+    @Override
+    public List<IdCountDto> countAttributeByAttributeIdSet(Collection<String> attributeIdSet) {
+        if (CollectionUtil.isEmpty(attributeIdSet)) {
+            return List.of();
+        }
+        return relationMapper.countAttributeByAttributeIdSet(attributeIdSet);
     }
 
     @Override

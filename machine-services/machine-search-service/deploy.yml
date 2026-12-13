@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: machine-search-service-deployment
+  namespace: cj-app-sjzx-prod
+  labels:
+    app: machine-search-service
+spec:
+  replicas: {{replicat}}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: machine-search-service
+  template:
+    metadata:
+      labels:
+        app: machine-search-service
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: machine-search-service
+          image: machine-search-service_master:{{imageVersion}}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: JAVA_OPTS
+              value: >-
+                -XX:MaxGCPauseMillis=256
+                -XX:MaxRAMPercentage=75.0
+                -XX:+ExitOnOutOfMemoryError
+                -Dserver.port=8080
+                -Dserver.shutdown=graceful
+                -Dspring.lifecycle.timeout-per-shutdown-phase=25s
+                -Dmanagement.endpoint.health.probes.enabled=true
+                -Dspring.profiles.active=PROD
+                -Dspring.security.strategy=MODE_INHERITABLETHREADLOCAL
+                -Dmachine.nacos.server-addr=XXX.XXX.XXX.XXX:8848
+                -Dmachine.nacos.username=nacos
+                -Dmachine.nacos.******
+            - name: SKY_AGENT
+              value: >-
+                -javaagent:/opt/skywalking-agent/skywalking-agent.jar
+                -Dskywalking.logging.dir=/opt/skywalking-agent/logs/
+                -Dskywalking.agent.service_name=machine-search-service
+                -Dskywalking.collector.backend_service=XXX.XXX.XXX.XXX:11800
+          startupProbe:
+            httpGet:
+              path: /machine-search-service/actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /machine-search-service/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /machine-search-service/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: '1'
+              memory: 2048Mi
+            requests:
+              cpu: 200m
+              memory: 512Mi
+      imagePullSecrets:
+        - name: xjzc.super.app

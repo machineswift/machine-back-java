@@ -127,5 +127,14 @@ public class RedisLockPrefixConstant {
         public static final String LOCK_SCM_FRONT_CATEGORY_TREE = "lock:scm:frontCategory:tree";
     }
 
+    public static class Search {
+
+        /**
+         * 品牌索引同步（按品牌ID加锁）
+         */
+        public static final String LOCK_SEARCH_BRAND_INDEX_SYNC = "lock:search:brand:index:sync:";
+
+    }
+
 
 }

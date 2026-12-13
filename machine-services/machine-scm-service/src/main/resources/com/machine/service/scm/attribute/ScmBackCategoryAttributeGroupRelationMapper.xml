@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.machine.service.scm.attribute.dao.mapper.ScmBackCategoryAttributeGroupRelationMapper">
+
+    <!-- 按属性组统计关联的后台分类数量 -->
+    <select id="countByGroupIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        select group_id AS id, count(0) AS count
+        from t_scm_back_category_attribute_group_relation
+        where group_id in
+        <foreach item="item" collection="groupIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by group_id
+    </select>
+
+    <!-- 按后台分类统计关联的属性组数量 -->
+    <select id="countByBackCategoryIdSet" resultType="com.machine.sdk.base.model.dto.IdCountDto">
+        select back_category_id AS id, count(0) AS count
+        from t_scm_back_category_attribute_group_relation
+        where back_category_id in
+        <foreach item="item" collection="backCategoryIdSet" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by back_category_id
+    </select>
+
+</mapper>

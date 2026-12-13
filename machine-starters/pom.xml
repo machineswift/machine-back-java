@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.machine</groupId>
         <artifactId>machine-back-java</artifactId>
-        <version>2026.11.01-RELEASE</version>
+        <version>2026.12.15-RELEASE</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -24,6 +24,7 @@
         <module>machine-mybatis-boot-starter</module>
         <module>machine-wechat-boot-starter</module>
         <module>machine-sdk-boot-starter</module>
+        <module>machine-search-boot-starter</module>
     </modules>
 
     <dependencyManagement>

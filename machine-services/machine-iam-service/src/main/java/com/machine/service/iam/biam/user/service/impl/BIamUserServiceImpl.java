@@ -20,7 +20,7 @@ import com.machine.client.iam.biam.user.dto.output.BIamUserDetailOutputDto;
 import com.machine.client.iam.biam.user.dto.BIamUserDto;
 import com.machine.client.iam.biam.user.dto.output.BIamUserListOutputDto;
 import com.machine.sdk.base.context.AppContextHolder;
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.base.ModuleEntityEnum;
 import com.machine.sdk.base.envm.base.ModuleEnum;
 import com.machine.sdk.base.envm.base.audit.OperateSourceEnum;

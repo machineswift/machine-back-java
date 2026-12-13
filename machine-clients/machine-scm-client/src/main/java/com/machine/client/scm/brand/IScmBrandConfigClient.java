@@ -6,14 +6,19 @@ import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateBackCategoryIn
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateInputDto;
 import com.machine.client.scm.brand.dto.input.ScmBrandConfigUpdateStatusInputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigDetailOutputDto;
+import com.machine.client.scm.brand.dto.output.ScmBrandConfigIndexDocOutputDto;
 import com.machine.client.scm.brand.dto.output.ScmBrandConfigListOutputDto;
 import com.machine.sdk.base.config.OpenFeignMinTimeConfig;
 import com.machine.sdk.base.model.request.IdRequest;
+import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.sdk.base.model.response.PageResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Map;
 
 @FeignClient(name = "machine-scm-service",
         path = "machine-scm-service/server/scm/brand/brand_config",
@@ -40,4 +45,10 @@ public interface IScmBrandConfigClient {
 
     @PostMapping("select_page")
     PageResponse<ScmBrandConfigListOutputDto> selectPage(@RequestBody @Valid ScmBrandConfigQueryPageInputDto inputDto);
+
+    @PostMapping("list_by_brand_id_set")
+    List<ScmBrandConfigListOutputDto> listByBrandIdSet(@RequestBody @Valid IdSetRequest request);
+
+    @PostMapping("map_index_doc_by_id_set")
+    Map<String, ScmBrandConfigIndexDocOutputDto> mapIndexDocByIdSet(@RequestBody @Valid IdSetRequest request);
 }

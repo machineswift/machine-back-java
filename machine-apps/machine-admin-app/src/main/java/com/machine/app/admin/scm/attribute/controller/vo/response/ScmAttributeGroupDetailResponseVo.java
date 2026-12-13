@@ -1,6 +1,6 @@
 package com.machine.app.admin.scm.attribute.controller.vo.response;
 
-import com.machine.sdk.base.envm.StatusEnum;
+import com.machine.sdk.base.envm.base.StatusEnum;
 import com.machine.sdk.base.envm.scm.category.ScmAttributeGroupTypeEnum;
 import com.machine.sdk.base.envm.scm.category.ScmAttributeInputTypeEnum;
 import com.machine.sdk.base.envm.scm.category.ScmAttributeTypeEnum;

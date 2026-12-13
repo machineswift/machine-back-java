@@ -12,7 +12,7 @@ import com.machine.client.data.tag.dto.input.DataTagCategoryUpdateSortInputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryDetailOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryListOutputDto;
 import com.machine.client.data.tag.dto.output.DataTagCategoryTreeSimpleOutputDto;
-import com.machine.sdk.base.envm.data.tag.ProfileSubjectTypeEnum;
+import com.machine.sdk.base.envm.data.tag.DataTagSubjectTypeEnum;
 import com.machine.sdk.base.exception.data.DataBusinessException;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.tool.TreeUtil;
@@ -218,7 +218,7 @@ public class DataTagCategoryServiceImpl implements IDataTagCategoryService {
     }
 
     @Override
-    public List<DataTagCategoryListOutputDto> listAllByType(ProfileSubjectTypeEnum type) {
+    public List<DataTagCategoryListOutputDto> listAllByType(DataTagSubjectTypeEnum type) {
         List<DataTagCategoryEntity> entityList = tagCategoryDao.listAllByType(type);
         if (CollectionUtil.isEmpty(entityList)) {
             return List.of();
@@ -227,7 +227,7 @@ public class DataTagCategoryServiceImpl implements IDataTagCategoryService {
     }
 
     @Override
-    public Tuples.Tuple2<String, DataTagCategoryTreeSimpleOutputDto> treeAllSimple(ProfileSubjectTypeEnum type) {
+    public Tuples.Tuple2<String, DataTagCategoryTreeSimpleOutputDto> treeAllSimple(DataTagSubjectTypeEnum type) {
         String typeName = type.getName();
         // 获取树的动态key
         String keyCode = customerRedisCommands.get(DATA_TAG_CATEGORY_TREE_KEY + typeName);

@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.json.JSONUtil;
 import com.machine.client.scm.attribute.dto.input.ScmBackCategoryAttributeRelationCreateInputDto;
 import com.machine.client.scm.attribute.dto.output.ScmBackCategoryAttributeRelationDetailOutputDto;
+import com.machine.sdk.base.model.dto.IdCountDto;
 import com.machine.sdk.base.model.request.IdRequest;
 import com.machine.sdk.base.model.request.IdSetRequest;
 import com.machine.service.scm.attribute.dao.IScmBackCategoryAttributeRelationDao;
@@ -73,9 +74,7 @@ public class ScmBackCategoryAttributeRelationServiceImpl implements IScmBackCate
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return relationDao.listByBackCategoryIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryAttributeRelationEntity::getBackCategoryId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(relationDao.countAttributeByBackCategoryIdSet(request.getIdSet()));
     }
 
     @Override
@@ -83,9 +82,15 @@ public class ScmBackCategoryAttributeRelationServiceImpl implements IScmBackCate
         if (CollectionUtil.isEmpty(request.getIdSet())) {
             return Map.of();
         }
-        return relationDao.listByAttributeIdSet(request.getIdSet()).stream()
-                .collect(Collectors.groupingBy(ScmBackCategoryAttributeRelationEntity::getAttributeId,
-                        Collectors.summingInt(relation -> 1)));
+        return toCountMap(relationDao.countAttributeByAttributeIdSet(request.getIdSet()));
+    }
+
+    private Map<String, Integer> toCountMap(List<IdCountDto> countDtoList) {
+        if (CollectionUtil.isEmpty(countDtoList)) {
+            return Map.of();
+        }
+        return countDtoList.stream()
+                .collect(Collectors.toMap(IdCountDto::getId, dto -> dto.getCount().intValue()));
     }
 
 }

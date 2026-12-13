@@ -1,7 +1,7 @@
 package com.machine.app.admin.data.filecenter.material.controller.vo.response;
 
 import com.machine.sdk.base.envm.data.filecenter.DataFileTypeEnum;
-import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialAuditStatusEnum;
+import com.machine.sdk.base.envm.pce.PceAuditStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialBusinessStatusEnum;
 import com.machine.sdk.base.envm.data.filecenter.material.DataMaterialProcessStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,7 +31,7 @@ public class DataMaterialExpandListResponseVo {
     private DataMaterialBusinessStatusEnum businessStatus;
 
     @Schema(description = "审核状态")
-    private DataMaterialAuditStatusEnum auditStatus;
+    private PceAuditStatusEnum auditStatus;
 
     @Schema(description = "素材标题")
     private String title;
